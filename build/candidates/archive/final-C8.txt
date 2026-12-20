@@ -1,0 +1,1 @@
+C2 with one square corner Only the bottom-left corner of the grey card is square instead of rounded, the way message bubbles mark who sent them. The quietest hint.
