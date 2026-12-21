@@ -352,3 +352,40 @@ test('the width a title and a description are fitted to is no wider than the col
   }
   assert.ok(n > 20);
 });
+
+test('every title and description line is drawn at the width the cut was worked out for, whatever font draws it', () => {
+  const cards = require('../src/cards.js');
+  const long = 'Notes from the training floor on how a very long title runs on and on and on until it must be cut somewhere';
+  const metas = [plan.parseHead(page({ title: long, description: long + ' ' + long, card: 'summary' })), plan.parseHead(page({ title: long, description: long + ' ' + long })), plan.parseHead(page({ title: 'Notes from the trails', description: null }))];
+  let n = 0;
+  for (const meta of metas) for (const image of [null, loaded(1200, 630), loaded(300, 300)]) {
+    for (const c of plan.buildCards(meta, { image, url: 'https://x.test/', dark: 'light' })) {
+      const { svg } = cards.cardSvg(c, {});
+      for (const part of [c.title, c.description]) {
+        if (!part) continue;
+        assert.equal(part.widths.length, part.lines.length, `${c.key} has a width for each line`);
+        part.lines.forEach((line, i) => {
+          const esc = cards.esc(line).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const m = new RegExp(`textLength="([\\d.]+)" lengthAdjust="spacingAndGlyphs"[^>]*>${esc}</text>`).exec(svg);
+          assert.ok(m, `${c.key} ${c.layout}: "${line}" is drawn with the width the model gave it`);
+          const want = part === c.title && c.platform === 'x' && c.layout === 'large' ? part.widths[i] * 13 / 15 : part.widths[i]; // X draws its title over the picture at 13
+          assert.ok(Math.abs(Number(m[1]) - want) < 0.6, `${c.key}: ${m[1]} against ${part.widths[i]}`);
+          n++;
+        });
+      }
+      if (c.title.cut && c.layout !== 'result') assert.ok(c.title.lines[c.title.lines.length - 1].endsWith('\u2026') || c.title.lines[c.title.lines.length - 1].endsWith('...'), `${c.key}: the drawn cut carries its ellipsis`);
+    }
+  }
+  assert.ok(n > 40);
+});
+
+test('a short title is whole on every card, on a narrow Discord card without a picture too, and the caption is not cut', () => {
+  const cards = require('../src/cards.js');
+  const meta = plan.parseHead(page({ title: 'Notes from the trails', description: null, image: null }));
+  const c = plan.buildCards(meta, { image: null, url: 'https://x.test/', platforms: ['discord'], dark: 'light' })[0];
+  assert.equal(c.title.cut, false);
+  const { svg, width } = cards.cardSvg(c, { caption: 'Discord, light: a preview, drawn by Just Peek' });
+  const col = /<clipPath id="text-discord-light"><rect x="[\d.]+" y="0" width="([\d.]+)"/.exec(svg);
+  assert.ok(Number(col[1]) >= c.title.widths[0] + 12, 'the column holds the title with room to spare');
+  assert.ok(width >= 24 + [...'Discord, light: a preview, drawn by Just Peek'].length * 11 * 0.6, 'the picture is wide enough for its caption in a wide font');
+});

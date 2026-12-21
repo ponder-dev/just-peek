@@ -107,8 +107,8 @@ Pure calls (`plan.js`, loadable in the renderer; `src/plan.js` exports them all)
   layout: 'large' | 'small' | 'text' | 'result',   // large image, side thumbnail, no image, Google's result
   width, height,                // px, the card drawn at 1x
   siteName, domain,             // what this platform shows above or below
-  title:       { text, lines: [..], cut: bool, cutAt: index|null, shown: string },
-  description: { text, lines: [..], cut: bool, cutAt, shown } | null,   // null: this platform shows none
+  title:       { text, lines: [..], widths: [px per line], fit: px the text was fitted to, cut: bool, cutAt: index|null, shown: string },
+  description: { text, lines: [..], widths, fit, cut: bool, cutAt, shown } | null,   // null: this platform shows none
   image: null | { box: {w,h}, ratio, crop: 'cover', lostPercent, fromW, fromH, scale: 'ok'|'upscaled'|'tiny' },
   favicon: bool,
   notes: [string]               // one plain sentence each: what this platform does that matters here

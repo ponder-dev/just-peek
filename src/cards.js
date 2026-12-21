@@ -27,13 +27,16 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function text(x, y, str, { size = 14, weight = 400, fill, anchor = 'start' } = {}) {
-  return `<text x="${x}" y="${y}" font-family="${esc(FONT)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${esc(str)}</text>`;
+// `width`, when given, is the width plan.js worked the line's cut out for: the line is drawn at exactly that, so a font that is
+// wider or narrower than Arial cannot move the cut away from where the notes say it is.
+function text(x, y, str, { size = 14, weight = 400, fill, anchor = 'start', width = 0 } = {}) {
+  const fit = width > 0 ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : '';
+  return `<text x="${x}" y="${y}" font-family="${esc(FONT)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${fit}>${esc(str)}</text>`;
 }
 
-function lines(x, y, arr, opts) {
+function lines(x, y, arr, opts, widths = []) {
   const step = Math.round(opts.size * (opts.lead || 1.3));
-  return arr.map((l, i) => text(x, y + i * step, l, opts)).join('');
+  return arr.map((l, i) => text(x, y + i * step, l, { ...opts, width: widths[i] || 0 })).join('');
 }
 
 /**
@@ -113,8 +116,8 @@ function cardSvg(card, images = {}) {
     let r = text(pad + 28, pad + 10, card.siteName || card.domain || '', { size: 14, fill: t.ink });
     r += text(pad + 28, pad + 25, card.domain || '', { size: 12, fill: t.soft });
     const ty = pad + 28 + 20;
-    r += lines(pad, ty, title.lines, { size: tsize, fill: t.link });
-    if (desc) r += lines(pad, ty + 24, desc.lines, { size: dsize, fill: t.soft, lead: 1.4 });
+    r += lines(pad, ty, title.lines, { size: tsize, fill: t.link }, title.widths || []);
+    if (desc) r += lines(pad, ty + 24, desc.lines, { size: dsize, fill: t.soft, lead: 1.4 }, desc.widths || []);
     body += column(tid, pad, w - pad * 2, h, r);
   } else if (card.layout === 'large' && (card.platform === 'slack' || card.platform === 'discord')) {
     // Slack and Discord put the site, the title and the description first, with a bar down the
@@ -127,9 +130,9 @@ function cardSvg(card, images = {}) {
     const plain = card.platform === 'discord' ? t.ink : t.soft;
     let r = text(tx, y, String(card.siteName || ''), { size: 12, fill: plain });
     y += 8 + tsize;
-    r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink });
+    r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink }, title.widths || []);
     y += title.lines.length * Math.round(tsize * 1.3) - 2;
-    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plain, lead: 1.35 });
+    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plain, lead: 1.35 }, desc.widths || []);
     body += column(tid, tx, w - pad - tx, h, r);
     body += picture(card, main, tx, h - pad - ib.h, ib.w, ib.h, t, id);
   } else if (card.layout === 'large') {
@@ -138,13 +141,13 @@ function cardSvg(card, images = {}) {
     body += picture(card, main, x0, 0, ib.w, ib.h, t, id);
     if (card.platform === 'x') {
       body += `<rect x="${pad}" y="${ib.h - 34}" width="${Math.min(w - pad * 2, 12 + Math.round((title.lines[0] || '').length * tsize * 0.55))}" height="24" rx="5" fill="rgba(0,0,0,0.62)"/>`;
-      body += text(pad + 8, ib.h - 17, title.lines[0] || '', { size: 13, fill: '#ffffff' });
+      body += text(pad + 8, ib.h - 17, title.lines[0] || '', { size: 13, fill: '#ffffff', width: Math.round(((title.widths || [])[0] || 0) * 13 / tsize * 10) / 10 });
     } else if (card.platform === 'imessage') {
       // The picture across the top, then a grey band: the title, and the site's address under it in grey (seen on the real app).
       body += `<clipPath id="band-${card.key}"><rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="${RADIUS.imessage}"/></clipPath>`
         + `<rect x="0" y="${ib.h}" width="${w}" height="${h - ib.h}" fill="${t.band}" clip-path="url(#band-${card.key})"/>`;
       let y = ib.h + pad + 14;
-      let r = lines(pad + 4, y, title.lines, { size: tsize, weight: 700, fill: t.ink });
+      let r = lines(pad + 4, y, title.lines, { size: tsize, weight: 700, fill: t.ink }, title.widths || []);
       y += title.lines.length * Math.round(tsize * 1.3) + 2;
       r += text(pad + 4, y, String(card.domain || '').replace(/^www\./, ''), { size: 13, fill: t.soft });
       body += column(tid, pad, w - pad * 2, h, r);
@@ -152,18 +155,18 @@ function cardSvg(card, images = {}) {
       let y = ib.h + pad + 12;
       let r = text(pad, y, String(card.domain || '').toUpperCase(), { size: 12, fill: t.soft });
       y += 8 + tsize;
-      r += lines(pad, y, title.lines, { size: tsize, weight: 700, fill: t.ink });
+      r += lines(pad, y, title.lines, { size: tsize, weight: 700, fill: t.ink }, title.widths || []);
       y += title.lines.length * Math.round(tsize * 1.3) - 2;
-      if (desc && desc.lines.length) r += lines(pad, y + 4, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 });
+      if (desc && desc.lines.length) r += lines(pad, y + 4, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 }, desc.widths || []);
       body += column(tid, pad, w - pad * 2, h, r);
     }
   } else if (card.platform === 'slack') {
     // Slack: the title on one line, the description on two, the site with its icon under them, and the picture (or the
     // grey box for a picture that was promised) as a square the card's height at the right (seen on the real app).
     const side = card.image ? h : 0;
-    let r = lines(pad, pad + 14, title.lines, { size: tsize, weight: 700, fill: t.ink });
+    let r = lines(pad, pad + 14, title.lines, { size: tsize, weight: 700, fill: t.ink }, title.widths || []);
     const step = Math.round(tsize * 1.3);
-    if (desc && desc.lines.length) r += lines(pad, pad + 14 + title.lines.length * step + 2, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 });
+    if (desc && desc.lines.length) r += lines(pad, pad + 14 + title.lines.length * step + 2, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 }, desc.widths || []);
     const foot = h - pad - 3;
     const fav = images.favicon ? `<image href="${images.favicon}" x="${pad}" y="${foot - 11}" width="14" height="14"/>` : `<rect x="${pad}" y="${foot - 11}" width="14" height="14" rx="3" fill="${t.fill}"/>`;
     r += fav + text(pad + 20, foot, String(card.siteName || card.domain || ''), { size: 12, fill: t.soft });
@@ -187,9 +190,9 @@ function cardSvg(card, images = {}) {
     let y = pad + 14;
     let r = text(tx, y, siteLine(card), { size: 12, fill: plainSmall });
     y += 8 + tsize;
-    r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink });
+    r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink }, title.widths || []);
     y += title.lines.length * Math.round(tsize * 1.3) - 2;
-    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plainSmall, lead: 1.35 });
+    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plainSmall, lead: 1.35 }, desc.widths || []);
     body += column(tid, tx, (onRight ? ix - pad - tx : w - pad - tx), h, r);
   } else {
     const barred = card.platform === 'discord';
@@ -201,7 +204,7 @@ function cardSvg(card, images = {}) {
     let r = '';
     if (card.platform === 'imessage') {
       // No picture: the title, the site's address under it, and the site's icon at the right (seen on the real app).
-      r += lines(pad + 4, y, title.lines, { size: tsize, weight: 700, fill: t.ink });
+      r += lines(pad + 4, y, title.lines, { size: tsize, weight: 700, fill: t.ink }, title.widths || []);
       y += title.lines.length * Math.round(tsize * 1.3) + 2;
       r += text(pad + 4, y, String(card.domain || '').replace(/^www\./, ''), { size: 13, fill: t.soft });
       body += column(tid, pad, w - pad * 2 - (icon ? 48 : 0), h, r);
@@ -209,18 +212,20 @@ function cardSvg(card, images = {}) {
     } else {
       r += text(tx, y, siteLine(card), { size: 12, fill: plainText });
       y += 8 + tsize;
-      r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink });
+      r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink }, title.widths || []);
       y += title.lines.length * Math.round(tsize * 1.3) - 2;
-      if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plainText, lead: 1.35 });
+      if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plainText, lead: 1.35 }, desc.widths || []);
       body += column(tid, tx, w - pad - tx, h, r);
     }
   }
 
   const full = h + CAPTION + 12;
-  const total = w + 24;
+  // The caption is drawn in whatever font there is, so the picture is made wide enough for it in a wide one.
+  const caption = images.caption || `${card.label}, ${card.theme}: a preview, drawn by Just Peek`;
+  const total = Math.max(w + 24, Math.ceil([...caption].length * 11 * 0.6) + 24);
   const svg = `<svg xmlns="${SVG_NS}" width="${total}" height="${full}" viewBox="0 0 ${total} ${full}">`
     + `<rect width="${total}" height="${full}" fill="${t.page}"/>`
-    + text(12, 18, images.caption || `${card.label}, ${card.theme}: a preview, drawn by Just Peek`, { size: 11, fill: t.soft })
+    + text(12, 18, caption, { size: 11, fill: t.soft })
     + `<g transform="translate(12 ${CAPTION})">${body}</g></svg>`;
   return { svg, width: total, height: full };
 }

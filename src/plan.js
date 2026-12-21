@@ -924,6 +924,9 @@ const keptChars = (max, dots) => (dots ? max - 3 : max);
  * as the engine found it ({ loaded, width, height, bytes, format }) or null;
  * `ctx.url` is the address the page was read from.
  */
+// The width of a drawn line as the cut was worked out for it; the card draws the line at exactly this width.
+const measured = (line, px, bold) => Math.round(textWidth(line, px, bold) * 10) / 10;
+
 function buildCards(meta, ctx = {}) {
   const wanted = (ctx.platforms && ctx.platforms.length ? ctx.platforms : PLATFORM_IDS).filter((id) => platformById(id));
   const themes = ctx.dark === 'dark' ? ['dark'] : ctx.dark === 'light' ? ['light'] : ['light', 'dark'];
@@ -947,7 +950,7 @@ function buildCards(meta, ctx = {}) {
     const withIcon = id === 'imessage' && layout === 'text' && !!(ctx.favicon && ctx.favicon.loaded);
     const tWide = withIcon ? s.title.iconWide : layout === 'small' && s.title.smallWide ? s.title.smallWide : s.title.wide;
     const titleFit = fitText(titleText, { widthPx: tWide, fontPx: s.title.px, maxLines: s.title.lines, bold: !!s.title.bold });
-    const title = { text: text.title || '', fit: tWide, lines: titleFit.lines, cut: titleFit.cut || titleChars, cutAt: titleFit.cut ? titleFit.cutAt : titleChars ? keptChars(s.title.maxChars, s.title.dots) : null, shown: titleFit.cut ? titleFit.shown : titleChars ? [...text.title].slice(0, keptChars(s.title.maxChars, s.title.dots)).join('').trimEnd() : text.title || '' };
+    const title = { text: text.title || '', fit: tWide, lines: titleFit.lines, widths: titleFit.lines.map((l) => measured(l, s.title.px, !!s.title.bold)), cut: titleFit.cut || titleChars, cutAt: titleFit.cut ? titleFit.cutAt : titleChars ? keptChars(s.title.maxChars, s.title.dots) : null, shown: titleFit.cut ? titleFit.shown : titleChars ? [...text.title].slice(0, keptChars(s.title.maxChars, s.title.dots)).join('').trimEnd() : text.title || '' };
     if (!text.title) { title.lines = titleFit.lines; title.cut = false; title.cutAt = null; title.shown = ''; }
 
     let description = null;
@@ -957,7 +960,7 @@ function buildCards(meta, ctx = {}) {
       let dChars = false;
       if (s.description.maxChars && [...dText].length > s.description.maxChars) { dText = limitChars(dText, s.description.maxChars, s.description.dots); dChars = true; }
       const df = fitText(dText, { widthPx: dWide, fontPx: s.description.px, maxLines: s.description.lines });
-      description = { text: text.description || '', fit: dWide, lines: df.lines, cut: df.cut || dChars, cutAt: df.cut ? df.cutAt : dChars ? keptChars(s.description.maxChars, s.description.dots) : null, shown: df.cut ? df.shown : dChars ? [...text.description].slice(0, keptChars(s.description.maxChars, s.description.dots)).join('').trimEnd() : text.description || '' };
+      description = { text: text.description || '', fit: dWide, lines: df.lines, widths: df.lines.map((l) => measured(l, s.description.px, false)), cut: df.cut || dChars, cutAt: df.cut ? df.cutAt : dChars ? keptChars(s.description.maxChars, s.description.dots) : null, shown: df.cut ? df.shown : dChars ? [...text.description].slice(0, keptChars(s.description.maxChars, s.description.dots)).join('').trimEnd() : text.description || '' };
     }
 
     let img = null;
@@ -1028,7 +1031,7 @@ function cardWidth(p, layout, title, description, meta) {
     textWidth(String(meta.og.siteName || ''), 12, false),
     ...title.lines.map((l) => textWidth(l, s.title.px, true)),
     ...(description ? description.lines.map((l) => textWidth(l, s.description.px, false)) : [0]));
-  return Math.min(s.width, Math.ceil(widest) + 34);
+  return Math.min(s.width, Math.ceil(widest) + 40);
 }
 
 function cardHeight(p, layout, img, title, description) {
