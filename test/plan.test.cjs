@@ -343,10 +343,12 @@ test('the width a title and a description are fitted to is no wider than the col
     for (const c of plan.buildCards(meta, { image, url: 'https://x.test/', dark: 'light', favicon: { loaded: true } })) {
       if (c.layout === 'result' || (c.platform === 'x' && c.layout === 'large')) continue;
       const { svg } = cards.cardSvg(c, { favicon: c.favicon ? 'data:image/png;base64,AAAA' : null });
-      const clip = new RegExp(`<clipPath id="text-${c.key}"><rect x="[\\d.]+" y="0" width="([\\d.]+)"`).exec(svg);
+      const clip = new RegExp(`<clipPath id="text-${c.key}"><rect x="([\\d.]+)" y="0" width="([\\d.]+)"[^>]*/></clipPath><g clip-path="url\\(#text-${c.key}\\)"><text x="([\\d.]+)"`).exec(svg);
       assert.ok(clip, `${c.key} ${c.layout} has a text column`);
-      assert.ok(c.title.fit <= Number(clip[1]), `${c.key} ${c.layout}: title fitted to ${c.title.fit}, drawn in ${clip[1]}`);
-      if (c.description) assert.ok(c.description.fit <= Number(clip[1]), `${c.key} ${c.layout}: description fitted to ${c.description.fit}, drawn in ${clip[1]}`);
+      // The room the text really has: from where its first line starts to the column's right edge.
+      const room = Number(clip[1]) + Number(clip[2]) - Number(clip[3]);
+      assert.ok(c.title.fit <= room, `${c.key} ${c.layout}: title fitted to ${c.title.fit}, room from where it starts ${room}`);
+      if (c.description) assert.ok(c.description.fit <= room, `${c.key} ${c.layout}: description fitted to ${c.description.fit}, room ${room}`);
       n++;
     }
   }

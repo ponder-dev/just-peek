@@ -744,7 +744,7 @@ const PLATFORMS = [
   { id: 'imessage', label: 'iMessage', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:title', 'title', 'og:site_name', 'og:image', 'twitter:image', 'icon'],
     unchecked: { layouts: ['small'], themes: ['dark'] },
-    specs: { width: 300, imageWidth: 300, ratioMin: 0.75, ratioMax: 2.2, largeFrom: { w: 200, h: 100 }, thumb: 80, iconBox: 40, title: { px: 15, lines: 3, bold: true, wide: 268, smallWide: 184, iconWide: 228 }, description: null,
+    specs: { width: 300, imageWidth: 300, ratioMin: 0.75, ratioMax: 2.2, largeFrom: { w: 200, h: 100 }, thumb: 80, iconBox: 40, title: { px: 15, lines: 3, bold: true, wide: 268, smallWide: 184, iconWide: 224 }, description: null,
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: null, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'whatsapp', label: 'WhatsApp', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:title', 'og:description', 'og:image', 'og:url'],
