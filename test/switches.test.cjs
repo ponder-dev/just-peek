@@ -52,7 +52,9 @@ test('the solid places are exactly the places plan.js draws from published docum
 
 test('cards say whether they are close: the places not from a published spec', () => {
   const built = plan.buildCards(plan.parseHead(fx.page()), { image: { loaded: true, width: 1200, height: 630, bytes: 1000, format: 'png' }, url: 'https://example.com/' });
-  for (const c of built) assert.equal(c.close, !plan.platformById(c.platform).sure, c.platform);
+  // A place with solid documentation is never close; one without may be close only in the themes and layouts nobody compared with the real app (test/share-fixes.test.cjs).
+  for (const c of built.filter((x) => plan.platformById(x.platform).sure)) assert.equal(c.close, false, c.platform);
+  for (const c of built.filter((x) => !plan.platformById(x.platform).sure && !plan.platformById(x.platform).unchecked)) assert.equal(c.close, true, c.platform);
   assert.ok(built.some((c) => c.close) && built.some((c) => !c.close));
 });
 

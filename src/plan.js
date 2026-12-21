@@ -742,8 +742,9 @@ function imageRef(meta, base, prefer = 'og') {
  */
 const PLATFORMS = [
   { id: 'imessage', label: 'iMessage', kind: 'chat', themes: ['light', 'dark'], sure: false,
-    reads: ['og:title', 'title', 'og:image', 'twitter:image'],
-    specs: { width: 300, imageWidth: 300, ratioMin: 0.75, ratioMax: 2.2, largeFrom: { w: 200, h: 100 }, thumb: 80, title: { px: 15, lines: 2, bold: true, wide: 268, smallWide: 184 }, description: null,
+    reads: ['og:title', 'title', 'og:site_name', 'og:image', 'twitter:image', 'icon'],
+    unchecked: { layouts: ['small'], themes: ['dark'] },
+    specs: { width: 300, imageWidth: 300, ratioMin: 0.75, ratioMax: 2.2, largeFrom: { w: 200, h: 100 }, thumb: 80, iconBox: 40, title: { px: 15, lines: 3, bold: true, wide: 268, smallWide: 184, iconWide: 200 }, description: null,
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: null, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'whatsapp', label: 'WhatsApp', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:title', 'og:description', 'og:image', 'og:url'],
@@ -751,15 +752,17 @@ const PLATFORMS = [
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: 300 * 1024, maxHard: false, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'discord', label: 'Discord', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:site_name', 'og:title', 'og:description', 'og:image', 'twitter:card', 'theme-color'],
-    specs: { width: 432, imageWidth: 400, maxImageH: 300, thumb: 80, title: { px: 16, lines: 3, bold: true, wide: 400, smallWide: 304, maxChars: 256 }, description: { px: 14, lines: 5, wide: 400, smallWide: 304, maxChars: 350 },
+    unchecked: { themes: ['light'] },
+    specs: { width: 432, smallWidth: 472, imageWidth: 400, maxImageH: 300, thumb: 80, title: { px: 16, lines: 2, bold: true, wide: 400, smallWide: 360, maxChars: 70, dots: true }, description: { px: 14, lines: 8, wide: 400, smallWide: 360, maxChars: 350, dots: true },
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: 10 * 1024 * 1024, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'slack', label: 'Slack', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:site_name', 'og:title', 'og:description', 'og:image', 'twitter:image', 'icon'],
-    specs: { width: 480, imageWidth: 360, maxImageH: 270, thumb: 75, title: { px: 15, lines: 2, bold: true, wide: 440, smallWide: 360 }, description: { px: 15, lines: 3, wide: 440, smallWide: 360 },
+    unchecked: { themes: ['light'], layouts: ['large'] },
+    specs: { width: 480, imageWidth: 360, maxImageH: 270, thumb: 75, title: { px: 15, lines: 1, bold: true, wide: 440, smallWide: 352 }, description: { px: 15, lines: 2, wide: 440, smallWide: 352 },
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: null, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
-  { id: 'x', label: 'X', kind: 'social', themes: ['light', 'dark'], sure: false, closeWhat: 'shape',
+  { id: 'x', label: 'X', kind: 'social', themes: ['light', 'dark'], sure: false, unchecked: { always: 'shape' },
     reads: ['twitter:card', 'twitter:title', 'twitter:description', 'twitter:image', 'og:title', 'og:description', 'og:image'],
-    specs: { width: 506, largeRatio: 2, largeMin: { w: 300, h: 157 }, smallMin: { w: 144, h: 144 }, thumb: 130, title: { px: 15, lines: 1, bold: true, wide: 460, smallWide: 340, maxChars: 70 }, description: { px: 14, lines: 2, wide: 340, maxChars: 200 },
+    specs: { width: 506, largeRatio: 2, largeMin: { w: 300, h: 157 }, smallMin: { w: 144, h: 144 }, thumb: 130, title: { px: 15, lines: 1, bold: true, wide: 460, smallWide: 360, maxChars: 70 }, description: { px: 14, lines: 2, wide: 340, maxChars: 200 },
       image: { min: { w: 144, h: 144 }, rec: { w: 1200, h: 600 }, maxBytes: 5 * 1024 * 1024, maxHard: true, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'facebook', label: 'Facebook', kind: 'social', themes: ['light', 'dark'], sure: true,
     reads: ['og:title', 'og:description', 'og:image', 'og:url', 'og:site_name'],
@@ -826,7 +829,8 @@ function imageBox(platform, layout, image) {
       return { w, h, free: true };
     }
     case 'discord': {
-      if (layout === 'small') return { w: s.thumb, h: s.thumb };
+      // A small picture sits inside an 80 by 80 box with its own shape kept, not cropped (seen on the real app).
+      if (layout === 'small') { const k = Math.min(s.thumb / image.width, s.thumb / image.height, 1); return { w: Math.max(1, Math.round(image.width * k)), h: Math.max(1, Math.round(image.height * k)), free: true }; }
       w = Math.min(s.imageWidth, image.width);
       h = Math.round(w / ratio);
       if (h > s.maxImageH) { h = s.maxImageH; w = Math.round(h * ratio); }
@@ -855,13 +859,16 @@ function imageBox(platform, layout, image) {
 function chooseLayout(platform, meta, image) {
   const s = platform.specs;
   if (platform.id === 'google') return 'result';
-  if (!image || !image.loaded || !image.width || !image.height) return 'text';
+  if (!image || !image.loaded || !image.width || !image.height) {
+    // Slack keeps the place of a picture a page promised but did not give: a grey box with a picture mark (seen on the real app).
+    return platform.id === 'slack' && meta.twitter.card ? 'small' : 'text';
+  }
   const { width: w, height: h } = image;
   switch (platform.id) {
     case 'imessage': return w >= s.largeFrom.w && h >= s.largeFrom.h ? 'large' : 'small';
     case 'whatsapp': return w >= s.largeFrom.w && h >= s.largeFrom.h ? 'large' : 'small';
     case 'discord': return meta.twitter.card === 'summary_large_image' ? 'large' : 'small';
-    case 'slack': return w >= 200 ? 'large' : 'small';
+    case 'slack': return meta.twitter.card === 'summary' || w < 200 ? 'small' : 'large';
     case 'x': {
       const wantsLarge = meta.twitter.card === 'summary_large_image';
       if (wantsLarge && w >= s.largeMin.w && h >= s.largeMin.h) return 'large';
@@ -887,15 +894,30 @@ function platformText(id, meta) {
   switch (id) {
     case 'x': return { title: pick(tw.title, og.title, meta.title), description: pick(tw.description, og.description, meta.description) };
     case 'google': return { title: pick(meta.title, og.title), description: pick(meta.description, og.description) };
+    case 'imessage': return { title: withoutSiteName(pick(og.title, tw.title, meta.title), og.siteName), description: null };
     default: return { title: pick(og.title, tw.title, meta.title), description: pick(og.description, tw.description, meta.description) };
   }
 }
 
-function limitChars(text, max) {
+/** iMessage leaves the site's name off the title: "GitHub - repo: words" and "Page - NASA" show as "repo: words" and "Page" (seen on the real app). */
+function withoutSiteName(title, site) {
+  const t = title == null ? null : String(title).trim();
+  const name = site == null ? '' : String(site).trim();
+  if (!t || !name) return t;
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const sep = '\\s*[-\u2013\u2014|:\u00b7\u2022]\\s+';
+  const cut = t.replace(new RegExp(`^${esc}${sep}`, 'i'), '').replace(new RegExp(`${sep}${esc}$`, 'i'), '').trim();
+  return cut || t;
+}
+
+// dots: the place cuts to `max` characters counting its own three dots (Discord: 67 and "...", 347 and "...").
+function limitChars(text, max, dots = false) {
   if (!text || !max) return text;
   const chars = [...text];
-  return chars.length > max ? `${chars.slice(0, max).join('').trimEnd()}…` : text;
+  if (chars.length <= max) return text;
+  return dots ? `${chars.slice(0, max - 3).join('').trimEnd()}...` : `${chars.slice(0, max).join('').trimEnd()}…`;
 }
+const keptChars = (max, dots) => (dots ? max - 3 : max);
 
 /**
  * The cards, one per platform and theme asked for. `ctx.image` is the picture
@@ -921,10 +943,10 @@ function buildCards(meta, ctx = {}) {
     // Where a platform clamps by characters before it clamps by lines, apply that first.
     let titleText = text.title || (id === 'google' ? domain : '') || domain;
     let titleChars = false;
-    if (s.title.maxChars && [...titleText].length > s.title.maxChars) { titleText = limitChars(titleText, s.title.maxChars); titleChars = true; }
+    if (s.title.maxChars && [...titleText].length > s.title.maxChars) { titleText = limitChars(titleText, s.title.maxChars, s.title.dots); titleChars = true; }
     const tWide = layout === 'small' && s.title.smallWide ? s.title.smallWide : s.title.wide;
     const titleFit = fitText(titleText, { widthPx: tWide, fontPx: s.title.px, maxLines: s.title.lines, bold: !!s.title.bold });
-    const title = { text: text.title || '', lines: titleFit.lines, cut: titleFit.cut || titleChars, cutAt: titleFit.cut ? titleFit.cutAt : titleChars ? s.title.maxChars : null, shown: titleFit.cut ? titleFit.shown : titleChars ? [...text.title].slice(0, s.title.maxChars).join('').trimEnd() : text.title || '' };
+    const title = { text: text.title || '', lines: titleFit.lines, cut: titleFit.cut || titleChars, cutAt: titleFit.cut ? titleFit.cutAt : titleChars ? keptChars(s.title.maxChars, s.title.dots) : null, shown: titleFit.cut ? titleFit.shown : titleChars ? [...text.title].slice(0, keptChars(s.title.maxChars, s.title.dots)).join('').trimEnd() : text.title || '' };
     if (!text.title) { title.lines = titleFit.lines; title.cut = false; title.cutAt = null; title.shown = ''; }
 
     let description = null;
@@ -932,13 +954,15 @@ function buildCards(meta, ctx = {}) {
       const dWide = layout === 'small' && s.description.smallWide ? s.description.smallWide : s.description.wide;
       let dText = text.description || '';
       let dChars = false;
-      if (s.description.maxChars && [...dText].length > s.description.maxChars) { dText = limitChars(dText, s.description.maxChars); dChars = true; }
+      if (s.description.maxChars && [...dText].length > s.description.maxChars) { dText = limitChars(dText, s.description.maxChars, s.description.dots); dChars = true; }
       const df = fitText(dText, { widthPx: dWide, fontPx: s.description.px, maxLines: s.description.lines });
-      description = { text: text.description || '', lines: df.lines, cut: df.cut || dChars, cutAt: df.cut ? df.cutAt : dChars ? s.description.maxChars : null, shown: df.cut ? df.shown : dChars ? [...text.description].slice(0, s.description.maxChars).join('').trimEnd() : text.description || '' };
+      description = { text: text.description || '', lines: df.lines, cut: df.cut || dChars, cutAt: df.cut ? df.cutAt : dChars ? keptChars(s.description.maxChars, s.description.dots) : null, shown: df.cut ? df.shown : dChars ? [...text.description].slice(0, keptChars(s.description.maxChars, s.description.dots)).join('').trimEnd() : text.description || '' };
     }
 
     let img = null;
-    if (layout === 'large' || layout === 'small') {
+    if (id === 'slack' && layout === 'small' && !(image && image.loaded)) {
+      img = { box: { w: s.thumb, h: s.thumb }, ratio: 1, crop: 'cover', lostPercent: 0, fromW: 0, fromH: 0, scale: 'ok', placeholder: true };
+    } else if (layout === 'large' || layout === 'small') {
       const box = imageBox(p, layout, image);
       const lostPercent = box.free ? 0 : cover(box.w, box.h, image.width, image.height);
       img = {
@@ -958,31 +982,52 @@ function buildCards(meta, ctx = {}) {
     if (id === 'google') notes.push(planWords.t('Google writes its own title and description when it thinks it can do better; this is the likely one.'));
     if (id === 'discord' && layout === 'small') notes.push(planWords.t('Without twitter:card set to summary_large_image Discord shows a small picture.'));
     if (id === 'x' && ctx.xImage) notes.push(planWords.t("Drawn with the picture from twitter:image, which is different from og:image."));
-    // Every place that could not be checked against the real app says so, in one plain sentence.
-    const closeNote = p.sure ? null : closeSentence(p);
-    if (closeNote) notes.push(closeNote);
+    // Discord's own card is as wide as what is in it, up to a limit; Slack and the rest are one width.
+    const width = cardWidth(p, layout, title, description, meta);
 
     for (const theme of themes) {
-      const width = s.width;
+      // Every card that was not checked against the real app says so, in one plain sentence.
+      const closeNote = closeSentence(p, layout, theme);
       cards.push({
-        key: `${id}-${theme}`, platform: id, label: platformLabel(p), theme, layout, close: !p.sure, closeNote,
+        key: `${id}-${theme}`, platform: id, label: platformLabel(p), theme, layout, close: !!closeNote, closeNote,
         width, height: cardHeight(p, layout, img, title, description),
         siteName: pick(meta.og.siteName, domain), domain,
         accent: id === 'discord' ? meta.themeColor || null : null,
         title, description, image: img,
-        favicon: id === 'google' || id === 'slack' ? !!(ctx.favicon && ctx.favicon.loaded) : false,
-        notes,
+        favicon: id === 'google' || id === 'slack' || (id === 'imessage' && layout === 'text') ? !!(ctx.favicon && ctx.favicon.loaded) : false,
+        notes: closeNote ? [...notes, closeNote] : notes,
       });
     }
   }
   return cards;
 }
 
-/** The one sentence a close card carries: a guess, not checked against the real app. X is only unchecked in the picture's shape. */
-function closeSentence(p) {
-  return p.closeWhat === 'shape'
-    ? planWords.t("The shape of the picture is a close guess, not checked against the real app.")
-    : planWords.t('This card is a close guess, not checked against the real app.');
+/**
+ * The one plain sentence a card carries when it was not checked against the real app, or null when it was.
+ * A place with no `unchecked` entry is a guess everywhere; one with an entry is a guess only in the themes and
+ * layouts it names (the rest was compared with the real app); X is only unchecked in its picture's shape.
+ */
+function closeSentence(p, layout, theme) {
+  if (p.sure) return null;
+  const u = p.unchecked;
+  if (!u) return planWords.t('This card is a close guess, not checked against the real app.');
+  if (u.always === 'shape') return planWords.t('The shape of the picture is a close guess, not checked against the real app.');
+  if (u.layouts && u.layouts.includes(layout)) return layout === 'large' ? planWords.t('The card with a big picture is a close guess, not checked against the real app.') : planWords.t('The card with a small picture is a close guess, not checked against the real app.');
+  if (u.themes && u.themes.includes(theme)) return theme === 'light' ? planWords.t('The light card is a close guess, not checked against the real app.') : planWords.t('The dark card is a close guess, not checked against the real app.');
+  return null;
+}
+
+/** Discord draws its card as wide as its words, up to the width of its picture or its thumbnail beside the text. */
+function cardWidth(p, layout, title, description, meta) {
+  const s = p.specs;
+  if (p.id !== 'discord') return s.width;
+  if (layout === 'large') return s.width;
+  if (layout === 'small') return s.smallWidth;
+  const widest = Math.max(
+    textWidth(String(meta.og.siteName || ''), 12, false),
+    ...title.lines.map((l) => textWidth(l, s.title.px, true)),
+    ...(description ? description.lines.map((l) => textWidth(l, s.description.px, false)) : [0]));
+  return Math.min(s.width, Math.ceil(widest) + 34);
 }
 
 function cardHeight(p, layout, img, title, description) {
@@ -994,6 +1039,10 @@ function cardHeight(p, layout, img, title, description) {
   // Slack and Discord set the text first and the picture below it, with a small gap.
   if (layout === 'large' && (p.id === 'slack' || p.id === 'discord')) return pad + domainH + titleH + (descH ? 4 + descH : 0) + 8 + (img ? img.box.h : 0) + pad;
   if (layout === 'large') return (img ? img.box.h : 0) + (p.id === 'x' ? 0 : pad + domainH + titleH + (descH ? 4 + descH : 0) + pad);
+  // Slack: the title, the description, then a line with the site, and a picture box as high as the card at the right.
+  if (p.id === 'slack') return Math.max(img ? img.box.h : 0, pad + titleH + (descH ? 4 + descH : 0) + 6 + 16 + pad);
+  // iMessage with no picture: the title, then the site, at the left of the site's icon.
+  if (p.id === 'imessage' && layout === 'text') return Math.max(56, pad + titleH + 4 + 16 + pad);
   if (layout === 'small') return Math.max(img ? img.box.h : 0, pad + domainH + titleH + descH + pad) + (img ? 0 : 0);
   return pad + domainH + titleH + (descH ? 4 + descH : 0) + pad;
 }

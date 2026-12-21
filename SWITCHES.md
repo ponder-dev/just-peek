@@ -53,8 +53,9 @@ file (saving writes only new files, in a new folder).
 
 ## 2. How exact the cards may claim to be
 
-**The question.** Two of the eight places are drawn from published documentation (Facebook, Google). The
-other six (iMessage, WhatsApp, Discord, Slack, LinkedIn, and X, whose picture shape is not confirmed) are drawn from what is widely seen. Should the tool
+**The question.** Two of the eight places are drawn from published documentation (Facebook, Google). Discord (dark), iMessage (light) and Slack
+(the small picture, dark) were also compared with the real app. The rest (WhatsApp, LinkedIn, X's picture shape, and the themes and
+layouts of those three that were not seen) are drawn from what is widely seen: of the eight places, the others are drawn from what is widely seen. Should the tool
 draw all eight, or only the ones it can stand behind? (`test/share-fixes.test.cjs` keeps the close list and its sentence.)
 
 **The options** (PLAN.md decision 2):

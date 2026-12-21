@@ -620,9 +620,10 @@ function drawCards() {
     section.dataset.platform = id;
     const h = make('h3', '', mine[0].label);
     // Honest about how sure a card is: a place not checked against the real app says "close", and why.
-    if (mine[0].close) {
+    const closeCard = mine.find((c) => c.close);
+    if (closeCard) {
       const pill = make('span', 'pill', t('close'));
-      pill.title = mine[0].closeNote || '';
+      pill.title = closeCard.closeNote || '';
       h.append(pill);
     }
     section.append(h);

@@ -186,7 +186,7 @@ test('every title line fits the width its place gives it by the same table that 
         const wide = c.layout === 'small' && spec.smallWide ? spec.smallWide : spec.wide;
         for (const line of c.title.lines) assert.ok(plan.textWidth(line, spec.px, !!spec.bold) <= wide + 0.001, `${c.platform}: "${line}" is wider than ${wide}`);
         if (c.title.cut) {
-          assert.match(c.title.lines[c.title.lines.length - 1], /…$/, `${c.platform}: a cut title ends in an ellipsis, not a full stop`);
+          assert.match(c.title.lines[c.title.lines.length - 1], /(…|\.\.\.)$/, `${c.platform}: a cut title ends in an ellipsis, not a full stop`);
           const w = warnings.find((x) => x.id === 'title-cut' && x.platform === c.platform);
           assert.ok(w && w.limit > 0, `${c.platform}: a cut title is said, with how many characters show`);
         }
@@ -203,13 +203,14 @@ test('every place\'s card for a long title is cut with an ellipsis, inside a col
       const { svg } = cards.cardSvg(c, {});
       const last = c.title.lines[c.title.lines.length - 1];
       assert.equal(c.title.cut, true, c.platform);
-      assert.match(last, /…$/, c.platform);
+      assert.match(last, /(…|\.\.\.)$/, c.platform);
       assert.ok(svg.includes(cards.esc(last)), 'the line is drawn as it was worked out');
       assert.match(svg, /font-family="Arial, /, 'drawn in the font the widths are from');
       const m = new RegExp(`<clipPath id="text-${c.platform}-light"><rect x="(\\d+)" y="0" width="(\\d+)"`).exec(svg);
       if (!m) continue;   // X's large card draws its title over the picture, in a box of its own
       const spec = plan.platformById(c.platform).specs.title;
-      const wide = c.layout === 'small' && spec.smallWide ? spec.smallWide : spec.wide;
+      // Discord's text-only card is as wide as its words, so its column must hold the widest line, not the most a line may be.
+      const wide = c.platform === 'discord' && c.layout === 'text' ? Math.max(...c.title.lines.map((l) => plan.textWidth(l, spec.px, !!spec.bold))) : c.layout === 'small' && spec.smallWide ? spec.smallWide : spec.wide;
       assert.ok(Number(m[2]) >= wide, `${c.platform} (${c.layout}): the column, ${m[2]}, is at least as wide as the line, ${wide}`);
     }
   }
@@ -222,7 +223,7 @@ test('the width table is Arial\'s: a known string comes out to the widths Arial 
 
 /* --- 3. what Slack and Discord put first ------------------------------------ */
 
-test('Slack and Discord set the text first, a bar down the left, and the picture below; a small picture goes to the right', () => {
+test('Slack and Discord set the text first and the picture below (Discord with a bar down the left, Slack with none); a small picture goes to the right', () => {
   const meta = plan.parseHead(fx.page({ title: 'A title', description: 'A description of it.', extra: '<meta name="theme-color" content="#336699">' }));
   for (const id of ['slack', 'discord']) {
     const large = plan.buildCards(meta, { image: { loaded: true, width: 1200, height: 630, bytes: 1, format: 'png' }, url: 'https://x.test/', platforms: [id], dark: 'light' })[0];
@@ -235,7 +236,7 @@ test('Slack and Discord set the text first, a bar down the left, and the picture
     const imageY = Number(/<image [^>]*y="(\d+)"/.exec(svg)[1]);
     assert.ok(imageY > textY, `${id}: the picture is below the text`);
     assert.ok(imageY + large.image.box.h <= large.height, `${id}: and inside the card`);
-    assert.match(svg, /<rect x="6" y="8" width="4"/, `${id}: a bar down the left`);
+    assert.equal(/<rect x="0" y="0" width="4" height="\d+" fill=/.test(svg), id === 'discord', `${id}: a bar down the left edge for Discord only`);
     const small = plan.buildCards(meta, { image: { loaded: true, width: 120, height: 120, bytes: 1, format: 'png' }, url: 'https://x.test/', platforms: [id], dark: 'light' })[0];
     if (small.layout === 'small') {
       const s = cards.cardSvg(small, { image: 'data:image/png;base64,AAAA' }).svg;

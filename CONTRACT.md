@@ -102,7 +102,7 @@ Pure calls (`plan.js`, loadable in the renderer; `src/plan.js` exports them all)
 {
   key: 'x-dark',                // '<platform>-<theme>'
   platform: 'x', label: 'X', theme: 'light' | 'dark',
-  close: bool,                  // a close guess, not checked against the real app: the window and the command line say "close"
+  close: bool,                  // a close guess, not checked against the real app: the window and the command line say "close". Per card: Discord light, iMessage dark and small, Slack light and big picture are close; WhatsApp, LinkedIn and X's picture shape always are
   closeNote: string | null,     // the one plain sentence that says so (null when close is false)
   layout: 'large' | 'small' | 'text' | 'result',   // large image, side thumbnail, no image, Google's result
   width, height,                // px, the card drawn at 1x

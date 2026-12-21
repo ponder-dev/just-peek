@@ -11,8 +11,8 @@
  */
 
 const THEMES = {
-  light: { page: '#f2f2f4', card: '#ffffff', edge: '#d0d0d6', ink: '#14141a', soft: '#5a5a66', link: '#1a4fd0', fill: '#e3e3e8' },
-  dark: { page: '#17171c', card: '#26262d', edge: '#3a3a44', ink: '#f2f2f6', soft: '#a4a4b0', link: '#8fb0ff', fill: '#35353f' },
+  light: { page: '#f2f2f4', card: '#ffffff', edge: '#d0d0d6', ink: '#14141a', soft: '#5a5a66', link: '#1a4fd0', fill: '#e3e3e8', band: '#e9e9eb' },
+  dark: { page: '#17171c', card: '#26262d', edge: '#3a3a44', ink: '#f2f2f6', soft: '#a4a4b0', link: '#8fb0ff', fill: '#35353f', band: '#2e2e36' },
 };
 
 // Arial, or a font with Arial's widths where there is none (Liberation Sans), because plan.js
@@ -53,10 +53,24 @@ function siteLine(card) {
   return card.platform === 'discord' || card.platform === 'slack' ? String(card.siteName || '') : String(card.domain || '').toUpperCase();
 }
 
-/** The bar down the left of a Slack or Discord card. Discord uses the page's own theme-color when it names one. */
+/**
+ * The bar down the left edge of a Discord card, the page's own theme-color when it names one. White (the colour most pages
+ * name and a card gives no meaning to) leaves the plain grey bar, as the real app draws it. Slack has no bar.
+ */
 function bar(card, t, h) {
-  const colour = card.platform === 'discord' && card.accent ? card.accent : t.soft;
-  return `<rect x="6" y="8" width="4" height="${Math.max(0, h - 16)}" rx="2" fill="${esc(colour)}"/>`;
+  const named = card.accent && !/^#?(f{3}|f{6})$/i.test(String(card.accent).trim()) ? card.accent : null;
+  const colour = named || t.edge;
+  return `<clipPath id="bar-${card.key}"><rect x="0" y="0" width="${card.width}" height="${h}" rx="4"/></clipPath><rect x="0" y="0" width="4" height="${h}" fill="${esc(colour)}" clip-path="url(#bar-${card.key})"/>`;
+}
+
+const RADIUS = { google: 0, discord: 4, imessage: 18, slack: 8 };
+
+/** The grey box Slack keeps where a picture was promised and not given, with a small picture mark in it. */
+function placeholder(x, y, w, h, t) {
+  const cx = x + w / 2; const cy = y + h / 2;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${t.fill}"/>`
+    + `<rect x="${cx - 11}" y="${cy - 8}" width="22" height="16" rx="2" fill="none" stroke="${t.soft}" stroke-width="1.6"/>`
+    + `<circle cx="${cx + 4}" cy="${cy - 3}" r="2" fill="${t.soft}"/><path d="M${cx - 9} ${cy + 6} l6 -6 l4 4 l3 -3 l7 5 z" fill="${t.soft}"/>`;
 }
 
 /** An image clipped to a box, filling it (crop to cover). */
@@ -90,7 +104,7 @@ function cardSvg(card, images = {}) {
   const main = (card.platform === 'x' && images.x) || images.image;
   let body = '';
 
-  body += `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="${card.platform === 'google' ? 0 : 10}" fill="${card.platform === 'google' ? 'none' : t.card}" stroke="${card.platform === 'google' ? 'none' : t.edge}"/>`;
+  body += `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="${RADIUS[card.platform] === undefined ? 10 : RADIUS[card.platform]}" fill="${card.platform === 'google' ? 'none' : t.card}" stroke="${card.platform === 'google' ? 'none' : t.edge}"/>`;
 
   if (card.layout === 'result') {
     // Search result: address line, linked title, snippet.
@@ -106,14 +120,16 @@ function cardSvg(card, images = {}) {
     // Slack and Discord put the site, the title and the description first, with a bar down the
     // left, and the picture below the text.
     const ib = card.image.box;
-    const tx = BAR_TEXT;
-    body += bar(card, t, h);
+    const tx = card.platform === 'discord' ? BAR_TEXT : pad;
+    if (card.platform === 'discord') body += bar(card, t, h);
     let y = pad + 14;
-    let r = text(tx, y, String(card.siteName || ''), { size: 12, fill: t.soft });
+    // The real Discord draws the site name and the description in the plain text colour, not a grey.
+    const plain = card.platform === 'discord' ? t.ink : t.soft;
+    let r = text(tx, y, String(card.siteName || ''), { size: 12, fill: plain });
     y += 8 + tsize;
     r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink });
     y += title.lines.length * Math.round(tsize * 1.3) - 2;
-    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 });
+    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plain, lead: 1.35 });
     body += column(tid, tx, w - pad - tx, h, r);
     body += picture(card, main, tx, h - pad - ib.h, ib.w, ib.h, t, id);
   } else if (card.layout === 'large') {
@@ -123,6 +139,15 @@ function cardSvg(card, images = {}) {
     if (card.platform === 'x') {
       body += `<rect x="${pad}" y="${ib.h - 34}" width="${Math.min(w - pad * 2, 12 + Math.round((title.lines[0] || '').length * tsize * 0.55))}" height="24" rx="5" fill="rgba(0,0,0,0.62)"/>`;
       body += text(pad + 8, ib.h - 17, title.lines[0] || '', { size: 13, fill: '#ffffff' });
+    } else if (card.platform === 'imessage') {
+      // The picture across the top, then a grey band: the title, and the site's address under it in grey (seen on the real app).
+      body += `<clipPath id="band-${card.key}"><rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="${RADIUS.imessage}"/></clipPath>`
+        + `<rect x="0" y="${ib.h}" width="${w}" height="${h - ib.h}" fill="${t.band}" clip-path="url(#band-${card.key})"/>`;
+      let y = ib.h + pad + 14;
+      let r = lines(pad + 4, y, title.lines, { size: tsize, weight: 700, fill: t.ink });
+      y += title.lines.length * Math.round(tsize * 1.3) + 2;
+      r += text(pad + 4, y, String(card.domain || '').replace(/^www\./, ''), { size: 13, fill: t.soft });
+      body += column(tid, pad, w - pad * 2, h, r);
     } else {
       let y = ib.h + pad + 12;
       let r = text(pad, y, String(card.domain || '').toUpperCase(), { size: 12, fill: t.soft });
@@ -132,6 +157,24 @@ function cardSvg(card, images = {}) {
       if (desc && desc.lines.length) r += lines(pad, y + 4, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 });
       body += column(tid, pad, w - pad * 2, h, r);
     }
+  } else if (card.platform === 'slack') {
+    // Slack: the title on one line, the description on two, the site with its icon under them, and the picture (or the
+    // grey box for a picture that was promised) as a square the card's height at the right (seen on the real app).
+    const side = card.image ? h : 0;
+    let r = lines(pad, pad + 14, title.lines, { size: tsize, weight: 700, fill: t.ink });
+    const step = Math.round(tsize * 1.3);
+    if (desc && desc.lines.length) r += lines(pad, pad + 14 + title.lines.length * step + 2, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 });
+    const foot = h - pad - 3;
+    const fav = images.favicon ? `<image href="${images.favicon}" x="${pad}" y="${foot - 11}" width="14" height="14"/>` : `<rect x="${pad}" y="${foot - 11}" width="14" height="14" rx="3" fill="${t.fill}"/>`;
+    r += fav + text(pad + 20, foot, String(card.siteName || card.domain || ''), { size: 12, fill: t.soft });
+    body += column(tid, pad, w - pad * 2 - (side ? side - pad : 0), h, r);
+    if (card.image) {
+      const cid = `thumb-${card.key}`;
+      body += `<clipPath id="${cid}"><rect x="${w - side - 8}" y="0.5" width="${side + 7.5}" height="${h - 1}" rx="8"/></clipPath>`;
+      body += card.image.placeholder || !main
+        ? `<g clip-path="url(#${cid})">${placeholder(w - side, 0, side, h, t)}</g>`
+        : `<image href="${main}" x="${w - side}" y="0" width="${side}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>`;
+    }
   } else if (card.layout === 'small') {
     const ib = card.image.box;
     const onRight = card.platform === 'discord' || card.platform === 'slack';
@@ -140,24 +183,37 @@ function cardSvg(card, images = {}) {
     const iy = onRight ? pad : 0;
     if (onRight) body += bar(card, t, h);
     body += picture(card, main, ix, iy, ib.w, ib.h, t, id);
+    const plainSmall = card.platform === 'discord' ? t.ink : t.soft;
     let y = pad + 14;
-    let r = text(tx, y, siteLine(card), { size: 12, fill: t.soft });
+    let r = text(tx, y, siteLine(card), { size: 12, fill: plainSmall });
     y += 8 + tsize;
     r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink });
     y += title.lines.length * Math.round(tsize * 1.3) - 2;
-    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 });
+    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plainSmall, lead: 1.35 });
     body += column(tid, tx, (onRight ? ix - pad - tx : w - pad - tx), h, r);
   } else {
-    const barred = card.platform === 'discord' || card.platform === 'slack';
+    const barred = card.platform === 'discord';
     const tx = barred ? BAR_TEXT : pad;
     if (barred) body += bar(card, t, h);
+    const plainText = card.platform === 'discord' ? t.ink : t.soft;
+    const icon = card.platform === 'imessage' && images.favicon;
     let y = pad + 14;
-    let r = text(tx, y, siteLine(card), { size: 12, fill: t.soft });
-    y += 8 + tsize;
-    r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink });
-    y += title.lines.length * Math.round(tsize * 1.3) - 2;
-    if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: t.soft, lead: 1.35 });
-    body += column(tid, tx, w - pad - tx, h, r);
+    let r = '';
+    if (card.platform === 'imessage') {
+      // No picture: the title, the site's address under it, and the site's icon at the right (seen on the real app).
+      r += lines(pad + 4, y, title.lines, { size: tsize, weight: 700, fill: t.ink });
+      y += title.lines.length * Math.round(tsize * 1.3) + 2;
+      r += text(pad + 4, y, String(card.domain || '').replace(/^www\./, ''), { size: 13, fill: t.soft });
+      body += column(tid, pad, w - pad * 2 - (icon ? 48 : 0), h, r);
+      if (icon) body += `<image href="${images.favicon}" x="${w - pad - 40}" y="${Math.round((h - 40) / 2)}" width="40" height="40" preserveAspectRatio="xMidYMid meet"/>`;
+    } else {
+      r += text(tx, y, siteLine(card), { size: 12, fill: plainText });
+      y += 8 + tsize;
+      r += lines(tx, y, title.lines, { size: tsize, weight: 700, fill: card.platform === 'discord' ? t.link : t.ink });
+      y += title.lines.length * Math.round(tsize * 1.3) - 2;
+      if (desc && desc.lines.length) r += lines(tx, y + 4, desc.lines, { size: dsize, fill: plainText, lead: 1.35 });
+      body += column(tid, tx, w - pad - tx, h, r);
+    }
   }
 
   const full = h + CAPTION + 12;
