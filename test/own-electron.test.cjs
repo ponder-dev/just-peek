@@ -207,7 +207,7 @@ test('a platform with no pinned checksum is refused at once', async () => {
 });
 
 test('the cache layout and the checked fetch are reusable for other browsers', async () => {
-  const where = { tool: 'justpeek', platform: 'linux', env: {}, home: '/h' };
+  const where = { tool: 'justpeek', platform: 'linux', env: {}, home: '/h', path: path.posix };
   assert.equal(own.cacheRoot(where), '/h/.cache/justpeek');
   assert.equal(own.entryDir({ ...where, name: 'firefox-1234' }), '/h/.cache/justpeek/firefox-1234');
   const body = Buffer.from('some browser build');
