@@ -49,7 +49,7 @@
   },
   "{n} card could not be drawn as a picture.|{n} cards could not be drawn as a picture.": {
     "where": [
-      "src/renderer/app.js:736"
+      "src/renderer/app.js:737"
     ],
     "context": [
       "out.skipped && out.skipped.length ? tn(out.skipped.length, '{n} card could not be drawn as a picture.', '{n} cards could not be drawn as a picture.') : '',"
@@ -89,7 +89,7 @@
   },
   "{n} was already there, so this one has a number added to its name.|{n} were already there, so these have a number added to their names.": {
     "where": [
-      "src/renderer/app.js:735"
+      "src/renderer/app.js:736"
     ],
     "context": [
       "renamed.length ? tn(renamed.length, '{n} was already there, so this one has a number added to its name.', '{n} were already there, so these have a number added to their names.') : '',"
@@ -161,15 +161,31 @@
   },
   "{platform} crops the picture to {ratio}:1 and will cut away about {percent}% of it.": {
     "where": [
-      "src/plan.js:1095"
+      "src/plan.js:1152"
     ],
     "context": [
       "if (card && card.image.lostPercent >= 15) add('image-ratio', 'warn', id, planWords.t('{platform} crops the picture to {ratio}:1 and will cut away about {percent}% of it.', { platform: label(id), ratio: card.image.ratio, "
     ]
   },
+  "{platform} may cut the description after \"{after}\".": {
+    "where": [
+      "src/plan.js:1185"
+    ],
+    "context": [
+      ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl"
+    ]
+  },
+  "{platform} may cut the title after \"{after}\".": {
+    "where": [
+      "src/plan.js:1185"
+    ],
+    "context": [
+      ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl"
+    ]
+  },
   "{platform} may not show a {format} picture.": {
     "where": [
-      "src/plan.js:1088"
+      "src/plan.js:1145"
     ],
     "context": [
       "add('image-format', 'warn', id, planWords.t('{platform} may not show a {format} picture.', { platform: label(id), format: image.format.toUpperCase() }), { fix: planWords.t('Use a PNG or JPEG.') });"
@@ -177,18 +193,18 @@
   },
   "{platform} will cut the description after \"{after}\".": {
     "where": [
-      "src/plan.js:1126"
+      "src/plan.js:1184"
     ],
     "context": [
-      "add(`${name}-cut`, name === 'title' ? 'warn' : 'info', card.platform, (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform}"
+      "? (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} will cut the description after \"{after}\".', { platform: label(card."
     ]
   },
   "{platform} will cut the title after \"{after}\".": {
     "where": [
-      "src/plan.js:1126"
+      "src/plan.js:1184"
     ],
     "context": [
-      "add(`${name}-cut`, name === 'title' ? 'warn' : 'info', card.platform, (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform}"
+      "? (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} will cut the description after \"{after}\".', { platform: label(card."
     ]
   },
   "{platform}: {message}": {
@@ -269,7 +285,7 @@
   },
   "Add <link rel=\"apple-touch-icon\" href=\"...\"> (180 by 180).": {
     "where": [
-      "src/plan.js:1146"
+      "src/plan.js:1205"
     ],
     "context": [
       "if (!meta.icons.some((i) => /apple-touch-icon/.test(i.rel))) add('no-apple-touch-icon', 'info', null, planWords.t('No Apple touch icon. iPhones and iPads use it when someone adds the page to the home screen.'), { fix: pl"
@@ -277,7 +293,7 @@
   },
   "Add <link rel=\"canonical\" href=\"...\">.": {
     "where": [
-      "src/plan.js:1055"
+      "src/plan.js:1112"
     ],
     "context": [
       "if (!meta.canonical && platforms.includes('google')) add('no-canonical', 'info', 'google', planWords.t('No canonical link. Search engines may treat address variations as separate pages.'), { fix: planWords.t('Add <link r"
@@ -285,7 +301,7 @@
   },
   "Add <link rel=\"icon\" href=\"...\">.": {
     "where": [
-      "src/plan.js:1139"
+      "src/plan.js:1198"
     ],
     "context": [
       "if (!meta.favicon && !(ctx.favicon && ctx.favicon.loaded)) add('no-favicon', 'info', null, planWords.t('No icon (favicon) is named in the page. Google and Slack show one next to the site.'), { fix: planWords.t('Add <link"
@@ -293,7 +309,7 @@
   },
   "Add <link rel=\"manifest\" href=\"...\"> with 192 and 512 pixel icons.": {
     "where": [
-      "src/plan.js:1147"
+      "src/plan.js:1206"
     ],
     "context": [
       "if (!meta.manifest) add('no-manifest-icons', 'info', null, planWords.t('No web manifest is linked, so there are no icons for Android and installed apps. The manifest itself is never fetched here.'), { fix: planWords.t('A"
@@ -301,7 +317,7 @@
   },
   "Add <meta name=\"description\" content=\"...\">.": {
     "where": [
-      "src/plan.js:1056"
+      "src/plan.js:1113"
     ],
     "context": [
       "if (platforms.includes('google') && !meta.description) add('no-meta-description', 'warn', 'google', planWords.t('No description meta tag. Google will pick a snippet from the page text instead.'), { fix: planWords.t('Add "
@@ -309,7 +325,7 @@
   },
   "Add <meta name=\"twitter:card\" content=\"summary_large_image\">.": {
     "where": [
-      "src/plan.js:1054"
+      "src/plan.js:1111"
     ],
     "context": [
       "if (platforms.includes('x') && !meta.twitter.card) add('no-twitter-card', 'warn', 'x', planWords.t('No twitter:card, so X decides how to draw it, and usually chooses the small card.'), { fix: planWords.t('Add <meta name="
@@ -317,7 +333,7 @@
   },
   "Add <meta property=\"og:description\" content=\"...\">.": {
     "where": [
-      "src/plan.js:1035"
+      "src/plan.js:1092"
     ],
     "context": [
       "else add('no-og-description', 'warn', null, planWords.t('No og:description. Platforms will borrow the description meta tag, if they read it.'), { fix: planWords.t('Add <meta property=\"og:description\" content=\"...\">.') })"
@@ -325,7 +341,7 @@
   },
   "Add <meta property=\"og:image:alt\" content=\"what the picture shows\">.": {
     "where": [
-      "src/plan.js:1070"
+      "src/plan.js:1127"
     ],
     "context": [
       "add('no-image-alt', 'info', null, planWords.t('The picture has no description (og:image:alt), so it is read out as nothing to people who cannot see it.'), { fix: planWords.t('Add <meta property=\"og:image:alt\" content=\"wh"
@@ -333,7 +349,7 @@
   },
   "Add <meta property=\"og:image\" content=\"a full address\"> (1200 by 630 is the safe size).": {
     "where": [
-      "src/plan.js:1037"
+      "src/plan.js:1094"
     ],
     "context": [
       "if (!meta.og.image && !meta.twitter.image) add('no-og-image', 'problem', null, planWords.t('No og:image, so most platforms will show a plain text card with no picture.'), { fix: planWords.t('Add <meta property=\"og:image\""
@@ -341,7 +357,7 @@
   },
   "Add <meta property=\"og:title\" content=\"...\">.": {
     "where": [
-      "src/plan.js:1032"
+      "src/plan.js:1089"
     ],
     "context": [
       "else if (!meta.og.title) add('no-og-title', 'warn', null, planWords.t('No og:title. Most platforms fall back to the page title, but they are allowed to choose differently.'), { fix: planWords.t('Add <meta property=\"og:ti"
@@ -349,7 +365,7 @@
   },
   "Add <meta property=\"og:url\" content=\"the clean address\">.": {
     "where": [
-      "src/plan.js:1039"
+      "src/plan.js:1096"
     ],
     "context": [
       "if (!meta.og.url) add('no-og-url', 'info', null, planWords.t('No og:url. Platforms then use the address they were given, tracking parameters and all.'), { fix: planWords.t('Add <meta property=\"og:url\" content=\"the clean "
@@ -357,7 +373,7 @@
   },
   "Add a <title> and og:title.": {
     "where": [
-      "src/plan.js:1031"
+      "src/plan.js:1088"
     ],
     "context": [
       "if (!meta.title && !meta.og.title && !meta.twitter.title) add('no-title', 'problem', null, planWords.t('The page has no title at all, so every platform will show only the address.'), { fix: planWords.t('Add a <title> and"
@@ -365,7 +381,7 @@
   },
   "Add og:description and a description meta tag.": {
     "where": [
-      "src/plan.js:1034"
+      "src/plan.js:1091"
     ],
     "context": [
       "if (!meta.description && !meta.twitter.description) add('no-description', 'warn', null, planWords.t('No description anywhere, so cards that show one will show none.'), { fix: planWords.t('Add og:description and a descrip"
@@ -373,7 +389,7 @@
   },
   "Add og:image as well.": {
     "where": [
-      "src/plan.js:1038"
+      "src/plan.js:1095"
     ],
     "context": [
       "else if (!meta.og.image) add('no-og-image', 'warn', null, planWords.t('No og:image (only twitter:image). Only X reads that one; everywhere else gets no picture.'), { fix: planWords.t('Add og:image as well.') });"
@@ -381,10 +397,10 @@
   },
   "after character {n}": {
     "where": [
-      "src/plan.js:1126"
+      "src/plan.js:1185"
     ],
     "context": [
-      "add(`${name}-cut`, name === 'title' ? 'warn' : 'info', card.platform, (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform}"
+      ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl"
     ]
   },
   "An address with a name and password in it is not fetched.": {
@@ -421,14 +437,6 @@
     "context": [
       "if (code === 'EBUSY') return say().t('another program has it open');",
       "if (code === 'EBUSY') return say().t('another program has it open');"
-    ]
-  },
-  "approximate": {
-    "where": [
-      "src/renderer/app.js:624"
-    ],
-    "context": [
-      "const pill = make('span', 'pill', t('approximate'));"
     ]
   },
   "As {place}": {
@@ -473,8 +481,8 @@
   },
   "Check the address opens in a browser, and that it is a picture.": {
     "where": [
-      "src/plan.js:1067",
-      "src/plan.js:1112"
+      "src/plan.js:1124",
+      "src/plan.js:1169"
     ],
     "context": [
       "add('image-not-loaded', 'problem', null, (image && image.error ? planWords.t('The image did not load: {reason}.', { reason: String(image.error).replace(/[.\\s]+$/, '') }) : planWords.t('The image did not load.')), { where",
@@ -483,7 +491,7 @@
   },
   "Check the address opens, and is a picture.": {
     "where": [
-      "src/plan.js:1142"
+      "src/plan.js:1201"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.attempted && !ctx.favicon.loaded) add('favicon-not-loaded', 'warn', null, ctx.favicon.error ? planWords.t('The icon the page names could not be used: {reason}.', { reason: String(ctx.f"
@@ -539,6 +547,14 @@
       "const r = await dialog.showOpenDialog(...(win ? [win] : []), { title: words.t('Choose the folder this site is built into'), defaultPath: lastOpenDir || undefined, properties: ['openDirectory'] });"
     ]
   },
+  "close": {
+    "where": [
+      "src/renderer/app.js:625"
+    ],
+    "context": [
+      "const pill = make('span', 'pill', t('close'));"
+    ]
+  },
   "Could not be read": {
     "where": [
       "src/renderer/app.js:295"
@@ -555,19 +571,9 @@
       "const stageWord = (stage) => ({ page: t('Reading the page'), image: t('Fetching the picture'), icon: t('Fetching the icon'), cards: t('Drawing the cards'), export: t('Saving the pictures') }[stage] || t('Working'));"
     ]
   },
-  "Drawn from what is widely seen, not from a published spec; sizes are close, not exact.": {
-    "where": [
-      "src/plan.js:962",
-      "src/renderer/app.js:625"
-    ],
-    "context": [
-      "if (!p.sure) notes.push(planWords.t('Drawn from what is widely seen, not from a published spec; sizes are close, not exact.'));",
-      "pill.title = t('Drawn from what is widely seen, not from a published spec; sizes are close, not exact.');"
-    ]
-  },
   "Drawn with the picture from twitter:image, which is different from og:image.": {
     "where": [
-      "src/plan.js:961"
+      "src/plan.js:984"
     ],
     "context": [
       "if (id === 'x' && ctx.xImage) notes.push(planWords.t(\"Drawn with the picture from twitter:image, which is different from og:image.\"));"
@@ -679,7 +685,7 @@
   },
   "Google search": {
     "where": [
-      "src/plan.js:781",
+      "src/plan.js:784",
       "src/renderer/app.js:78"
     ],
     "context": [
@@ -689,7 +695,7 @@
   },
   "Google writes its own title and description when it thinks it can do better; this is the likely one.": {
     "where": [
-      "src/plan.js:959"
+      "src/plan.js:982"
     ],
     "context": [
       "if (id === 'google') notes.push(planWords.t('Google writes its own title and description when it thinks it can do better; this is the likely one.'));"
@@ -697,7 +703,7 @@
   },
   "Have the server put the title and og tags in the head.": {
     "where": [
-      "src/plan.js:1052"
+      "src/plan.js:1109"
     ],
     "context": [
       "add('tags-in-body', 'info', null, planWords.t('The tags came in the body of the page, not the head (some frameworks stream them in). A place that reads only the head would not see them, unless the site sends them in the "
@@ -705,7 +711,7 @@
   },
   "How the link looks on {label}, dark theme": {
     "where": [
-      "src/renderer/app.js:671"
+      "src/renderer/app.js:672"
     ],
     "context": [
       "img.alt = card.theme === 'dark' ? t('How the link looks on {label}, dark theme', { label: card.label }) : t('How the link looks on {label}, light theme', { label: card.label });"
@@ -713,7 +719,7 @@
   },
   "How the link looks on {label}, light theme": {
     "where": [
-      "src/renderer/app.js:671"
+      "src/renderer/app.js:672"
     ],
     "context": [
       "img.alt = card.theme === 'dark' ? t('How the link looks on {label}, dark theme', { label: card.label }) : t('How the link looks on {label}, light theme', { label: card.label });"
@@ -737,7 +743,7 @@
   },
   "In the folder \"{folder}\"": {
     "where": [
-      "src/renderer/app.js:738"
+      "src/renderer/app.js:739"
     ],
     "context": [
       "run.done({ title, detail, where: t('In the folder \"{folder}\"', { folder }), reveal: out.files.length > 0, revealLabel: t('Show me the folder') });"
@@ -809,7 +815,7 @@
   },
   "Keep the important part in the middle, or make it {w} by {h}.": {
     "where": [
-      "src/plan.js:1095"
+      "src/plan.js:1152"
     ],
     "context": [
       "if (card && card.image.lostPercent >= 15) add('image-ratio', 'warn', id, planWords.t('{platform} crops the picture to {ratio}:1 and will cut away about {percent}% of it.', { platform: label(id), ratio: card.image.ratio, "
@@ -817,7 +823,7 @@
   },
   "Keep the picture next to the page, or beneath it.": {
     "where": [
-      "src/plan.js:1063"
+      "src/plan.js:1120"
     ],
     "context": [
       "add('image-outside-folder', 'warn', null, planWords.t(\"The image ({address}) is outside the page's own folder, so it was not read.\", { address: ref.declared }), { fix: planWords.t('Keep the picture next to the page, or b"
@@ -825,7 +831,7 @@
   },
   "Keep words and logos out of that corner.": {
     "where": [
-      "src/plan.js:1135"
+      "src/plan.js:1194"
     ],
     "context": [
       "add('x-title-overlay', 'info', 'x', planWords.t('X draws the title over the bottom left of the picture, over the lowest {percent} percent of it, as far across as the title is long.', { percent }), { fix: planWords.t('Kee"
@@ -833,7 +839,7 @@
   },
   "Keep words and logos out of the bottom left of the picture, where the title sits.": {
     "where": [
-      "src/plan.js:957"
+      "src/plan.js:980"
     ],
     "context": [
       "if (layout === 'large') notes.push(planWords.t('Keep words and logos out of the bottom left of the picture, where the title sits.'));"
@@ -875,9 +881,9 @@
   },
   "Make it {w} by {h}.": {
     "where": [
-      "src/plan.js:1091",
-      "src/plan.js:1094",
-      "src/plan.js:1098"
+      "src/plan.js:1148",
+      "src/plan.js:1151",
+      "src/plan.js:1155"
     ],
     "context": [
       "add('image-small', 'problem', id, planWords.t('The image is {w} by {h}. {platform} needs at least {minW} by {minH} and will leave it out.', { w, h, platform: label(id), minW: rules.min.w, minH: rules.min.h }), { fix: pla",
@@ -887,7 +893,7 @@
   },
   "Make og:url this page's own address.": {
     "where": [
-      "src/plan.js:1045"
+      "src/plan.js:1102"
     ],
     "context": [
       "add('og-url-elsewhere', 'problem', null, planWords.t('og:url points at another page ({address}). Facebook and LinkedIn follow it, so a share of this page shows and links that page instead.', { address: meta.og.url }), { "
@@ -903,7 +909,7 @@
   },
   "More pictures go into \"{folder}\".": {
     "where": [
-      "src/renderer/app.js:695"
+      "src/renderer/app.js:696"
     ],
     "context": [
       "else if (place.fixed) note.textContent = t('More pictures go into \"{folder}\".', vars);"
@@ -919,7 +925,7 @@
   },
   "No Apple touch icon. iPhones and iPads use it when someone adds the page to the home screen.": {
     "where": [
-      "src/plan.js:1146"
+      "src/plan.js:1205"
     ],
     "context": [
       "if (!meta.icons.some((i) => /apple-touch-icon/.test(i.rel))) add('no-apple-touch-icon', 'info', null, planWords.t('No Apple touch icon. iPhones and iPads use it when someone adds the page to the home screen.'), { fix: pl"
@@ -927,7 +933,7 @@
   },
   "No canonical link. Search engines may treat address variations as separate pages.": {
     "where": [
-      "src/plan.js:1055"
+      "src/plan.js:1112"
     ],
     "context": [
       "if (!meta.canonical && platforms.includes('google')) add('no-canonical', 'info', 'google', planWords.t('No canonical link. Search engines may treat address variations as separate pages.'), { fix: planWords.t('Add <link r"
@@ -935,7 +941,7 @@
   },
   "No description anywhere, so cards that show one will show none.": {
     "where": [
-      "src/plan.js:1034"
+      "src/plan.js:1091"
     ],
     "context": [
       "if (!meta.description && !meta.twitter.description) add('no-description', 'warn', null, planWords.t('No description anywhere, so cards that show one will show none.'), { fix: planWords.t('Add og:description and a descrip"
@@ -943,7 +949,7 @@
   },
   "No description meta tag. Google will pick a snippet from the page text instead.": {
     "where": [
-      "src/plan.js:1056"
+      "src/plan.js:1113"
     ],
     "context": [
       "if (platforms.includes('google') && !meta.description) add('no-meta-description', 'warn', 'google', planWords.t('No description meta tag. Google will pick a snippet from the page text instead.'), { fix: planWords.t('Add "
@@ -967,7 +973,7 @@
   },
   "No icon (favicon) is named in the page. Google and Slack show one next to the site.": {
     "where": [
-      "src/plan.js:1139"
+      "src/plan.js:1198"
     ],
     "context": [
       "if (!meta.favicon && !(ctx.favicon && ctx.favicon.loaded)) add('no-favicon', 'info', null, planWords.t('No icon (favicon) is named in the page. Google and Slack show one next to the site.'), { fix: planWords.t('Add <link"
@@ -975,7 +981,7 @@
   },
   "No og:description. Platforms will borrow the description meta tag, if they read it.": {
     "where": [
-      "src/plan.js:1035"
+      "src/plan.js:1092"
     ],
     "context": [
       "else add('no-og-description', 'warn', null, planWords.t('No og:description. Platforms will borrow the description meta tag, if they read it.'), { fix: planWords.t('Add <meta property=\"og:description\" content=\"...\">.') })"
@@ -983,7 +989,7 @@
   },
   "No og:image (only twitter:image). Only X reads that one; everywhere else gets no picture.": {
     "where": [
-      "src/plan.js:1038"
+      "src/plan.js:1095"
     ],
     "context": [
       "else if (!meta.og.image) add('no-og-image', 'warn', null, planWords.t('No og:image (only twitter:image). Only X reads that one; everywhere else gets no picture.'), { fix: planWords.t('Add og:image as well.') });"
@@ -991,7 +997,7 @@
   },
   "No og:image, so most platforms will show a plain text card with no picture.": {
     "where": [
-      "src/plan.js:1037"
+      "src/plan.js:1094"
     ],
     "context": [
       "if (!meta.og.image && !meta.twitter.image) add('no-og-image', 'problem', null, planWords.t('No og:image, so most platforms will show a plain text card with no picture.'), { fix: planWords.t('Add <meta property=\"og:image\""
@@ -999,7 +1005,7 @@
   },
   "No og:title. Most platforms fall back to the page title, but they are allowed to choose differently.": {
     "where": [
-      "src/plan.js:1032"
+      "src/plan.js:1089"
     ],
     "context": [
       "else if (!meta.og.title) add('no-og-title', 'warn', null, planWords.t('No og:title. Most platforms fall back to the page title, but they are allowed to choose differently.'), { fix: planWords.t('Add <meta property=\"og:ti"
@@ -1007,7 +1013,7 @@
   },
   "No og:url. Platforms then use the address they were given, tracking parameters and all.": {
     "where": [
-      "src/plan.js:1039"
+      "src/plan.js:1096"
     ],
     "context": [
       "if (!meta.og.url) add('no-og-url', 'info', null, planWords.t('No og:url. Platforms then use the address they were given, tracking parameters and all.'), { fix: planWords.t('Add <meta property=\"og:url\" content=\"the clean "
@@ -1015,7 +1021,7 @@
   },
   "no picture came back": {
     "where": [
-      "src/plan.js:1112"
+      "src/plan.js:1169"
     ],
     "context": [
       "if (ctx.xImage && !ctx.xImage.loaded) add('twitter-image-not-loaded', 'warn', 'x', planWords.t('The twitter:image did not load: {reason}. X reads that one first.', { reason: String(ctx.xImage.error || planWords.t('no pic"
@@ -1023,7 +1029,7 @@
   },
   "No twitter:card, so X chooses for you; drawn as the small card.": {
     "where": [
-      "src/plan.js:955"
+      "src/plan.js:978"
     ],
     "context": [
       "if (!meta.twitter.card) notes.push(planWords.t('No twitter:card, so X chooses for you; drawn as the small card.'));"
@@ -1031,7 +1037,7 @@
   },
   "No twitter:card, so X decides how to draw it, and usually chooses the small card.": {
     "where": [
-      "src/plan.js:1054"
+      "src/plan.js:1111"
     ],
     "context": [
       "if (platforms.includes('x') && !meta.twitter.card) add('no-twitter-card', 'warn', 'x', planWords.t('No twitter:card, so X decides how to draw it, and usually chooses the small card.'), { fix: planWords.t('Add <meta name="
@@ -1039,7 +1045,7 @@
   },
   "No web manifest is linked, so there are no icons for Android and installed apps. The manifest itself is never fetched here.": {
     "where": [
-      "src/plan.js:1147"
+      "src/plan.js:1206"
     ],
     "context": [
       "if (!meta.manifest) add('no-manifest-icons', 'info', null, planWords.t('No web manifest is linked, so there are no icons for Android and installed apps. The manifest itself is never fetched here.'), { fix: planWords.t('A"
@@ -1095,7 +1101,7 @@
   },
   "Nothing was saved.": {
     "where": [
-      "src/renderer/app.js:729"
+      "src/renderer/app.js:730"
     ],
     "context": [
       "if (!out.files.length) title = t('Nothing was saved.');"
@@ -1103,7 +1109,7 @@
   },
   "og:url leaves out what this address has after the question mark ({query}). Facebook and LinkedIn follow og:url, so if that part changes what the page shows, a share lands on the page without it.": {
     "where": [
-      "src/plan.js:1047"
+      "src/plan.js:1104"
     ],
     "context": [
       "add('og-url-drops-query', 'warn', null, planWords.t('og:url leaves out what this address has after the question mark ({query}). Facebook and LinkedIn follow og:url, so if that part changes what the page shows, a share la"
@@ -1111,7 +1117,7 @@
   },
   "og:url points at another page ({address}). Facebook and LinkedIn follow it, so a share of this page shows and links that page instead.": {
     "where": [
-      "src/plan.js:1045"
+      "src/plan.js:1102"
     ],
     "context": [
       "add('og-url-elsewhere', 'problem', null, planWords.t('og:url points at another page ({address}). Facebook and LinkedIn follow it, so a share of this page shows and links that page instead.', { address: meta.og.url }), { "
@@ -1159,8 +1165,8 @@
   },
   "Open the page by its address to check the icon.": {
     "where": [
-      "src/plan.js:1140",
-      "src/plan.js:1141"
+      "src/plan.js:1199",
+      "src/plan.js:1200"
     ],
     "context": [
       "else if (isFile && /^\\/(?!\\/)/.test(String(meta.favicon || ''))) add('favicon-root-relative', 'info', null, planWords.t('The icon address starts with a slash, which a local file cannot resolve, so it was not checked.'), ",
@@ -1169,7 +1175,7 @@
   },
   "Open the page by its address to see the picture.": {
     "where": [
-      "src/plan.js:1065"
+      "src/plan.js:1122"
     ],
     "context": [
       "add('image-not-checked', 'info', null, planWords.t('The image is online ({address}), and this is a local file, so it was not fetched. The cards show no picture.', { address: ref.url }), { fix: planWords.t('Open the page "
@@ -1225,7 +1231,7 @@
   },
   "Put it in og:url, or share the address without it.": {
     "where": [
-      "src/plan.js:1047"
+      "src/plan.js:1104"
     ],
     "context": [
       "add('og-url-drops-query', 'warn', null, planWords.t('og:url leaves out what this address has after the question mark ({query}). Facebook and LinkedIn follow og:url, so if that part changes what the page shows, a share la"
@@ -1233,7 +1239,7 @@
   },
   "Put the picture on a solid background.": {
     "where": [
-      "src/plan.js:1078"
+      "src/plan.js:1135"
     ],
     "context": [
       "add('image-transparent', 'warn', null, planWords.t('The picture is transparent in about {percent} percent of it. On a card it takes the colour behind it, so on a dark card a dark logo or dark words can nearly disappear.'"
@@ -1241,11 +1247,11 @@
   },
   "Put what matters in the first {n} character.|Put what matters in the first {n} characters.": {
     "where": [
-      "src/plan.js:1126",
+      "src/plan.js:1185",
       "src/renderer/app.js:579"
     ],
     "context": [
-      "add(`${name}-cut`, name === 'title' ? 'warn' : 'info', card.platform, (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform}",
+      ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl",
       "const fix = g && Number.isFinite(g.least) ? tn(g.least, 'Put what matters in the first {n} character.', 'Put what matters in the first {n} characters.') : w.fix;"
     ]
   },
@@ -1293,7 +1299,7 @@
   },
   "Save {n} picture|Save {n} pictures": {
     "where": [
-      "src/renderer/app.js:647"
+      "src/renderer/app.js:648"
     ],
     "context": [
       "save.textContent = n === 1 ? t('Save this picture') : tn(n, 'Save {n} picture', 'Save {n} pictures');"
@@ -1301,7 +1307,7 @@
   },
   "Save the {label} dark card as a picture": {
     "where": [
-      "src/renderer/app.js:658"
+      "src/renderer/app.js:659"
     ],
     "context": [
       "one.title = card.theme === 'dark' ? t('Save the {label} dark card as a picture', { label: card.label }) : t('Save the {label} light card as a picture', { label: card.label });"
@@ -1309,7 +1315,7 @@
   },
   "Save the {label} light card as a picture": {
     "where": [
-      "src/renderer/app.js:658"
+      "src/renderer/app.js:659"
     ],
     "context": [
       "one.title = card.theme === 'dark' ? t('Save the {label} dark card as a picture', { label: card.label }) : t('Save the {label} light card as a picture', { label: card.label });"
@@ -1317,7 +1323,7 @@
   },
   "Save the file as a smaller JPEG, or compress it. If a server draws the picture, have it send a JPEG instead of a PNG: the same picture is often a fifth of the size.": {
     "where": [
-      "src/plan.js:1105"
+      "src/plan.js:1162"
     ],
     "context": [
       ": planWords.t('The image weighs {size}. {platform} often skips pictures over about {limit} (reported by many, not documented).', { size: weight(bytes), platform: label(id), limit: weight(rules.maxBytes) }), { fix: planWo"
@@ -1333,7 +1339,7 @@
   },
   "Save this picture": {
     "where": [
-      "src/renderer/app.js:647"
+      "src/renderer/app.js:648"
     ],
     "context": [
       "save.textContent = n === 1 ? t('Save this picture') : tn(n, 'Save {n} picture', 'Save {n} pictures');"
@@ -1341,7 +1347,7 @@
   },
   "Saved {n} drawing (SVG)|Saved {n} drawings (SVG)": {
     "where": [
-      "src/renderer/app.js:733"
+      "src/renderer/app.js:734"
     ],
     "context": [
       "else title = tn(svgs, 'Saved {n} drawing (SVG)', 'Saved {n} drawings (SVG)');"
@@ -1349,7 +1355,7 @@
   },
   "Saved {n} picture|Saved {n} pictures": {
     "where": [
-      "src/renderer/app.js:732"
+      "src/renderer/app.js:733"
     ],
     "context": [
       "else if (pngs) title = tn(pngs, 'Saved {n} picture', 'Saved {n} pictures');"
@@ -1357,7 +1363,7 @@
   },
   "Saved {name}": {
     "where": [
-      "src/renderer/app.js:730"
+      "src/renderer/app.js:731"
     ],
     "context": [
       "else if (out.files.length === 1) title = t('Saved {name}', { name: String(out.files[0].file).split(/[\\\\/]/).pop() });"
@@ -1365,7 +1371,7 @@
   },
   "Saved {png} PNG and {svg} SVG pictures": {
     "where": [
-      "src/renderer/app.js:731"
+      "src/renderer/app.js:732"
     ],
     "context": [
       "else if (pngs && svgs) title = t('Saved {png} PNG and {svg} SVG pictures', { png: Kit.num(pngs), svg: Kit.num(svgs) });"
@@ -1373,7 +1379,7 @@
   },
   "Saves {n} picture in a new folder, \"{folder}\", beside the page.|Saves {n} pictures in a new folder, \"{folder}\", beside the page.": {
     "where": [
-      "src/renderer/app.js:697"
+      "src/renderer/app.js:698"
     ],
     "context": [
       "else note.textContent = tn(n, 'Saves {n} picture in a new folder, \"{folder}\", beside the page.', 'Saves {n} pictures in a new folder, \"{folder}\", beside the page.', vars);"
@@ -1381,7 +1387,7 @@
   },
   "Saves {n} picture in a new folder, \"{folder}\", for the flow.|Saves {n} pictures in a new folder, \"{folder}\", for the flow.": {
     "where": [
-      "src/renderer/app.js:694"
+      "src/renderer/app.js:695"
     ],
     "context": [
       "if (place.flow) note.textContent = tn(n, 'Saves {n} picture in a new folder, \"{folder}\", for the flow.', 'Saves {n} pictures in a new folder, \"{folder}\", for the flow.', vars);"
@@ -1389,7 +1395,7 @@
   },
   "Saves {n} picture in a new folder, \"{folder}\", inside a folder you choose.|Saves {n} pictures in a new folder, \"{folder}\", inside a folder you choose.": {
     "where": [
-      "src/renderer/app.js:696"
+      "src/renderer/app.js:697"
     ],
     "context": [
       "else if (place.ask) note.textContent = tn(n, 'Saves {n} picture in a new folder, \"{folder}\", inside a folder you choose.', 'Saves {n} pictures in a new folder, \"{folder}\", inside a folder you choose.', vars);"
@@ -1398,7 +1404,7 @@
   "Saving the pictures": {
     "where": [
       "src/renderer/app.js:256",
-      "src/renderer/app.js:704"
+      "src/renderer/app.js:705"
     ],
     "context": [
       "const stageWord = (stage) => ({ page: t('Reading the page'), image: t('Fetching the picture'), icon: t('Fetching the icon'), cards: t('Drawing the cards'), export: t('Saving the pictures') }[stage] || t('Working'));",
@@ -1441,7 +1447,7 @@
   },
   "Shows the title and the site only; the description is not used.": {
     "where": [
-      "src/plan.js:952"
+      "src/plan.js:976"
     ],
     "context": [
       "if (id === 'imessage') notes.push(planWords.t('Shows the title and the site only; the description is not used.'));"
@@ -1613,6 +1619,22 @@
       "stream.on('error', (e) => { if (!settled) done(reject, fail('fetch-failed', say().t('The answer could not be read ({reason}).', { reason: e.code || e.message }))); });"
     ]
   },
+  "The card with a big picture is a close guess, not checked against the real app.": {
+    "where": [
+      "src/plan.js:1015"
+    ],
+    "context": [
+      "if (u.layouts && u.layouts.includes(layout)) return layout === 'large' ? planWords.t('The card with a big picture is a close guess, not checked against the real app.') : planWords.t('The card with a small picture is a cl"
+    ]
+  },
+  "The card with a small picture is a close guess, not checked against the real app.": {
+    "where": [
+      "src/plan.js:1015"
+    ],
+    "context": [
+      "if (u.layouts && u.layouts.includes(layout)) return layout === 'large' ? planWords.t('The card with a big picture is a close guess, not checked against the real app.') : planWords.t('The card with a small picture is a cl"
+    ]
+  },
   "The connection broke ({reason}).": {
     "where": [
       "src/net.cjs:166"
@@ -1629,9 +1651,17 @@
       "if (code === 'ECONNRESET') return say().t('The connection was closed before it answered.');"
     ]
   },
+  "The dark card is a close guess, not checked against the real app.": {
+    "where": [
+      "src/plan.js:1016"
+    ],
+    "context": [
+      "if (u.themes && u.themes.includes(theme)) return theme === 'light' ? planWords.t('The light card is a close guess, not checked against the real app.') : planWords.t('The dark card is a close guess, not checked against th"
+    ]
+  },
   "The description is cut off after \"{after}\", character {n}.": {
     "where": [
-      "src/renderer/app.js:639"
+      "src/renderer/app.js:640"
     ],
     "context": [
       "if (first.description && first.description.cut) addNote(first.description.shown ? t('The description is cut off after \"{after}\", character {n}.', { after: first.description.shown.slice(-28), n: Kit.num(shownCount(first.d"
@@ -1639,7 +1669,7 @@
   },
   "The description is cut off.": {
     "where": [
-      "src/renderer/app.js:639"
+      "src/renderer/app.js:640"
     ],
     "context": [
       "if (first.description && first.description.cut) addNote(first.description.shown ? t('The description is cut off after \"{after}\", character {n}.', { after: first.description.shown.slice(-28), n: Kit.num(shownCount(first.d"
@@ -1659,14 +1689,6 @@
     ],
     "context": [
       "if (code === 'ENOSPC' || code === 'EDQUOT') return say().t('the disk is full');"
-    ]
-  },
-  "The feed shows the title and the site; the description is not used.": {
-    "where": [
-      "src/plan.js:953"
-    ],
-    "context": [
-      "if (id === 'linkedin') notes.push(planWords.t('The feed shows the title and the site; the description is not used.'));"
     ]
   },
   "The file cannot be read: {why}.": {
@@ -1695,7 +1717,7 @@
   },
   "The icon address starts with a slash, which a local file cannot resolve, so it was not checked.": {
     "where": [
-      "src/plan.js:1140"
+      "src/plan.js:1199"
     ],
     "context": [
       "else if (isFile && /^\\/(?!\\/)/.test(String(meta.favicon || ''))) add('favicon-root-relative', 'info', null, planWords.t('The icon address starts with a slash, which a local file cannot resolve, so it was not checked.'), "
@@ -1703,7 +1725,7 @@
   },
   "The icon is outside this page's own folder, so it was not checked.": {
     "where": [
-      "src/plan.js:1141"
+      "src/plan.js:1200"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.outside) add('favicon-outside-folder', 'info', null, planWords.t(\"The icon is outside this page's own folder, so it was not checked.\"), { where: meta.faviconDeclared || meta.favicon, f"
@@ -1711,7 +1733,7 @@
   },
   "The icon the page names could not be used: {reason}.": {
     "where": [
-      "src/plan.js:1142"
+      "src/plan.js:1201"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.attempted && !ctx.favicon.loaded) add('favicon-not-loaded', 'warn', null, ctx.favicon.error ? planWords.t('The icon the page names could not be used: {reason}.', { reason: String(ctx.f"
@@ -1719,7 +1741,7 @@
   },
   "The icon the page names did not load.": {
     "where": [
-      "src/plan.js:1142"
+      "src/plan.js:1201"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.attempted && !ctx.favicon.loaded) add('favicon-not-loaded', 'warn', null, ctx.favicon.error ? planWords.t('The icon the page names could not be used: {reason}.', { reason: String(ctx.f"
@@ -1727,7 +1749,7 @@
   },
   "The image ({address}) is outside the page's own folder, so it was not read.": {
     "where": [
-      "src/plan.js:1063"
+      "src/plan.js:1120"
     ],
     "context": [
       "add('image-outside-folder', 'warn', null, planWords.t(\"The image ({address}) is outside the page's own folder, so it was not read.\", { address: ref.declared }), { fix: planWords.t('Keep the picture next to the page, or b"
@@ -1735,7 +1757,7 @@
   },
   "The image address is relative ({address}). Platforms fetch it on their own and many will not resolve it.": {
     "where": [
-      "src/plan.js:1060"
+      "src/plan.js:1117"
     ],
     "context": [
       "add('image-relative', 'warn', null, planWords.t('The image address is relative ({address}). Platforms fetch it on their own and many will not resolve it.', { address: ref.declared }), { fix: planWords.t('Use a full addre"
@@ -1743,7 +1765,7 @@
   },
   "The image did not load: {reason}.": {
     "where": [
-      "src/plan.js:1067"
+      "src/plan.js:1124"
     ],
     "context": [
       "add('image-not-loaded', 'problem', null, (image && image.error ? planWords.t('The image did not load: {reason}.', { reason: String(image.error).replace(/[.\\s]+$/, '') }) : planWords.t('The image did not load.')), { where"
@@ -1751,7 +1773,7 @@
   },
   "The image did not load.": {
     "where": [
-      "src/plan.js:1067"
+      "src/plan.js:1124"
     ],
     "context": [
       "add('image-not-loaded', 'problem', null, (image && image.error ? planWords.t('The image did not load: {reason}.', { reason: String(image.error).replace(/[.\\s]+$/, '') }) : planWords.t('The image did not load.')), { where"
@@ -1759,7 +1781,7 @@
   },
   "The image is {w} by {h}, smaller than the {box} px {platform} draws it at, so it will look soft.": {
     "where": [
-      "src/plan.js:1094"
+      "src/plan.js:1151"
     ],
     "context": [
       "if (card && card.image.scale !== 'ok') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}, smaller than the {box} px {platform} draws it at, so it will look soft.', { w, h, box: card.image.box.w, platfor"
@@ -1767,7 +1789,7 @@
   },
   "The image is {w} by {h}: too small for the large card on {platform}, so it gets the small one.": {
     "where": [
-      "src/plan.js:1098"
+      "src/plan.js:1155"
     ],
     "context": [
       "if (hereCard && hereCard.layout === 'small') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}: too small for the large card on {platform}, so it gets the small one.', { w, h, platform: label(id) }), { "
@@ -1775,7 +1797,7 @@
   },
   "The image is {w} by {h}. {platform} needs at least {minW} by {minH} and will leave it out.": {
     "where": [
-      "src/plan.js:1091"
+      "src/plan.js:1148"
     ],
     "context": [
       "add('image-small', 'problem', id, planWords.t('The image is {w} by {h}. {platform} needs at least {minW} by {minH} and will leave it out.', { w, h, platform: label(id), minW: rules.min.w, minH: rules.min.h }), { fix: pla"
@@ -1783,7 +1805,7 @@
   },
   "The image is an SVG. None of these platforms will use one for a card.": {
     "where": [
-      "src/plan.js:1080"
+      "src/plan.js:1137"
     ],
     "context": [
       "if (image.format === 'svg') add('image-format', 'problem', null, planWords.t('The image is an SVG. None of these platforms will use one for a card.'), { fix: planWords.t('Use a PNG or JPEG.') });"
@@ -1791,7 +1813,7 @@
   },
   "The image is AVIF. Several platforms do not read it.": {
     "where": [
-      "src/plan.js:1081"
+      "src/plan.js:1138"
     ],
     "context": [
       "else if (image.format === 'avif') add('image-format', 'warn', null, planWords.t('The image is AVIF. Several platforms do not read it.'), { fix: planWords.t('Use a PNG or JPEG.') });"
@@ -1799,7 +1821,7 @@
   },
   "The image is online ({address}), and this is a local file, so it was not fetched. The cards show no picture.": {
     "where": [
-      "src/plan.js:1065"
+      "src/plan.js:1122"
     ],
     "context": [
       "add('image-not-checked', 'info', null, planWords.t('The image is online ({address}), and this is a local file, so it was not fetched. The cards show no picture.', { address: ref.url }), { fix: planWords.t('Open the page "
@@ -1807,7 +1829,7 @@
   },
   "The image weighs {size}; {platform} accepts up to {limit} and will drop it.": {
     "where": [
-      "src/plan.js:1104"
+      "src/plan.js:1161"
     ],
     "context": [
       "? planWords.t('The image weighs {size}; {platform} accepts up to {limit} and will drop it.', { size: weight(bytes), platform: label(id), limit: weight(rules.maxBytes) })"
@@ -1815,10 +1837,18 @@
   },
   "The image weighs {size}. {platform} often skips pictures over about {limit} (reported by many, not documented).": {
     "where": [
-      "src/plan.js:1105"
+      "src/plan.js:1162"
     ],
     "context": [
       ": planWords.t('The image weighs {size}. {platform} often skips pictures over about {limit} (reported by many, not documented).', { size: weight(bytes), platform: label(id), limit: weight(rules.maxBytes) }), { fix: planWo"
+    ]
+  },
+  "The light card is a close guess, not checked against the real app.": {
+    "where": [
+      "src/plan.js:1016"
+    ],
+    "context": [
+      "if (u.themes && u.themes.includes(theme)) return theme === 'light' ? planWords.t('The light card is a close guess, not checked against the real app.') : planWords.t('The dark card is a close guess, not checked against th"
     ]
   },
   "the name is too long for this disk": {
@@ -1857,7 +1887,7 @@
   },
   "The page has no title at all, so every platform will show only the address.": {
     "where": [
-      "src/plan.js:1031"
+      "src/plan.js:1088"
     ],
     "context": [
       "if (!meta.title && !meta.og.title && !meta.twitter.title) add('no-title', 'problem', null, planWords.t('The page has no title at all, so every platform will show only the address.'), { fix: planWords.t('Add a <title> and"
@@ -1865,7 +1895,7 @@
   },
   "The page is secure but its picture address is not (http://). Some platforms refuse it.": {
     "where": [
-      "src/plan.js:1073"
+      "src/plan.js:1130"
     ],
     "context": [
       "add('image-http', 'warn', null, planWords.t('The page is secure but its picture address is not (http://). Some platforms refuse it.'), { fix: planWords.t('Use https for the image.') });"
@@ -1881,7 +1911,7 @@
   },
   "The picture has no description (og:image:alt), so it is read out as nothing to people who cannot see it.": {
     "where": [
-      "src/plan.js:1070"
+      "src/plan.js:1127"
     ],
     "context": [
       "add('no-image-alt', 'info', null, planWords.t('The picture has no description (og:image:alt), so it is read out as nothing to people who cannot see it.'), { fix: planWords.t('Add <meta property=\"og:image:alt\" content=\"wh"
@@ -1889,7 +1919,7 @@
   },
   "The picture is cropped to fit; about {percent} percent is lost.": {
     "where": [
-      "src/renderer/app.js:640"
+      "src/renderer/app.js:641"
     ],
     "context": [
       "if (first.image && first.image.lostPercent > 0) addNote(t('The picture is cropped to fit; about {percent} percent is lost.', { percent: Kit.num(first.image.lostPercent) }));"
@@ -1897,7 +1927,7 @@
   },
   "The picture is transparent in about {percent} percent of it. On a card it takes the colour behind it, so on a dark card a dark logo or dark words can nearly disappear.": {
     "where": [
-      "src/plan.js:1078"
+      "src/plan.js:1135"
     ],
     "context": [
       "add('image-transparent', 'warn', null, planWords.t('The picture is transparent in about {percent} percent of it. On a card it takes the colour behind it, so on a dark card a dark logo or dark words can nearly disappear.'"
@@ -1927,9 +1957,17 @@
       "if (res.status < 200 || res.status >= 300) return { loaded: false, status: res.status, error: say().t('The server answered {status}.', { status: res.status }), format: null, width: null, height: null, bytes: null, data: "
     ]
   },
+  "The shape of the picture is a close guess, not checked against the real app.": {
+    "where": [
+      "src/plan.js:1014"
+    ],
+    "context": [
+      "if (u.always === 'shape') return planWords.t('The shape of the picture is a close guess, not checked against the real app.');"
+    ]
+  },
   "The tags came in the body of the page, not the head (some frameworks stream them in). A place that reads only the head would not see them, unless the site sends them in the head to that place.": {
     "where": [
-      "src/plan.js:1052"
+      "src/plan.js:1109"
     ],
     "context": [
       "add('tags-in-body', 'info', null, planWords.t('The tags came in the body of the page, not the head (some frameworks stream them in). A place that reads only the head would not see them, unless the site sends them in the "
@@ -1937,7 +1975,7 @@
   },
   "The title is cut off after \"{after}\", character {n}.": {
     "where": [
-      "src/renderer/app.js:638"
+      "src/renderer/app.js:639"
     ],
     "context": [
       "if (first.title && first.title.cut) addNote(first.title.shown ? t('The title is cut off after \"{after}\", character {n}.', { after: first.title.shown.slice(-28), n: Kit.num(shownCount(first.title)) }) : t('The title is cu"
@@ -1945,7 +1983,7 @@
   },
   "The title is cut off.": {
     "where": [
-      "src/renderer/app.js:638"
+      "src/renderer/app.js:639"
     ],
     "context": [
       "if (first.title && first.title.cut) addNote(first.title.shown ? t('The title is cut off after \"{after}\", character {n}.', { after: first.title.shown.slice(-28), n: Kit.num(shownCount(first.title)) }) : t('The title is cu"
@@ -1953,7 +1991,7 @@
   },
   "The title sits over the picture; the description is not shown.": {
     "where": [
-      "src/plan.js:956"
+      "src/plan.js:979"
     ],
     "context": [
       "if (layout === 'large') notes.push(planWords.t('The title sits over the picture; the description is not shown.'));"
@@ -1969,7 +2007,7 @@
   },
   "The twitter:image did not load: {reason}. X reads that one first.": {
     "where": [
-      "src/plan.js:1112"
+      "src/plan.js:1169"
     ],
     "context": [
       "if (ctx.xImage && !ctx.xImage.loaded) add('twitter-image-not-loaded', 'warn', 'x', planWords.t('The twitter:image did not load: {reason}. X reads that one first.', { reason: String(ctx.xImage.error || planWords.t('no pic"
@@ -2009,10 +2047,18 @@
   },
   "This card could not be drawn.": {
     "where": [
-      "src/renderer/app.js:666"
+      "src/renderer/app.js:667"
     ],
     "context": [
       "art.append(head, make('p', 'k-error', t('This card could not be drawn.')));"
+    ]
+  },
+  "This card is a close guess, not checked against the real app.": {
+    "where": [
+      "src/plan.js:1013"
+    ],
+    "context": [
+      "if (!u) return planWords.t('This card is a close guess, not checked against the real app.');"
     ]
   },
   "This will fetch {host} and the picture and icon it names. Go?": {
@@ -2025,7 +2071,7 @@
   },
   "Those could not be saved.": {
     "where": [
-      "src/renderer/app.js:711"
+      "src/renderer/app.js:712"
     ],
     "context": [
       "run.failed(out.message || t('Those could not be saved.'));"
@@ -2051,7 +2097,7 @@
   },
   "Turn a place on to save its pictures.": {
     "where": [
-      "src/renderer/app.js:688"
+      "src/renderer/app.js:689"
     ],
     "context": [
       "if (!n) { note.textContent = t('Turn a place on to save its pictures.'); return; }"
@@ -2059,7 +2105,7 @@
   },
   "Turn on \"Use X's own picture\" to fetch the twitter:image as well.": {
     "where": [
-      "src/plan.js:1113"
+      "src/plan.js:1170"
     ],
     "context": [
       "else if (!ctx.xImage) add('twitter-image-differs', 'info', 'x', planWords.t('X reads twitter:image first, and it is not the same as og:image. The X card here is drawn with the og:image picture.'), { fix: planWords.t('Tur"
@@ -2091,7 +2137,7 @@
   },
   "Use a full address starting with https.": {
     "where": [
-      "src/plan.js:1060"
+      "src/plan.js:1117"
     ],
     "context": [
       "add('image-relative', 'warn', null, planWords.t('The image address is relative ({address}). Platforms fetch it on their own and many will not resolve it.', { address: ref.declared }), { fix: planWords.t('Use a full addre"
@@ -2099,9 +2145,9 @@
   },
   "Use a PNG or JPEG.": {
     "where": [
-      "src/plan.js:1080",
-      "src/plan.js:1081",
-      "src/plan.js:1088"
+      "src/plan.js:1137",
+      "src/plan.js:1138",
+      "src/plan.js:1145"
     ],
     "context": [
       "if (image.format === 'svg') add('image-format', 'problem', null, planWords.t('The image is an SVG. None of these platforms will use one for a card.'), { fix: planWords.t('Use a PNG or JPEG.') });",
@@ -2111,7 +2157,7 @@
   },
   "Use https for the image.": {
     "where": [
-      "src/plan.js:1073"
+      "src/plan.js:1130"
     ],
     "context": [
       "add('image-http', 'warn', null, planWords.t('The page is secure but its picture address is not (http://). Some platforms refuse it.'), { fix: planWords.t('Use https for the image.') });"
@@ -2167,7 +2213,7 @@
   },
   "Without twitter:card set to summary_large_image Discord shows a small picture.": {
     "where": [
-      "src/plan.js:960"
+      "src/plan.js:983"
     ],
     "context": [
       "if (id === 'discord' && layout === 'small') notes.push(planWords.t('Without twitter:card set to summary_large_image Discord shows a small picture.'));"
@@ -2175,7 +2221,7 @@
   },
   "X draws the title over the bottom left of the picture, over the lowest {percent} percent of it, as far across as the title is long.": {
     "where": [
-      "src/plan.js:1135"
+      "src/plan.js:1194"
     ],
     "context": [
       "add('x-title-overlay', 'info', 'x', planWords.t('X draws the title over the bottom left of the picture, over the lowest {percent} percent of it, as far across as the title is long.', { percent }), { fix: planWords.t('Kee"
@@ -2183,7 +2229,7 @@
   },
   "X reads twitter:image first, and it is not the same as og:image. The X card here is drawn with the og:image picture.": {
     "where": [
-      "src/plan.js:1113"
+      "src/plan.js:1170"
     ],
     "context": [
       "else if (!ctx.xImage) add('twitter-image-differs', 'info', 'x', planWords.t('X reads twitter:image first, and it is not the same as og:image. The X card here is drawn with the og:image picture.'), { fix: planWords.t('Tur"
