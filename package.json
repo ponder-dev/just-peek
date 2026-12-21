@@ -37,11 +37,12 @@
     "dist:win": "npm run licences && electron-builder --win",
     "dist:linux": "npm run icon:ensure && npm run licences && electron-builder --linux",
     "dist": "npm run icon && npm run licences && electron-builder --mac --win --linux",
-    "test": "node test/plan.test.cjs && node test/engine.test.cjs && node test/safety.test.cjs && node test/trial.test.cjs && node test/cli.test.cjs && node test/contract.test.cjs && node test/skill.test.cjs && node test/raster.test.cjs && node test/switches.test.cjs && node test/linux-launcher.test.cjs",
-    "postinstall": "node scripts/link-skill.cjs"
+    "test": "node test/plan.test.cjs && node test/engine.test.cjs && node test/safety.test.cjs && node test/trial.test.cjs && node test/cli.test.cjs && node test/contract.test.cjs && node test/skill.test.cjs && node test/raster.test.cjs && node test/switches.test.cjs && node test/linux-launcher.test.cjs && node test/own-electron.test.cjs && node test/share-fixes.test.cjs",
+    "postinstall": "node scripts/link-skill.cjs",
+    "pin-electron": "node scripts/pin-electron.cjs"
   },
   "devDependencies": {
-    "electron": "^43.3.0",
+    "electron": "43.8.13",
     "electron-builder": "^26.15.3"
   },
   "files": [

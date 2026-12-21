@@ -110,7 +110,8 @@ test('--export writes the cards; with no way to draw PNG it writes SVG and exits
   const res = r.lines[0];
   assert.equal(res.export.files.length, 2);
   assert.ok(res.export.files.every((f) => f.format === 'svg'));
-  assert.equal(res.export.skipped.length, 2);
+  assert.equal(res.export.skipped.filter((x) => x.platform).length, 2);
+  assert.ok(res.export.skipped.some((x) => !x.platform && /JUSTPEEK_ELECTRON/.test(x.reason)), 'and the reason is said once');
   assert.ok(r.lines.some((l) => l.type === 'error' && l.code === 'export-failed'));
   assert.deepEqual(r.lines.at(-1), { type: 'done', ok: false, results: 1, skipped: 0, failed: 1, exit: 3 });
   assert.deepEqual(fs.readdirSync(out).sort(), ['facebook-light.svg', 'x-light.svg']);
@@ -259,4 +260,27 @@ test('a page that cannot be opened for reading is named by file name only', { sk
     assert.ok(!r.lines[0].message.includes(root), r.lines[0].message);
     assert.ok(!/EACCES/.test(r.stdout + r.stderr));
   } finally { fs.chmodSync(shut, 0o644); }
+});
+
+test('the first PNG run says once that it is getting Electron: one stderr line, never stdout, nothing under --quiet or --json, nothing with --no-fetch', () => {
+  const stub = path.join(dir, 'stub-raster.cjs');
+  fs.writeFileSync(stub, `const r = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'raster.cjs'))});
+r.available = () => false;
+r.obtain = async ({ onFetch }) => { if (onFetch) onFetch({ browser: 'chromium', sizeMB: 100, folder: '/cache/justpeek/electron-1' }); throw new Error('stand-in: no connection'); };`);
+  // The stand-in goes in ahead of the command line, as a preload, so the program itself carries no test switch.
+  const env = { NODE_OPTIONS: `--require=${stub}` };
+  const at = (n) => ['--platform', 'x', '--light', '-o', path.join(dir, `dl-${n}`)];
+  const loud = run([FILE, ...at(1)], { env });
+  assert.match(loud.stderr, /^Just Peek needs Electron to draw the cards as pictures\. Getting it once \(about 100 MB\) into \/cache\/justpeek\/electron-1\.$/m);
+  assert.equal(loud.stderr.split('Getting it once').length, 2, 'said once');
+  assert.ok(!/Getting it once/.test(loud.stdout));
+  assert.equal(loud.status, 3, 'a download that failed leaves the cards as SVG and says so');
+  assert.ok(fs.readdirSync(path.join(dir, 'dl-1')).some((f) => f.endsWith('.svg')));
+  assert.match(loud.stderr, /stand-in: no connection/);
+  const quiet = run([FILE, ...at(2), '--quiet'], { env });
+  assert.ok(!/Getting it once/.test(quiet.stderr + quiet.stdout));
+  const js = run([FILE, ...at(3), '--json'], { env });
+  assert.ok(!/Getting it once/.test(js.stderr + js.stdout), 'no extra line with --json');
+  const off = run([FILE, ...at(4), '--no-fetch'], { env });
+  assert.ok(!/Getting it once/.test(off.stderr + off.stdout), 'no download when the network is off');
 });

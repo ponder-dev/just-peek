@@ -23,8 +23,9 @@ const OPTIONS = [
   { flags: ['-o', '--out', '--export'], name: 'out', metavar: 'folder', type: 'path', default: null,
     help: 'write the cards as pictures into this folder (made if it is missing); for a list file, one folder per page inside it. Nothing is written without it. A file already there is never overwritten: a new one is named "name 2". --export is the old name.' },
   { flags: ['--dry-run'], name: 'dry-run', type: 'boolean', help: 'look at the page and say which pictures would be written and where (a new folder beside the page, "name (share cards)", unless -o names one), and write nothing. It still fetches the page, as any look does.' },
-  { flags: ['--solid-only'], name: 'solid-only', type: 'boolean', help: 'draw only the places whose cards come from published documentation (x, facebook, google).' },
-  { flags: ['--twitter-image'], name: 'twitter-image', type: 'boolean', help: 'also fetch twitter:image when it differs from og:image, so the X card is drawn from the picture X reads first. One more request, still only what the page names.' },
+  { flags: ['--solid-only'], name: 'solid-only', type: 'boolean', help: 'draw only the places whose cards come from published documentation (facebook, google).' },
+  { flags: ['--twitter-image'], name: 'twitter-image', type: 'boolean', help: 'fetch twitter:image when it differs from og:image, so the X card is drawn from the picture X reads first. This is the default; one more request, still only what the page names.' },
+  { flags: ['--no-twitter-image'], name: 'no-twitter-image', type: 'boolean', help: 'do not fetch twitter:image: the X card is drawn from og:image, and a warning says X reads the other one first.' },
   { flags: ['--as'], name: 'as', metavar: 'who', type: 'string', default: 'each', values: plan.FETCH_AS_IDS,
     help: `who the page is fetched as: each (default: every place's cards are made from the page as that place's own crawler is given it), one place (${plan.PLATFORM_IDS.join(', ')}: everything from that crawler's view), or plain (as Just Peek itself). A page may answer a crawler differently from a visitor (a framework that streams its tags into the body, a site that checks who asks), and the warnings say when it does.` },
   { flags: ['--site'], name: 'site', metavar: 'address=folder', type: 'string', repeatable: true, default: null,
@@ -59,7 +60,7 @@ class UsageError extends Error {
 }
 
 function parseArgs(argv) {
-  const parsed = { inputs: [], export: null, dryRun: false, solidOnly: false, twitterImage: false, as: 'each', sites: [], platforms: null, dark: false, light: false, format: 'png', noFetch: false, json: false, quiet: false, progress: false };
+  const parsed = { inputs: [], export: null, dryRun: false, solidOnly: false, twitterImage: null, as: 'each', sites: [], platforms: null, dark: false, light: false, format: 'png', noFetch: false, json: false, quiet: false, progress: false };
   let optionsDone = false;
   for (let i = 0; i < argv.length; i++) {
     let flag = argv[i];
@@ -80,6 +81,7 @@ function parseArgs(argv) {
       case '--dry-run': parsed.dryRun = true; break;
       case '--solid-only': parsed.solidOnly = true; break;
       case '--twitter-image': parsed.twitterImage = true; break;
+      case '--no-twitter-image': parsed.twitterImage = false; break;
       case '--as': parsed.as = value().trim().toLowerCase(); break;
       case '--site': {
         const given = value();
@@ -267,7 +269,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
   say(parsed, `${label ? `[${label}] ` : ''}Looking at ${shown(input)}`);
   let look;
   try {
-    look = await engine.look(input, { platforms: parsed.platforms, dark, keepImage: writing, fetch: !parsed.noFetch, solidOnly: parsed.solidOnly || undefined, twitterImage: parsed.twitterImage || undefined, as: parsed.as, site: parsed.sites.length ? parsed.sites : undefined, onProgress, ctl: running.ctl });
+    look = await engine.look(input, { platforms: parsed.platforms, dark, keepImage: writing, fetch: !parsed.noFetch, solidOnly: parsed.solidOnly || undefined, twitterImage: parsed.twitterImage === null ? undefined : parsed.twitterImage, as: parsed.as, site: parsed.sites.length ? parsed.sites : undefined, onProgress, ctl: running.ctl });
   } catch (err) {
     if (err.code === 'usage') throw new UsageError(err.message);
     throw err;
@@ -286,7 +288,13 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
   } else if (writing) {
     say(parsed, `Writing the cards into ${folder}`);
     try {
-      exported = await engine.exportCards(look, folder, { format: parsed.format, onProgress, ctl: running.ctl });
+      // One plain line, on stderr only, before Electron is downloaded for the first time; nothing under --quiet or --json.
+      // --no-fetch means no network at all, so nothing is downloaded either.
+      const onFetch = ({ sizeMB, folder: where }) => {
+        if (parsed.quiet || parsed.json) return;
+        process.stderr.write(`Just Peek needs Electron to draw the cards as pictures. Getting it once (about ${Math.max(1, Math.round(Number(sizeMB) || 0))} MB) into ${shown(where)}.\n`);
+      };
+      exported = await engine.exportCards(look, folder, { format: parsed.format, onProgress, ctl: running.ctl, onFetch, download: !parsed.noFetch });
     } catch (err) {
       if (err.cancelled) throw err;
       if (err.code === 'usage') throw new UsageError(err.message);
@@ -312,7 +320,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
     favicon: look.favicon ? { url: look.favicon.url, loaded: !!look.favicon.loaded } : null,
     fetched: look.fetched,
     tags: { found: look.meta.tagsFound, missing },
-    cards: look.cards.map((c) => ({ key: c.key, platform: c.platform, theme: c.theme, layout: c.layout, titleCut: c.title.cut, descriptionCut: !!(c.description && c.description.cut), close: !!c.close })),
+    cards: look.cards.map((c) => ({ key: c.key, platform: c.platform, theme: c.theme, layout: c.layout, titleCut: c.title.cut, descriptionCut: !!(c.description && c.description.cut), close: !!c.close, closeNote: c.closeNote || null })),
     outputs: written.map((f) => ({ path: f.file, kind: 'card', platform: f.platform, theme: f.theme, format: f.format, bytes: f.bytes })),
     dryRun: !!parsed.dryRun,
     warnings: look.warnings.map((w) => ({ code: w.id, ...w })), problems, warns,
@@ -323,7 +331,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
     report.error('export-failed', `No PNG could be drawn here, so ${many(n, 'card')} ${n === 1 ? 'was' : 'were'} written as SVG instead. Install the app, or use --format svg.`, { input });
     // The drawing step's own reason, said once, so a failure is never just "could not be drawn".
     const reason = ((exported.skipped.find((s) => s.reason && s.reason !== 'no-rasteriser') || {}).reason || '').split('\n')[0].slice(0, 300);
-    if (report.on) process.stderr.write(`export-failed: PNG could not be drawn${reason ? ` (${reason})` : ''}; SVG written instead.\n`);
+    process.stderr.write(`export-failed: PNG could not be drawn${reason ? ` (${reason})` : ''}; SVG written instead.\n`);
   }
   if (!parsed.json) humanReport(look, exported, problems, warns, planned);
   return exitCode;
@@ -339,6 +347,10 @@ function humanReport(look, exported, problems, warns, planned) {
   out.push(`  image:       ${img ? `${shown(img.url || img.declared)}${img.loaded ? ` (${img.width} by ${img.height} ${img.format}, ${img.bytes} bytes)` : ' (did not load)'}` : '(none)'}`);
   if (look.fetched.length) out.push(`  fetched:     ${many(look.fetched.length, 'thing')} from ${[...new Set(look.fetched.map((f) => { try { return new URL(f.url).host; } catch (e) { return f.url; } }).filter(Boolean))].map(shown).join(', ')}, ${look.options.as === 'each' ? "each place's cards as its own crawler" : look.options.as === 'plain' ? 'as Just Peek' : `as ${look.options.as}'s crawler`}`);
   else out.push('  fetched:     nothing (a local file)');
+  // The places that are a close guess, not checked against the real app: said by name, one line per sentence.
+  const guessed = new Map();
+  for (const c of look.cards) if (c.close && c.closeNote) guessed.set(c.closeNote, [...(guessed.get(c.closeNote) || []).filter((l) => l !== c.label), c.label]);
+  for (const [note, labels] of guessed) out.push(`  close:       ${labels.join(', ')}: ${note}`);
   out.push('');
   if (!look.warnings.length) out.push('Nothing to fix.');
   else {

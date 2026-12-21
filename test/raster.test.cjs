@@ -40,3 +40,70 @@ test('the sandbox stays on unless Linux has neither user namespaces nor a root-o
   assert.equal(on({ platform: 'linux', userns: () => false, helper: () => true }), false, 'a setuid helper keeps it');
   assert.equal(on({ platform: 'linux', userns: () => false, helper: () => false }), true, 'a container or CI drops it');
 });
+
+/* --- Electron from the user's cache, downloaded once (npm leaves it out) --- */
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const http = require('node:http');
+const zlib = require('node:zlib');
+const own = require('../src/own-electron.cjs');
+
+function tinyZip(name, body) {
+  const n = Buffer.from(name); const raw = Buffer.from(body); const z = zlib.deflateRawSync(raw); const crc = zlib.crc32(raw);
+  const l = Buffer.alloc(30); l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(20, 4); l.writeUInt16LE(8, 8); l.writeUInt32LE(crc, 14); l.writeUInt32LE(z.length, 18); l.writeUInt32LE(raw.length, 22); l.writeUInt16LE(n.length, 26);
+  const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE((3 << 8) | 20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(8, 10); c.writeUInt32LE(crc, 16); c.writeUInt32LE(z.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE((0o100755 << 16) >>> 0, 38);
+  const at = l.length + n.length + z.length;
+  const e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(1, 8); e.writeUInt16LE(1, 10); e.writeUInt32LE(c.length + n.length, 12); e.writeUInt32LE(at, 16);
+  return Buffer.concat([l, n, z, c, n, e]);
+}
+
+test('Electron is downloaded once into the justpeek cache, then found without any network', { skip: process.platform !== 'linux' && 'the stand-in archive is a Linux one' }, async () => {
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'justpeek-obtain-')));
+  const zip = tinyZip('electron', '#!/bin/sh\n');
+  let hits = 0;
+  const srv = http.createServer((req, res) => { hits++; res.writeHead(200, { 'content-length': zip.length }); res.end(zip); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    const pins = { version: '9.9.9', sha256: { [`linux-${process.arch}`]: crypto.createHash('sha256').update(zip).digest('hex') } };
+    const probe = { local: false, env: {}, home, pins };
+    assert.equal(raster.findElectron(probe), null, 'nothing yet');
+    const said = [];
+    const baseUrl = `http://127.0.0.1:${srv.address().port}/dl`;
+    const exe = await raster.obtain({ probe, baseUrl, onFetch: (f) => said.push(f) });
+    assert.equal(hits, 1);
+    assert.equal(said.length, 1);
+    assert.ok(exe.startsWith(path.join(home, '.cache', 'justpeek', 'electron-9.9.9')), exe);
+    assert.equal(raster.findElectron(probe), exe, 'found in the cache after');
+    const again = await raster.obtain({ probe, baseUrl: 'http://127.0.0.1:1/none', onFetch: (f) => said.push(f) });
+    assert.equal(again, exe);
+    assert.equal(said.length, 1, 'no second download, nothing said');
+  } finally { srv.close(); fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test('a named Electron that is not there is told at once, and nothing is downloaded', async () => {
+  const env = { JUSTPEEK_ELECTRON: '/no/such/electron' };
+  assert.equal(raster.findElectron({ env }), null);
+  await assert.rejects(raster.obtain({ probe: { env }, onFetch: () => assert.fail('no download') }), /JUSTPEEK_ELECTRON is set to \/no\/such\/electron/);
+});
+
+test('exporting PNGs with nothing to draw with asks for Electron once, and with the network off asks for nothing', async () => {
+  const engine = require('../src/engine.cjs');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'justpeek-exp-'));
+  const keep = process.env.JUSTPEEK_ELECTRON;
+  process.env.JUSTPEEK_ELECTRON = path.join(out, 'no-such-electron');
+  try {
+    const file = path.join(out, 'p.html');
+    fs.writeFileSync(file, fx.page({}));
+    const look = await engine.look(file, { keepImage: true, platforms: ['x'], dark: 'light' });
+    let asked = 0;
+    const e1 = await engine.exportCards(look, path.join(out, 'a'), { onFetch: () => { asked++; } });
+    assert.ok(e1.skipped.some((s) => /JUSTPEEK_ELECTRON/.test(s.reason)), 'the reason is said');
+    assert.ok(e1.files.every((f) => f.format === 'svg'));
+    const e2 = await engine.exportCards(look, path.join(out, 'b'), { download: false });
+    assert.ok(e2.skipped.every((s) => s.reason === 'no-rasteriser'), 'no attempt to get one');
+    assert.equal(asked, 0);
+  } finally { if (keep === undefined) delete process.env.JUSTPEEK_ELECTRON; else process.env.JUSTPEEK_ELECTRON = keep; fs.rmSync(out, { recursive: true, force: true }); }
+});

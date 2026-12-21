@@ -65,12 +65,16 @@ test('--describe is the shared schema, matches --help, and declares the network 
   assert.ok(d.guarantees.some((g) => /no platform logo/.test(g)));
 });
 
-test('the network is in one file, and only that file', () => {
+test('the network is in two files: net.cjs for pages, own-electron.cjs for getting Electron once', () => {
   const NET = /\bfetch\s*\(|XMLHttpRequest|\bWebSocket\b|EventSource|sendBeacon|require\(\s*['"](?:node:)?(?:http|https|net|tls|dgram)['"]\s*\)|from\s+['"](?:node:)?(?:http|https|net|tls|dgram)['"]/;
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'kit' && d.endsWith('renderer') ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]));
   const src = path.join(__dirname, '..', 'src');
   const hits = walk(src).filter((f) => /\.(js|cjs|mjs|html)$/.test(f) && NET.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(src, f));
-  assert.deepEqual(hits, ['net.cjs']);
+  assert.deepEqual(hits, ['net.cjs', 'own-electron.cjs']);
+  // The Electron download never carries a page address or anything about the person, and nothing in it loads a page.
+  const own = fs.readFileSync(path.join(src, 'own-electron.cjs'), 'utf8');
+  assert.ok(!/require\(['"]\.\/(?:net|engine|plan)/.test(own));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(src, 'electron-pins.json'), 'utf8')).version, require('../package.json').devDependencies.electron);
 });
 
 test('a result line carries what was looked at, what was fetched, and the cards', () => {

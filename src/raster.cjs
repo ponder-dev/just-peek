@@ -2,11 +2,11 @@
 
 /*
  * Draws SVG cards as PNG for the command line, which has no browser of its
- * own. It borrows Electron (the app's own copy, or the one JUSTPEEK_ELECTRON
- * names), runs raster-main.cjs in it once for the whole batch, and reads the
+ * own. It borrows Electron (the one JUSTPEEK_ELECTRON names, the app's own copy, or the one it
+ * downloaded once into the user's cache), runs raster-main.cjs in it once for the whole batch, and reads the
  * PNGs back. The window never goes through here: it hands the engine its own
- * rasterise function. No Electron found means available() is false and the
- * engine writes SVG instead.
+ * rasterise function. No Electron found means available() is false; the
+ * engine then calls obtain() once, and writes SVG instead only if that fails (or no download is allowed).
  */
 
 const fs = require('node:fs');
@@ -14,14 +14,37 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
-function findElectron() {
-  const named = process.env.JUSTPEEK_ELECTRON;
+const TOOL = 'justpeek';
+const pinsOf = () => require('./electron-pins.json');
+
+/**
+ * Where Electron comes from, in order: JUSTPEEK_ELECTRON; the electron in this checkout's node_modules; the copy
+ * this tool downloaded once into the user's cache folder (own-electron.cjs). npm leaves devDependencies out, so an
+ * install from npm has only the last. `probe` replaces where to look, for a test.
+ */
+function findElectron(probe = {}) {
+  const env = probe.env || process.env;
+  const named = env.JUSTPEEK_ELECTRON;
   if (named) return fs.existsSync(named) ? named : null;
-  try {
-    const bin = require(path.join(__dirname, '..', 'node_modules', 'electron'));
-    if (typeof bin === 'string' && fs.existsSync(bin)) return bin;
-  } catch (e) { /* not installed here */ }
-  return null;
+  if (probe.local !== false) {
+    try {
+      const bin = require(path.join(__dirname, '..', 'node_modules', 'electron'));
+      if (typeof bin === 'string' && fs.existsSync(bin)) return bin;
+    } catch (e) { /* not installed here: an npm install leaves devDependencies out */ }
+  }
+  try { return require('./own-electron.cjs').findCached({ tool: TOOL, pins: probe.pins || pinsOf(), env, ...(probe.home ? { home: probe.home } : {}) }); } catch (e) { return null; }
+}
+
+/**
+ * Like findElectron, and gets Electron once when there is none (checksummed, into the user's cache folder).
+ * `onFetch({ browser, sizeMB, folder })` is called once, just before a download starts; the caller prints.
+ */
+async function obtain({ onFetch = null, probe = {}, baseUrl } = {}) {
+  const found = findElectron(probe);
+  if (found) return found;
+  const env = probe.env || process.env;
+  if (env.JUSTPEEK_ELECTRON) throw Object.assign(new Error(`JUSTPEEK_ELECTRON is set to ${env.JUSTPEEK_ELECTRON}, and there is nothing there. Point it at an Electron program, or unset it.`), { code: 'no-electron' });
+  return require('./own-electron.cjs').ensure({ tool: TOOL, product: 'Just Peek', pins: probe.pins || pinsOf(), onFetch, env, ...(probe.home ? { home: probe.home } : {}), ...(baseUrl ? { baseUrl } : {}) });
 }
 
 /** What the browser said when it stopped: its own error lines, without the system-bus and sandbox chatter it prints on every start. */
@@ -104,4 +127,4 @@ async function rasteriseBatch(items, { ctl = null, timeoutMs = 90000, scale = SC
   }
 }
 
-module.exports = { available, needsNoSandbox, rasteriseBatch, findElectron, SCALE };
+module.exports = { available, obtain, needsNoSandbox, rasteriseBatch, findElectron, SCALE };

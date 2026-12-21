@@ -782,9 +782,14 @@ async function exportCards(lookResult, folder, opts = {}) {
   const images = { image: uriOf(lookResult.image), x: uriOf(lookResult.xImage), favicon: uriOf(lookResult.favicon, { svg: true }) };
   let rasterise = opts.rasterise || null;
   let batch = null;
+  let getFailure = null;
   if (format === 'png' && !rasterise) {
     const raster = require('./raster.cjs');
-    batch = raster.available() ? raster : null;
+    if (raster.available()) batch = raster;
+    else if (opts.download !== false) {
+      // npm leaves Electron out, so the first run gets it once (checksummed, kept in the user's cache folder).
+      try { await raster.obtain({ onFetch: opts.onFetch || null }); batch = raster; } catch (e) { if (e.cancelled) throw e; getFailure = e; }
+    }
   }
 
   const files = [];
@@ -817,6 +822,7 @@ async function exportCards(lookResult, folder, opts = {}) {
       if (why && pngs && drawn.some((_d, i) => !isPng(pngs[i]))) skipped.push({ platform: null, theme: null, reason: `rasteriser: ${why.message}` });
       else if (why && !pngs) skipped.push({ platform: null, theme: null, reason: `rasteriser: ${why.message}` });
     }
+    if (getFailure) skipped.push({ platform: null, theme: null, reason: `rasteriser: ${getFailure.message}` });
     for (let i = 0; i < drawn.length; i++) {
       if (ctl.cancelled) throw stopped();
       const d = drawn[i];
