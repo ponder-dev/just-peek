@@ -757,7 +757,7 @@ const PLATFORMS = [
     reads: ['og:site_name', 'og:title', 'og:description', 'og:image', 'twitter:image', 'icon'],
     specs: { width: 480, imageWidth: 360, maxImageH: 270, thumb: 75, title: { px: 15, lines: 2, bold: true, wide: 440, smallWide: 360 }, description: { px: 15, lines: 3, wide: 440, smallWide: 360 },
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: null, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
-  { id: 'x', label: 'X', kind: 'social', themes: ['light', 'dark'], sure: true,
+  { id: 'x', label: 'X', kind: 'social', themes: ['light', 'dark'], sure: false, closeWhat: 'shape',
     reads: ['twitter:card', 'twitter:title', 'twitter:description', 'twitter:image', 'og:title', 'og:description', 'og:image'],
     specs: { width: 506, largeRatio: 2, largeMin: { w: 300, h: 157 }, smallMin: { w: 144, h: 144 }, thumb: 130, title: { px: 15, lines: 1, bold: true, wide: 460, smallWide: 340, maxChars: 70 }, description: { px: 14, lines: 2, wide: 340, maxChars: 200 },
       image: { min: { w: 144, h: 144 }, rec: { w: 1200, h: 600 }, maxBytes: 5 * 1024 * 1024, maxHard: true, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
@@ -766,8 +766,8 @@ const PLATFORMS = [
     specs: { width: 500, imageWidth: 500, ratio: 1.91, largeMin: { w: 600, h: 315 }, smallMin: { w: 200, h: 200 }, thumb: 168, title: { px: 16, lines: 2, bold: true, wide: 468, smallWide: 290, maxChars: 88 }, description: { px: 14, lines: 1, wide: 468, smallWide: 290 },
       image: { min: { w: 200, h: 200 }, rec: { w: 1200, h: 630 }, maxBytes: 8 * 1024 * 1024, maxHard: true, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'linkedin', label: 'LinkedIn', kind: 'social', themes: ['light', 'dark'], sure: false,
-    reads: ['og:title', 'og:image', 'og:url'],
-    specs: { width: 552, imageWidth: 552, ratio: 1.91, largeMin: { w: 400, h: 209 }, thumb: 96, title: { px: 14, lines: 2, bold: true, wide: 520, smallWide: 420, maxChars: 70 }, description: null,
+    reads: ['og:title', 'og:description', 'og:image', 'og:url'],
+    specs: { width: 552, imageWidth: 552, ratio: 1.91, largeMin: { w: 401, h: 209 }, thumb: 96, title: { px: 14, lines: 2, bold: true, wide: 520, smallWide: 420, maxChars: 70 }, description: { px: 13, lines: 2, wide: 520, smallWide: 420 },
       image: { min: { w: 200, h: 200 }, rec: { w: 1200, h: 627 }, maxBytes: 5 * 1024 * 1024, maxHard: true, formats: ['png', 'jpeg', 'gif'] } } },
   { id: 'google', label: 'Google search', kind: 'search', themes: ['light', 'dark'], sure: true,
     reads: ['title', 'description', 'canonical', 'icon', 'og:site_name'],
@@ -950,7 +950,6 @@ function buildCards(meta, ctx = {}) {
 
     // The notes: what this platform does that matters here, in plain words.
     if (id === 'imessage') notes.push(planWords.t('Shows the title and the site only; the description is not used.'));
-    if (id === 'linkedin') notes.push(planWords.t('The feed shows the title and the site; the description is not used.'));
     if (id === 'x') {
       if (!meta.twitter.card) notes.push(planWords.t('No twitter:card, so X chooses for you; drawn as the small card.'));
       if (layout === 'large') notes.push(planWords.t('The title sits over the picture; the description is not shown.'));
@@ -959,12 +958,14 @@ function buildCards(meta, ctx = {}) {
     if (id === 'google') notes.push(planWords.t('Google writes its own title and description when it thinks it can do better; this is the likely one.'));
     if (id === 'discord' && layout === 'small') notes.push(planWords.t('Without twitter:card set to summary_large_image Discord shows a small picture.'));
     if (id === 'x' && ctx.xImage) notes.push(planWords.t("Drawn with the picture from twitter:image, which is different from og:image."));
-    if (!p.sure) notes.push(planWords.t('Drawn from what is widely seen, not from a published spec; sizes are close, not exact.'));
+    // Every place that could not be checked against the real app says so, in one plain sentence.
+    const closeNote = p.sure ? null : closeSentence(p);
+    if (closeNote) notes.push(closeNote);
 
     for (const theme of themes) {
       const width = s.width;
       cards.push({
-        key: `${id}-${theme}`, platform: id, label: platformLabel(p), theme, layout, close: !p.sure,
+        key: `${id}-${theme}`, platform: id, label: platformLabel(p), theme, layout, close: !p.sure, closeNote,
         width, height: cardHeight(p, layout, img, title, description),
         siteName: pick(meta.og.siteName, domain), domain,
         accent: id === 'discord' ? meta.themeColor || null : null,
@@ -975,6 +976,13 @@ function buildCards(meta, ctx = {}) {
     }
   }
   return cards;
+}
+
+/** The one sentence a close card carries: a guess, not checked against the real app. X is only unchecked in the picture's shape. */
+function closeSentence(p) {
+  return p.closeWhat === 'shape'
+    ? planWords.t("The shape of the picture is a close guess, not checked against the real app.")
+    : planWords.t('This card is a close guess, not checked against the real app.');
 }
 
 function cardHeight(p, layout, img, title, description) {
@@ -1123,7 +1131,9 @@ function findWarnings(meta, ctx = {}) {
         const after = part.shown.length > 28 ? `…${part.shown.slice(-28)}` : part.shown;
         // How many characters this place shows of it: the number to keep what matters under.
         const limit = [...part.shown].length;
-        add(`${name}-cut`, name === 'title' ? 'warn' : 'info', card.platform, (name === 'title' ? planWords.t('{platform} will cut the title after "{after}".', { platform: label(card.platform), after }) : planWords.t('{platform} will cut the description after "{after}".', { platform: label(card.platform), after })), { where: planWords.t('after character {n}', { n: limit }), fix: planWords.tn(limit, 'Put what matters in the first {n} character.', 'Put what matters in the first {n} characters.'), limit });
+        add(`${name}-cut`, name === 'title' ? 'warn' : 'info', card.platform, (card.platform === 'x'
+          ? (name === 'title' ? planWords.t('{platform} will cut the title after "{after}".', { platform: label(card.platform), after }) : planWords.t('{platform} will cut the description after "{after}".', { platform: label(card.platform), after }))
+          : (name === 'title' ? planWords.t('{platform} may cut the title after "{after}".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after "{after}".', { platform: label(card.platform), after }))), { where: planWords.t('after character {n}', { n: limit }), fix: planWords.tn(limit, 'Put what matters in the first {n} character.', 'Put what matters in the first {n} characters.'), limit });
       }
     }
   }

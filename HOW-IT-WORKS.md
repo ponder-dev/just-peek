@@ -9,8 +9,8 @@ format Just Shots reads, so one list serves both).
    read (up to `<body`), by plain code, with no browser engine: title, description, canonical, the Open
    Graph and Twitter tags, the icons and the manifest link.
 2. Fetches the picture and the icon the page names (an address only; a local page's relative picture is read from
-   its own folder and below, nothing else). With "Use X's own picture" it also fetches `twitter:image` when that
-   differs from `og:image`. Sizes are read from file headers; nothing is decoded.
+   its own folder and below, nothing else). It also fetches `twitter:image` when that
+   differs from `og:image` (X reads it first); "Use X's own picture" and `--no-twitter-image` turn that off. Sizes are read from file headers; nothing is decoded.
 3. Decides, in `src/plan.js` (pure, shared by the window and the command line): for each of eight places
    (iMessage, WhatsApp, Discord, Slack, X, Facebook, LinkedIn, Google's result) which tags it reads, how it
    crops the picture, and where it cuts the title and description, then the plain warnings: missing tags, a
@@ -32,7 +32,7 @@ me the folder" and "Start again". On the command line, nothing is written withou
 for a list); `--dry-run` names what would be written and writes nothing.
 
 **What it fetches, and what it never does.** Fetches: the address you give, and the picture and icon that page
-names (and `twitter:image` if you ask), by plain GET. Never: cookies, a referrer, accounts, telemetry, update
+names (and `twitter:image`), by plain GET. Never: cookies, a referrer, accounts, telemetry, update
 checks, a third party, the manifest, `/favicon.ico` by guess, a page it was not given, a private address from a
 public page. A local file makes no request at all. It uploads nothing and changes no file. All requests are in
 one file, `src/net.cjs`, and a test fails if a second file grows network code.
@@ -44,7 +44,7 @@ uses it. Peek and Shots: the same address input and the same list file; Peek off
 with Just Shots". Hints only point; nothing launches another tool or hands it data.
 
 **The switches.** Three open choices, each with a window setting and, where it makes sense, a flag: how much may
-be fetched (`--no-fetch`; "Ask me first"; "Pages on this computer only"), X's own picture (`--twitter-image`),
+be fetched (`--no-fetch`; "Ask me first"; "Pages on this computer only"), X's own picture (`--no-twitter-image` turns it off),
 and only places with solid documentation (`--solid-only`). See `SWITCHES.md`.
 
 **The stage.** `stage/page/justpeek.js` stands in for the engine. States: `#use` (a shop page: long title, small

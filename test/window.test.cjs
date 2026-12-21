@@ -545,12 +545,14 @@ async function checkTheWindow(win) {
     await js(`${q('[data-place="slack"]')}.click()`);
     await js(`${q('#solid')}.click()`);
     const solid = await js(`({ n: document.querySelectorAll('.pv-card').length, places: [...document.querySelectorAll('.pv-platform')].map((s) => s.dataset.platform).join(',') })`);
-    if (solid.n !== 6 || solid.places !== 'x,facebook,google') problems.push('only places with solid documentation: ' + JSON.stringify(solid));
+    if (solid.n !== 4 || solid.places !== 'facebook,google') problems.push('only places with solid documentation: ' + JSON.stringify(solid));
     await snap('04c-solid');
     await js(`${q('#solid')}.click()`);
     if ((await cardCount()) !== 16) problems.push('turning solid off should bring every card back');
     const close = await js(`[...document.querySelectorAll('.pv-platform')].filter((s) => s.querySelector('h3 .pill')).map((s) => s.dataset.platform).join(',')`);
-    if (close !== 'imessage,whatsapp,discord,slack,linkedin') problems.push('the places not drawn from a published spec should say "approximate": ' + close);
+    if (close !== 'imessage,whatsapp,discord,slack,x,linkedin') problems.push('the places not checked against the real app should say "close": ' + close);
+    const pillText = await js(`[...document.querySelectorAll('.pv-platform h3 .pill')].map((p) => p.textContent + '|' + p.title).join(';')`);
+    if (!/^close\|/.test(pillText) || (pillText.match(/close guess, not checked against the real app/g) || []).length !== 6) problems.push('each close label should carry the plain sentence: ' + pillText);
 
     // The page changes, and Look again reads it again.
     fs.writeFileSync(path.join(site, 'index.html'), pageHtml('Short and sweet', 'og.png'));
@@ -693,15 +695,15 @@ async function checkTheWindow(win) {
     await screenIs('start');
     await setFetch('named');
 
-    // "Use X's own picture": off, the twitter:image is never asked for; on, it is, and the X card is drawn from it.
+    // "Use X's own picture" is on by default (X reads twitter:image first): the twitter:image is fetched and the X card is drawn from it; off, it is never asked for.
     asked.length = 0;
     await js(`document.getElementById('address').value = ${JSON.stringify(origin + '/xpage')}`);
     await click('#address-go');
     await screenIs('result');
-    const without = [...new Set(asked)].sort().join(',');
-    if (without !== '/icon.png,/pic.png,/xpage') problems.push('by default only the page, its og picture and its icon are fetched: ' + without);
-    const differs = await js(`[...document.querySelectorAll('#warnings li')].map((n) => n.dataset.warning).join(',')`);
-    if (!/twitter-image-differs/.test(differs)) problems.push('a differing twitter:image should be said when it is not used: ' + differs);
+    const withX = [...new Set(asked)].sort().join(',');
+    if (withX !== '/icon.png,/pic.png,/x.png,/xpage') problems.push('by default the twitter:image is fetched too: ' + withX);
+    const noDiffers = await js(`[...document.querySelectorAll('#warnings li')].map((n) => n.dataset.warning).join(',')`);
+    if (/twitter-image-differs/.test(noDiffers)) problems.push('the warning about an unused twitter:image should go when it is used');
     await click('#another');
     await screenIs('start');
     await js(`(() => { const b = document.getElementById('x-picture'); b.click(); })()`);
@@ -709,10 +711,10 @@ async function checkTheWindow(win) {
     await js(`document.getElementById('address').value = ${JSON.stringify(origin + '/xpage')}`);
     await click('#address-go');
     await screenIs('result');
-    const withX = [...new Set(asked)].sort().join(',');
-    if (withX !== '/icon.png,/pic.png,/x.png,/xpage') problems.push('with "Use X\'s own picture" the twitter:image is fetched too: ' + withX);
-    const noDiffers = await js(`[...document.querySelectorAll('#warnings li')].map((n) => n.dataset.warning).join(',')`);
-    if (/twitter-image-differs/.test(noDiffers)) problems.push('the warning about an unused twitter:image should go when it is used');
+    const without = [...new Set(asked)].sort().join(',');
+    if (without !== '/icon.png,/pic.png,/xpage') problems.push('with "Use X\'s own picture" off only the page, its og picture and its icon are fetched: ' + without);
+    const differs = await js(`[...document.querySelectorAll('#warnings li')].map((n) => n.dataset.warning).join(',')`);
+    if (!/twitter-image-differs/.test(differs)) problems.push('a differing twitter:image should be said when it is not used: ' + differs);
     await click('#another');
     await screenIs('start');
     await js(`document.getElementById('x-picture').click()`);

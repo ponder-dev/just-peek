@@ -38,12 +38,12 @@ If not, the command line installs with `npm install -g @ponderdev/justpeek`
   facebook, linkedin, google`). `--dark` or `--light` limits the theme.
 - `-o folder` (or `--export`) saves the cards as pictures, one per place and theme, named
   `x-dark.png`. It never overwrites: a name that is taken becomes `x-dark 2.png`.
-  PNG needs Electron to draw with (the app's own); without it the cards are
+  PNG needs Electron to draw with (the app's own, or one fetched once on the first run and kept in the user cache); without it the cards are
   written as SVG and the run exits 3, so say so rather than calling it done.
   `--format svg` asks for SVG on purpose.
 - `--dry-run` says which pictures would be written, and where, and writes nothing (it still fetches the page).
-- `--solid-only` draws only the places with published documentation (x, facebook, google); the others are "close".
-- `--twitter-image` also fetches `twitter:image` when it differs from `og:image`, so X's card is exact.
+- `--solid-only` draws only the places with published documentation (facebook, google); the others are "close": a close guess, not checked against the real app.
+- `--twitter-image` (the default) fetches `twitter:image` when it differs from `og:image`, because X reads it first; `--no-twitter-image` leaves it.
 - `--no-fetch` refuses any network use, so only a local file works.
 - `--as each|plain|<place>` picks how the page is fetched (default `each`: as each place's own crawler, up to eight
   requests; see the network section). `--site https://address=folder` reads a not-yet-live site's pictures from a folder

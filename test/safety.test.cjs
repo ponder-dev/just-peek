@@ -58,8 +58,12 @@ test('it fetches the page, the picture and the icon the page names, and nothing 
     '/i.png': { type: 'image/png', body: fx.png(32, 32) },
   });
   try {
-    await engine.look(`${s.origin}/p`, { as: 'plain' });
+    await engine.look(`${s.origin}/p`, { as: 'plain', twitterImage: false });
     assert.deepEqual(s.hits.map((h) => h.url), ['/p', '/og.png', '/i.png'], 'no stylesheet, script, feed, video, second picture, or guessed /favicon.ico');
+    // X reads twitter:image first, so by default that one picture is fetched too (it is named by the page); nothing else is.
+    s.hits.length = 0;
+    await engine.look(`${s.origin}/p`, { as: 'plain' });
+    assert.deepEqual(s.hits.map((h) => h.url), ['/p', '/og.png', '/tw.png', '/i.png']);
     // The same page asked for as each place's crawler is the page eight times, and still one picture and one icon.
     const each = await fx.server({ '/p': { body: fx.page({ image: '/og.png', icon: '/i.png' }) }, '/og.png': { type: 'image/png', body: fx.png(1200, 630) }, '/i.png': { type: 'image/png', body: fx.png(32, 32) } });
     try {

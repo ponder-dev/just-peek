@@ -16,7 +16,7 @@ rule does not allow. How much may it fetch, and does the person get asked?
 | 1. No network | Nothing. Only pages on this computer. | Window: Fetching, "Pages on this computer only". Flag: `--no-fetch`. |
 | 2. The address and what that page names | The address given, and the picture and icon that page names. **The default.** | Window: Fetching, "Fetch the page and the pictures it names". Flag: none (it is what runs). |
 | 3. Option 2, asking first | The same; the window asks once per address, before the first request, "This will fetch example.com and the picture and icon it names. Go?" | Window: Fetching, "Ask me first". Flag: none, because the command line never prompts (there the address typed is the consent). |
-| 4. Option 2, plus X's own picture | Also `twitter:image`, when it differs from `og:image`, so the X card is exact. One more request. | Window: Fetching, "Use X's own picture". Flag: `--twitter-image`. Constant: `TWITTER_IMAGE`. |
+| 4. Option 2, plus X's own picture | Also `twitter:image`, when it differs from `og:image`, because X reads it first. One more request. **On by default.** | Window: Fetching, "Use X's own picture". Flags: `--twitter-image`, `--no-twitter-image`. Constant: `TWITTER_IMAGE`. |
 | 5. A hosted fetcher | Rejected: it tells a third party what is being previewed. Not a switch. | none |
 
 Options 1 to 3 are one three-way setting (`fetchMode`: `named`, `ask`, `never`; constant `FETCH_MODE`). Option 4
@@ -24,9 +24,10 @@ is its own tick box, so it can go with any of them. The setting is also enforced
 only in the page: `never` makes main refuse an address, and `ask` makes main refuse one that has no yes.
 
 **Default and why.** Option 2: the address the person types is the consent, a question about it would only
-repeat what they just did, and it is the narrowest form that lets the tool do its job. Option 4 is off because it
-is a second picture to fetch, check and warn about; until it is on, a differing `twitter:image` is said plainly
-in a warning (`twitter-image-differs`) so nobody believes the X card is exact when it is not.
+repeat what they just did, and it is the narrowest form that lets the tool do its job. Option 4 is on because X's documentation
+says it reads `twitter:image` before `og:image`, so a card drawn from `og:image` would show the wrong picture. It is one
+more request, still only what the page names. With it off, a differing `twitter:image` is said plainly in a
+warning (`twitter-image-differs`).
 
 **What does not change, whatever the switch:** plain GET only, no cookies, no referrer, no telemetry, no update
 check, no third party, one file (`src/net.cjs`) that touches the network, a public page cannot send the tool to a
@@ -52,16 +53,16 @@ file (saving writes only new files, in a new folder).
 
 ## 2. How exact the cards may claim to be
 
-**The question.** Three of the eight places are drawn from published documentation (X, Facebook, Google). The
-other five (iMessage, WhatsApp, Discord, Slack, LinkedIn) are drawn from what is widely seen. Should the tool
-draw all eight, or only the ones it can stand behind?
+**The question.** Two of the eight places are drawn from published documentation (Facebook, Google). The
+other six (iMessage, WhatsApp, Discord, Slack, LinkedIn, and X, whose picture shape is not confirmed) are drawn from what is widely seen. Should the tool
+draw all eight, or only the ones it can stand behind? (`test/share-fixes.test.cjs` keeps the close list and its sentence.)
 
 **The options** (PLAN.md decision 2):
 
 | Option | Behaviour | How to flip it |
 | --- | --- | --- |
-| (a) All eight, the unsure ones labelled "approximate". **The default.** | Every place is drawn. A place not from a published spec carries an "approximate" label on its heading and the sentence "Drawn from what is widely seen, not from a published spec; sizes are close, not exact." | Window: Places, untick "Only places with solid documentation". Flag: leave out `--solid-only`. Constant: `SOLID_ONLY = false`. |
-| (b) Only the places with solid documentation | X, Facebook and Google. The rest are not drawn, saved or warned about. | Window: Places, tick "Only places with solid documentation". Flag: `--solid-only`. Constant: `SOLID_ONLY = true`. |
+| (a) All eight, the unsure ones labelled "close". **The default.** | Every place is drawn. A place not checked against the real app carries a "close" label on its heading, in the notes, and in the command line's report and JSON, with one sentence: "This card is a close guess, not checked against the real app." (for X: "The shape of the picture is a close guess, not checked against the real app.") | Window: Places, untick "Only places with solid documentation". Flag: leave out `--solid-only`. Constant: `SOLID_ONLY = false`. |
+| (b) Only the places with solid documentation | Facebook and Google. The rest are not drawn, saved or warned about. | Window: Places, tick "Only places with solid documentation". Flag: `--solid-only`. Constant: `SOLID_ONLY = true`. |
 | (c) All eight, no caveat | Not offered: a card that looks surer than it is is the worse mistake. | none |
 | (d) Measure each place and replace the guesses | A job for before release, not a switch (PLAN.md). | none |
 
@@ -74,9 +75,9 @@ add it to `SOLID_PLACES`; the test says when the two disagree.
 trust less while still showing the whole page.
 
 **Tests.** `test/switches.test.cjs` (the solid list is the sure places; every card says `close` exactly when its
-place is not sure; `solidOnly` gives three places and the default eight, in the engine and on the command line;
-`--solid-only` with only an unsure place is a usage error) and `test/window.test.cjs` (the "approximate" label on the
-five places; the solid tick box gives six cards, `x,facebook,google`; turning it off brings all sixteen back; a
+place is not sure; `solidOnly` gives two places and the default eight, in the engine and on the command line;
+`--solid-only` with only an unsure place is a usage error) and `test/window.test.cjs` (the "close" label on the
+six places; the solid tick box gives four cards, `facebook,google`; turning it off brings all sixteen back; a
 place turned off drops its cards and the count).
 
 ## Smaller constants

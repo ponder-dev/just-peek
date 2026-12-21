@@ -20,6 +20,15 @@ Plain GET, no cookies, no referrer, no accounts, no telemetry, no update check, 
 file never fetches: it works fully offline. Every request made is returned in `fetched` so the window can
 say "fetched 3 things from example.com". Details and the safety limits are in section 6.
 
+The one other file that reaches the network is `src/own-electron.cjs`. Installed from npm, the command line has no
+Electron (npm leaves it out) and needs one to draw PNG cards, so on the first PNG run it fetches Electron once from
+Electron's own release page (`github.com/electron/electron/releases`), refuses any file that does not match the SHA-256
+pinned in `src/electron-pins.json` (the exact version in `package.json`, written by `scripts/pin-electron.cjs`), and keeps
+it in the user's cache folder, so no second download follows. It prints one plain line on stderr first, and nothing
+under `--quiet` or `--json`. It never loads a page, sends nothing about the person or the page, and never runs with
+`--no-fetch` (the cards are then SVG, exit 3, with the reason). The window app carries its own Electron and never
+downloads. `JUSTPEEK_ELECTRON` names an Electron program instead and skips the download.
+
 ## 2. The result of one look (`look`)
 
 One object is the whole job. The window and the command line both hold it, and cards are built from it.
@@ -50,7 +59,7 @@ Schema `justpeek.look/1`.
     data: Buffer | null         // only when the call asked for { keepImage: true } (export, window)
   },
   favicon: null | { url, loaded, format, width, height, bytes, data },
-  xImage: null | { ...like image, source: 'twitter:image' },   // only with the twitterImage option, when it differs
+  xImage: null | { ...like image, source: 'twitter:image' },   // with the twitterImage option (on by default), when it differs
   fetched: [{ url, role: 'page'|'image'|'icon', status, bytes, redirects: [url], error }],
   cards: [<card>],              // section 4
   warnings: [<warning>],        // section 5
@@ -69,9 +78,9 @@ done when the server sends no length), `name` the address or file being handled.
 | Call | Returns |
 | --- | --- |
 | `control()` | `{ cancelled, cancel() }` |
-| `look(input, { platforms, dark, keepImage, onProgress, ctl, fetch })` | a `look` (section 2). `input` is an address (`http://` or `https://`; a bare `example.com/page` gets `https://`) or the path of a local `.html`/`.htm` file. `platforms` is an array of ids (default all). `dark`: `'both'` (default) \| `'light'` \| `'dark'`. `solidOnly` (default `switches.SOLID_ONLY`): only the places with solid documentation. `twitterImage` (default `switches.TWITTER_IMAGE`): also fetch `twitter:image` when it differs. `fetch` is `false` to refuse any network use (a url then rejects with `offline`). Never throws for a missing image or a failed icon: those are `warnings`. Rejects (with `err.code`) when the page itself cannot be read: `usage`, `missing`, `not-html`, `unreadable`, `offline`, `fetch-failed`, `blocked`, `too-big`, `cancelled`. |
+| `look(input, { platforms, dark, keepImage, onProgress, ctl, fetch })` | a `look` (section 2). `input` is an address (`http://` or `https://`; a bare `example.com/page` gets `https://`) or the path of a local `.html`/`.htm` file. `platforms` is an array of ids (default all). `dark`: `'both'` (default) \| `'light'` \| `'dark'`. `solidOnly` (default `switches.SOLID_ONLY`): only the places with solid documentation. `twitterImage` (default `switches.TWITTER_IMAGE`, now true): also fetch `twitter:image` when it differs. `fetch` is `false` to refuse any network use (a url then rejects with `offline`). Never throws for a missing image or a failed icon: those are `warnings`. Rejects (with `err.code`) when the page itself cannot be read: `usage`, `missing`, `not-html`, `unreadable`, `offline`, `fetch-failed`, `blocked`, `too-big`, `cancelled`. |
 | `readImageInfo(buffer)` (sync) | `{ format, width, height } \| null`, from the file header only (PNG, JPEG, GIF, WebP, AVIF, SVG). No decoding, no dependencies. |
-| `exportCards(look, folder, { format, only, rasterise, onProgress, ctl })` | `{ folder, files: [{ file, platform, theme, format, bytes }], skipped: [{ platform, theme, reason }] }`. `format` is `'png'` (default) or `'svg'`. `only` is a list of `'<platform>-<theme>'` keys (one or all). `look` must have been made with `keepImage: true`. PNG needs a rasteriser: `rasterise(svg, { width, height }) -> Buffer` (the window passes one that draws the SVG in an offscreen window). With none given the engine asks the command line's own rasteriser (section 8); with none available it writes the SVG instead and lists each in `skipped` with `reason: 'no-rasteriser'`. `folder` is created if missing; a file that exists is never overwritten (it becomes `name 2.png`). |
+| `exportCards(look, folder, { format, only, rasterise, onFetch, download, onProgress, ctl })` | `{ folder, files: [{ file, platform, theme, format, bytes }], skipped: [{ platform, theme, reason }] }`. `format` is `'png'` (default) or `'svg'`. `only` is a list of `'<platform>-<theme>'` keys (one or all). `look` must have been made with `keepImage: true`. PNG needs a rasteriser: `rasterise(svg, { width, height }) -> Buffer` (the window passes one that draws the SVG in an offscreen window). With none given the engine asks the command line's own rasteriser (section 8); with none found it gets Electron once (`download` is `false` to refuse; `onFetch({ browser, sizeMB, folder })` is called once, just before); with none available it writes the SVG instead and lists each in `skipped` with `reason: 'no-rasteriser'`. `folder` is created if missing; a file that exists is never overwritten (it becomes `name 2.png`). |
 | `describeSources()` (sync) | `{ platforms: [...], rules }` for the window's settings: id, label, what each reads. Same as `plan.PLATFORMS`. |
 
 Pure calls (`plan.js`, loadable in the renderer; `src/plan.js` exports them all):
@@ -93,7 +102,8 @@ Pure calls (`plan.js`, loadable in the renderer; `src/plan.js` exports them all)
 {
   key: 'x-dark',                // '<platform>-<theme>'
   platform: 'x', label: 'X', theme: 'light' | 'dark',
-  close: bool,                  // not drawn from a published spec: the window says "close"
+  close: bool,                  // a close guess, not checked against the real app: the window and the command line say "close"
+  closeNote: string | null,     // the one plain sentence that says so (null when close is false)
   layout: 'large' | 'small' | 'text' | 'result',   // large image, side thumbnail, no image, Google's result
   width, height,                // px, the card drawn at 1x
   siteName, domain,             // what this platform shows above or below
@@ -140,14 +150,14 @@ Each has a test.
 ## 7. Command line (`justpeek`)
 
 ```
-justpeek <url, file or list.txt> [-o folder] [--dry-run] [--json] [--platform a,b] [--dark] [--light] [--format png|svg] [--solid-only] [--twitter-image] [--no-fetch] [--as each|plain|<place>] [--site address=folder]
+justpeek <url, file or list.txt> [-o folder] [--dry-run] [--json] [--platform a,b] [--dark] [--light] [--format png|svg] [--solid-only] [--twitter-image|--no-twitter-image] [--no-fetch] [--as each|plain|<place>] [--site address=folder]
 justpeek --describe | --help | --version
 ```
 
 One input (an address, a page, or a `.txt` list: one per line, blank lines and `#` comments skipped, relative paths taken from the list's folder; at most 200; each entry gets its own `result` or `error` line; with `-o`, each page goes in its own "name (share cards)" folder inside it; exit 3 when some failed and some did not, 1 when all did). Options: `-o <folder>` (`--export` is the old name) (write the cards as pictures; with
 `--platform`, only those; `--format svg` skips the rasteriser), `--platform a,b` (ids above; default all),
 `--dark` (dark cards only), `--light` (light only; neither: both), `--json`, `--progress`, `--quiet`,
-`--as each|plain|<place>` (how the page is fetched, default `each`), `--site address=folder` (repeatable), `--dry-run` (look, name the pictures that would be written, write nothing: `outputs` lists them with `dryRun: true`), `--solid-only`, `--twitter-image`, `--no-fetch` (refuse any network use: a url then exits 2), `--help`, `--version`, `--describe` (answered
+`--as each|plain|<place>` (how the page is fetched, default `each`), `--site address=folder` (repeatable), `--dry-run` (look, name the pictures that would be written, write nothing: `outputs` lists them with `dryRun: true`), `--solid-only`, `--twitter-image` (the default), `--no-twitter-image`, `--no-fetch` (refuse any network use: a url then exits 2), `--help`, `--version`, `--describe` (answered
 first, no work, no network, `ponderdev.cli-describe/1`; its `network` is an object, section 9).
 A name starting with a dash goes after `--`.
 

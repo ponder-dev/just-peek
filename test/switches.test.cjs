@@ -40,7 +40,7 @@ function cliAsync(args) {
 
 test('the defaults are the owner\'s recommendations', () => {
   assert.equal(switches.FETCH_MODE, 'named');
-  assert.equal(switches.TWITTER_IMAGE, false);
+  assert.equal(switches.TWITTER_IMAGE, true);
   assert.equal(switches.SOLID_ONLY, false);
   assert.deepEqual(switches.FETCH_MODES, ['named', 'ask', 'never']);
 });
@@ -87,7 +87,7 @@ test('solid only (command line): --solid-only draws three places, and without it
 
 /* --- 1. the network exception -------------------------------------------- */
 
-test('twitter:image (option 4): off by default, fetched and drawn for X when on', async () => {
+test('twitter:image (option 4): on by default; with it off it is never asked for, and drawn for X when on', async () => {
   const s = await fx.server({
     '/p': { body: fx.page({ image: '/og.png', extra: '<meta name="twitter:image" content="/tw.png">', icon: '/i.png' }) },
     '/og.png': { type: 'image/png', body: fx.png(1200, 630) },
@@ -95,9 +95,12 @@ test('twitter:image (option 4): off by default, fetched and drawn for X when on'
     '/i.png': { type: 'image/png', body: fx.png(32, 32) },
   });
   try {
-    const off = await engine.look(`${s.origin}/p`, { keepImage: true });
+    const off = await engine.look(`${s.origin}/p`, { keepImage: true, twitterImage: false });
     assert.equal(off.xImage, null);
     assert.ok(!s.hits.some((h) => h.url === '/tw.png'), 'off: twitter:image is never asked for');
+    s.hits.length = 0;
+    const byDefault = await engine.look(`${s.origin}/p`, { keepImage: true });
+    assert.equal(byDefault.xImage.loaded, true, 'on by default');
     assert.ok(off.warnings.some((w) => w.id === 'twitter-image-differs' && w.platform === 'x'));
     s.hits.length = 0;
     const on = await engine.look(`${s.origin}/p`, { keepImage: true, twitterImage: true });
@@ -125,15 +128,17 @@ test('twitter:image that does not load is a warning on X, not a failure', async 
   } finally { await s.close(); }
 });
 
-test('twitter:image (command line): --twitter-image fetches it, and a local page never fetches', async () => {
+test('twitter:image (command line): fetched by default, --no-twitter-image turns it off, and a local page never fetches', async () => {
   const s = await fx.server({
     '/p': { body: fx.page({ image: '/og.png', extra: '<meta name="twitter:image" content="/tw.png">' }) },
     '/og.png': { type: 'image/png', body: fx.png(1200, 630) },
     '/tw.png': { type: 'image/png', body: fx.png(1200, 600) },
   });
   try {
-    const off = await cliAsync([`${s.origin}/p`, '--json']);
+    const off = await cliAsync([`${s.origin}/p`, '--json', '--no-twitter-image']);
     assert.ok(!off.lines[0].fetched.some((f) => f.url.endsWith('/tw.png')));
+    const byDefault = await cliAsync([`${s.origin}/p`, '--json']);
+    assert.ok(byDefault.lines[0].fetched.some((f) => f.url.endsWith('/tw.png')));
     const on = await cliAsync([`${s.origin}/p`, '--json', '--twitter-image']);
     assert.ok(on.lines[0].fetched.some((f) => f.url.endsWith('/tw.png')));
     // --no-fetch still wins over everything: an address is refused.

@@ -27,10 +27,10 @@ const FETCH_MODE = 'named';
 /*
  * 1b. Option 4: also fetch the picture X reads first (twitter:image) when it differs
  *     from og:image, so the X card is exact. One more request, still only what the
- *     page names. Off by default. Window setting "Use X's own picture"; flag
- *     --twitter-image.
+ *     page names. On by default, because X reads twitter:image before og:image. Window
+ *     setting "Use X's own picture"; flags --twitter-image and --no-twitter-image.
  */
-const TWITTER_IMAGE = false;
+const TWITTER_IMAGE = true;
 
 /*
  * 2. How exact the cards may claim to be.
@@ -41,9 +41,9 @@ const TWITTER_IMAGE = false;
  */
 const SOLID_ONLY = false;
 // Exactly the places plan.js marks sure (a test keeps the two together). PLAN.md's
-// first list also named Discord and LinkedIn; their cards carry "close" notes, so
-// they are not here.
-const SOLID_PLACES = ['x', 'facebook', 'google'];
+// first list also named Discord and LinkedIn, and X once; their cards carry "close" notes, so
+// they are not here (X's picture shape is not confirmed).
+const SOLID_PLACES = ['facebook', 'google'];
 
 /*
  * 1c. Who the page is fetched as. 'each' (default): every place's cards from the page as that

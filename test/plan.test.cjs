@@ -137,7 +137,7 @@ test('which tag each platform reads', () => {
   assert.equal(by('google').description.text, 'meta d');
   assert.equal(by('facebook').description.text, 'og d');
   assert.equal(by('imessage').description, null, 'iMessage shows no description');
-  assert.equal(by('linkedin').description, null, 'LinkedIn shows no description');
+  assert.equal(by('linkedin').description.text, 'og d', 'LinkedIn shows og:description');
 });
 
 test('the layout follows the picture: large, small, or none', () => {

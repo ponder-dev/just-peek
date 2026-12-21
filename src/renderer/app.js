@@ -31,7 +31,7 @@ const app = el('app');
 // documentation (SWITCHES.md, choice 2). fetchMode: named | ask | never, and xPicture: the other
 // network choices (choice 1). fetchAs: who the page is fetched as (each | plain | a place). siteFrom and
 // siteLocal: a site that is not live yet, read from a folder or a local address. carry: across a language switch, once.
-const settings = Kit.store('justpeek', { theme: 'both', hidden: [], solid: false, fetchMode: 'named', fetchAs: 'each', xPicture: false, siteFrom: '', siteLocal: '', carry: {} });
+const settings = Kit.store('justpeek', { theme: 'both', hidden: [], solid: false, fetchMode: 'named', fetchAs: 'each', xPicture: true, siteFrom: '', siteLocal: '', carry: {} });
 
 // The language first, before anything shows a word: main is told it (so its
 // pickers follow), a wrong translation opens this tool's issue page, and
@@ -76,7 +76,7 @@ const sizeText = (n) => (n >= 1048576 ? t('{size} MB', { size: Kit.num(Math.roun
 
 // The names are the places' own, so they are not translated, except Google's, which is a description.
 const PLACES = [['imessage', 'iMessage'], ['whatsapp', 'WhatsApp'], ['discord', 'Discord'], ['slack', 'Slack'], ['x', 'X'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn'], ['google', t('Google search')]];
-const SOLID_FALLBACK = ['x', 'facebook', 'google'];   // main sends the real list with every look (switches.js)
+const SOLID_FALLBACK = ['facebook', 'google'];   // main sends the real list with every look (switches.js)
 const solidList = () => (shown && Array.isArray(shown.solid) ? shown.solid : SOLID_FALLBACK);
 const placeShown = (id) => !settings.get('hidden').includes(id) && (!settings.get('solid') || solidList().includes(id));
 
@@ -619,10 +619,10 @@ function drawCards() {
     const section = make('section', 'pv-platform');
     section.dataset.platform = id;
     const h = make('h3', '', mine[0].label);
-    // Honest about how sure a card is: the ones not drawn from a published spec say "approximate".
+    // Honest about how sure a card is: a place not checked against the real app says "close", and why.
     if (mine[0].close) {
-      const pill = make('span', 'pill', t('approximate'));
-      pill.title = t('Drawn from what is widely seen, not from a published spec; sizes are close, not exact.');
+      const pill = make('span', 'pill', t('close'));
+      pill.title = mine[0].closeNote || '';
       h.append(pill);
     }
     section.append(h);

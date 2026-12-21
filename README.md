@@ -27,7 +27,7 @@ the short version; `SWITCHES.md` lists every open choice and how to flip it.
   address. A file already there is never overwritten (the new one becomes `name 2.png`). The done line says what was
   written, with Show me the folder and Start again.
 - **Choices.** Light and dark; which of the eight places to draw; only the places with solid documentation (the
-  others say "approximate"); and how it fetches (the page and what it names; ask me first; pages on this computer only;
+  others say "close": a close guess, not checked against the real app); and how it fetches (the page and what it names; ask me first; pages on this computer only;
   and X's own picture). They stand in one plain panel where the window is tall enough, and in three tabs (Show, Places, Fetching) where it
   is not, so none is ever below a scroll or inside a fold, down to the window's smallest height. Fetching also has
   "Fetch as": by default each card is fetched as its own app's crawler (Facebook's, X's, Slack's and so on), because
@@ -72,9 +72,11 @@ to do: close, not exact, and never with a platform's logo.
   a new folder beside the page, "name (share cards)") and writes nothing.
 - A `.txt` list (one address or page per line, `#` comments, the format Just Shots reads) runs each in turn, one
   result each, one folder per page inside `-o`. Exit 3 if some failed and some did not.
-- `--solid-only` draws only the places with solid documentation; `--twitter-image` also fetches `twitter:image` when
-  it differs (see `SWITCHES.md`). PNG is drawn with the app's own Electron; without it the cards are written as SVG and
-  the exit code is 3. `--format svg` asks for SVG on purpose.
+- `--solid-only` draws only the places with solid documentation; `--twitter-image` (the default) fetches `twitter:image`
+  when it differs, and `--no-twitter-image` leaves it (see `SWITCHES.md`). PNG is drawn with Electron: the app's own, or,
+  from an npm install, a copy fetched once from Electron's release page on the first run, checked against a pinned
+  SHA-256, and kept in your user cache folder (`--quiet` and `--json` say nothing about it; `--no-fetch` never downloads).
+  Without any Electron the cards are written as SVG and the exit code is 3. `--format svg` asks for SVG on purpose.
 - `--platform a,b` and `--dark` or `--light` narrow what is drawn.
 - `--as each|plain|<place>` is how the page is fetched: the default, `each`, asks once as each place's crawler (up to
   eight requests for the page); `plain` asks once as Just Peek; a place's name asks once as that crawler. Tags that
