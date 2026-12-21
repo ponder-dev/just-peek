@@ -115,7 +115,8 @@
 .pv-card { max-width: 540px; position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-2) var(--space-3) var(--space-3); min-width: 0; }
 .pv-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); min-height: 30px; }
 .pv-card-name { color: var(--muted); font-size: var(--size-sm); }
-.pv-card-img { display: block; width: 100%; height: auto; border-radius: 6px; }
+/* Every card at its own size (one scale for all), smaller only when the column is narrower than it. */
+.pv-card-img { display: block; width: auto; max-width: 100%; height: auto; border-radius: 6px; }
 /* A card's own Save: there when the pointer or the keyboard is on the card */
 .pv-save-one { opacity: 0; transition: opacity var(--quick); }
 .pv-card:hover .pv-save-one, .pv-card:focus-within .pv-save-one { opacity: 1; }

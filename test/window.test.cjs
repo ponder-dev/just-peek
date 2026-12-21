@@ -386,6 +386,9 @@ async function checkTheWindow(win) {
     if (result.cards !== 16 || result.platforms.length !== 8) problems.push(`eight places in light and dark make 16 cards: ${result.cards} / ${result.platforms}`);
     if (result.loaded !== result.cards) problems.push(`every card should draw, ${result.loaded} of ${result.cards} did`);
     if (result.start) problems.push('the start should give way to the result');
+    // One scale for every card: a card is drawn at its own size or smaller, never blown up to fill the column (a narrow Discord card without a picture was).
+    const blown = await js(`[...document.querySelectorAll('.pv-card-img')].filter((i) => i.getBoundingClientRect().width > i.naturalWidth + 1).map((i) => i.closest('.pv-card').dataset.key)`);
+    if (blown.length) problems.push('cards should never be drawn bigger than they are: ' + blown.join());
     if (!result.warnings.some((w) => /cut off/i.test(w)) && !(await js('/cut off/i.test(document.getElementById("cards").textContent)'))) problems.push('a title far too long should be said to be cut off, somewhere: ' + JSON.stringify(result.warnings));
     // The merged cut-off line gives each place's number, and keeps what matters under the smallest of them.
     const cutLine = result.warnings.find((w) => /^The title will be cut off on/.test(w));
