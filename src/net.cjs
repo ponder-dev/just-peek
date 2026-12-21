@@ -44,16 +44,36 @@ function fail(code, message, extra = {}) {
   return Object.assign(new Error(message), { code }, extra);
 }
 
+const bareHost = (h) => String(h).replace(/^\[|\]$/g, '').toLowerCase();
+
 /**
- * Whether an address may be connected to. `privateOk` is true when the person
- * typed a private address themselves (localhost, a machine on their network).
- * A page that is on a public host never gets to send the tool inward.
+ * The address policy of one look. A private address may be connected to only
+ * when the person typed that very host, and only if the typed host's own
+ * connection showed it private from the start. Every other host, redirect or
+ * picture, must be public. It is decided at each connection, on the address
+ * actually connected to; nothing is trusted from an earlier, separate lookup.
  */
-function checkAddress(address, privateOk, classify, where) {
-  const isPrivate = (classify || plan.isPrivateAddress)(address, where);
-  if (isPrivate && !privateOk) {
-    throw fail('blocked', say().t('That points at a private or local address, and the page was not. It was not fetched.'));
-  }
+const portOf = (u) => u.port || (u.protocol === 'https:' ? '443' : '80');
+
+function policyFor(url) {
+  let host = '';
+  try { const u = new URL(url); host = `${bareHost(u.hostname)}:${u.port || (u.protocol === 'https:' ? '443' : '80')}`; } catch (e) { /* the fetch reports it */ }
+  return { host, mode: null };
+}
+
+/**
+ * Whether the addresses a name answered with may be connected to. `privateOk`
+ * is true when everything is allowed (a folder-mapped server, a test), false
+ * when nothing private is, or a policy from `policyFor`.
+ */
+function checkAddresses(addresses, hostname, privateOk, classify, where) {
+  const flags = addresses.map((a) => !!(classify || plan.isPrivateAddress)(a, where));
+  const anyPrivate = flags.some(Boolean);
+  const policy = privateOk && typeof privateOk === 'object' ? privateOk : null;
+  if (!anyPrivate) { if (policy && !policy.mode) policy.mode = 'public'; return; }
+  if (privateOk === true) return;
+  if (policy && `${bareHost(hostname)}:${(where && where.port) || ''}` === policy.host && flags.every(Boolean) && policy.mode !== 'public') { policy.mode = 'private'; return; }
+  throw fail('blocked', say().t('That points at a private or local address, and the page was not. It was not fetched.'));
 }
 
 function parse(url) {
@@ -86,7 +106,7 @@ async function get(url, opts = {}) {
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const u = parse(current);
     const literal = net.isIP(u.hostname.replace(/^\[|\]$/g, ''));
-    if (literal) checkAddress(u.hostname, privateOk, classify, { host: u.hostname, port: u.port });
+    if (literal) checkAddresses([bareHost(u.hostname)], u.hostname, privateOk, classify, { host: u.hostname, port: portOf(u) });
     const res = await once(u, { accept, ctl, privateOk, classify, version, agent, max, stopAt, timeoutMs });
     if ([301, 302, 303, 307, 308].includes(res.status) && res.location) {
       if (hop === MAX_REDIRECTS) throw fail('fetch-failed', say().t('Too many redirects.'));
@@ -118,7 +138,7 @@ function once(u, o) {
       dns.lookup(hostname, { ...options, all: true }, (err, addresses) => {
         if (err) { cb(err); return; }
         try {
-          for (const a of addresses) checkAddress(a.address, o.privateOk, o.classify, { host: hostname, port: u.port });
+          checkAddresses(addresses.map((a) => a.address), hostname, o.privateOk, o.classify, { host: hostname, port: portOf(u) });
         } catch (e) { cb(e); return; }
         if (options && options.all) cb(null, addresses);
         else cb(null, addresses[0].address, addresses[0].family);
@@ -185,4 +205,4 @@ function plainError(e) {
   return say().t('It could not be fetched ({reason}).', { reason: code || (e && e.message) || 'unknown' });
 }
 
-module.exports = { get, isPrivateTarget, LIMITS, MAX_REDIRECTS, REQUEST_MS };
+module.exports = { get, isPrivateTarget, policyFor, LIMITS, MAX_REDIRECTS, REQUEST_MS };

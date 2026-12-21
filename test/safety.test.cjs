@@ -181,6 +181,58 @@ test('the check is on the address actually connected to, not only the one writte
   } finally { await s.close(); }
 });
 
+/** Make some names resolve to 127.0.0.1 for the connection and for the tool's own earlier look. */
+function fakeDns(names) {
+  const dns = require('node:dns');
+  const real = dns.lookup;
+  const realP = dns.promises.lookup;
+  dns.lookup = (host, options, cb) => (names.includes(host) ? real('127.0.0.1', options, cb) : real(host, options, cb));
+  dns.promises.lookup = (host, options) => (names.includes(host) ? realP('127.0.0.1', options) : realP(host, options));
+  return () => { dns.lookup = real; dns.promises.lookup = realP; };
+}
+
+test('a typed private host does not make every other host and address private-ok: a picture on another name that resolves inward is not fetched', async () => {
+  const other = await fx.server({ '/pic.png': { type: 'image/png', body: fx.png(10, 10) } });
+  const typed = await fx.server({ '/p': { body: fx.page({ image: `http://other.test:${other.port}/pic.png` }) } });
+  const restore = fakeDns(['typed.test', 'other.test']);
+  try {
+    const look = await engine.look(`http://typed.test:${typed.port}/p`);
+    assert.equal(other.hits.length, 0, 'the other private server was never asked');
+    assert.equal(look.image.loaded, false);
+  } finally { restore(); await typed.close(); await other.close(); }
+});
+
+test('a page the person typed on a private address cannot redirect the tool to another private address', async () => {
+  const inner = await fx.server({ '/in': { body: fx.page({}) } });
+  const typed = await fx.server({ '/go': (req, res) => { res.writeHead(302, { location: `http://127.0.0.1:${inner.port}/in` }); res.end(); } });
+  try {
+    await assert.rejects(engine.look(`http://127.0.0.1:${typed.port}/go`), { code: 'blocked' });
+    assert.equal(inner.hits.length, 0);
+  } finally { await typed.close(); await inner.close(); }
+});
+
+test('a picture url written as a private address is not fetched, even from a page typed on a private host', async () => {
+  const inner = await fx.server({ '/pic.png': { type: 'image/png', body: fx.png(10, 10) } });
+  const typed = await fx.server({ '/p': { body: fx.page({ image: `http://127.0.0.1:${inner.port}/pic.png` }) } });
+  try {
+    const look = await engine.look(`http://127.0.0.1:${typed.port}/p`);
+    assert.equal(inner.hits.length, 0);
+    assert.equal(look.image.loaded, false);
+  } finally { await typed.close(); await inner.close(); }
+});
+
+test('a host that answers public the first time and private after is stopped at the connection, for every request', async () => {
+  const typed = await fx.server({ '/p': { body: fx.page({ image: '/pic.png' }) }, '/pic.png': { type: 'image/png', body: fx.png(10, 10) } });
+  const restore = fakeDns(['rebind.test']);
+  let calls = 0;
+  const classify = () => calls++ > 0; // the first answer looks public, every later one private
+  try {
+    const look = await engine.look(`http://rebind.test:${typed.port}/p`, { classify }).catch((e) => e);
+    assert.ok(look.code === 'blocked' || (look.image && look.image.loaded === false), 'a later connection is refused, not trusted from the first answer');
+    assert.ok(!typed.hits.some((h) => /pic\.png/.test(h.url || h.path || JSON.stringify(h))), 'the picture was never fetched');
+  } finally { restore(); await typed.close(); }
+});
+
 test('a page the person typed on a private address may use private pictures: they asked', async () => {
   const s = await fx.server({ '/p': { body: fx.page({ image: '/c.png' }) }, '/c.png': { type: 'image/png', body: fx.png(600, 315) } });
   try {

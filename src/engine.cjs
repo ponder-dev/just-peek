@@ -465,7 +465,7 @@ async function lookInner(kind, o) {
     views = [{ platforms: wanted, meta: plan.parseHead(html, { base: null }) }];
   } else {
     source.url = kind.url;
-    privateOk = o.privateOk !== undefined ? o.privateOk : await net.isPrivateTarget(kind.url);
+    privateOk = o.privateOk !== undefined ? o.privateOk : net.policyFor(kind.url);
     if (ctl.cancelled) throw stopped();
     const askers = askersFor(as, wanted);
     const results = [];
@@ -548,7 +548,7 @@ async function lookInner(kind, o) {
     if (got.body) return { ...pictureFrom(got.body, got.bytes, keep, role, { complete: got.body.length >= got.bytes }), mapped: true };
     return { loaded: false, error: got.error, format: null, width: null, height: null, bytes: null, data: null, mapped: true };
   };
-  const fetchIt = (url, role, mapped) => fetchPicture(mapped && mapped.server ? mapped.server : url, role, { ctl, privateOk: privateOk || !!(mapped && mapped.server), classify: mapped && mapped.server ? () => false : o.classify, keep: o.keepImage, fetched, timeoutMs: o.requestMs, maxBytes: o.maxImage, agent: agentString });
+  const fetchIt = (url, role, mapped) => fetchPicture(mapped && mapped.server ? mapped.server : url, role, { ctl, privateOk: mapped && mapped.server ? true : privateOk, classify: mapped && mapped.server ? () => false : o.classify, keep: o.keepImage, fetched, timeoutMs: o.requestMs, maxBytes: o.maxImage, agent: agentString });
 
   // The picture.
   let image = null;
