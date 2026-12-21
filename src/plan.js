@@ -744,7 +744,7 @@ const PLATFORMS = [
   { id: 'imessage', label: 'iMessage', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:title', 'title', 'og:site_name', 'og:image', 'twitter:image', 'icon'],
     unchecked: { layouts: ['small'], themes: ['dark'] },
-    specs: { width: 300, imageWidth: 300, ratioMin: 0.75, ratioMax: 2.2, largeFrom: { w: 200, h: 100 }, thumb: 80, iconBox: 40, title: { px: 15, lines: 3, bold: true, wide: 268, smallWide: 184, iconWide: 200 }, description: null,
+    specs: { width: 300, imageWidth: 300, ratioMin: 0.75, ratioMax: 2.2, largeFrom: { w: 200, h: 100 }, thumb: 80, iconBox: 40, title: { px: 15, lines: 3, bold: true, wide: 268, smallWide: 184, iconWide: 228 }, description: null,
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: null, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'whatsapp', label: 'WhatsApp', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:title', 'og:description', 'og:image', 'og:url'],
@@ -753,7 +753,7 @@ const PLATFORMS = [
   { id: 'discord', label: 'Discord', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:site_name', 'og:title', 'og:description', 'og:image', 'twitter:card', 'theme-color'],
     unchecked: { themes: ['light'] },
-    specs: { width: 432, smallWidth: 472, imageWidth: 400, maxImageH: 300, thumb: 80, title: { px: 16, lines: 2, bold: true, wide: 400, smallWide: 360, maxChars: 70, dots: true }, description: { px: 14, lines: 8, wide: 400, smallWide: 360, maxChars: 350, dots: true },
+    specs: { width: 432, smallWidth: 472, imageWidth: 400, maxImageH: 300, thumb: 80, title: { px: 16, lines: 2, bold: true, wide: 400, smallWide: 352, maxChars: 70, dots: true }, description: { px: 14, lines: 8, wide: 400, smallWide: 352, maxChars: 350, dots: true },
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: 10 * 1024 * 1024, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'slack', label: 'Slack', kind: 'chat', themes: ['light', 'dark'], sure: false,
     reads: ['og:site_name', 'og:title', 'og:description', 'og:image', 'twitter:image', 'icon'],
@@ -762,7 +762,7 @@ const PLATFORMS = [
       image: { min: { w: 1, h: 1 }, rec: { w: 1200, h: 630 }, maxBytes: null, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'x', label: 'X', kind: 'social', themes: ['light', 'dark'], sure: false, unchecked: { always: 'shape' },
     reads: ['twitter:card', 'twitter:title', 'twitter:description', 'twitter:image', 'og:title', 'og:description', 'og:image'],
-    specs: { width: 506, largeRatio: 2, largeMin: { w: 300, h: 157 }, smallMin: { w: 144, h: 144 }, thumb: 130, title: { px: 15, lines: 1, bold: true, wide: 460, smallWide: 360, maxChars: 70 }, description: { px: 14, lines: 2, wide: 340, maxChars: 200 },
+    specs: { width: 506, largeRatio: 2, largeMin: { w: 300, h: 157 }, smallMin: { w: 144, h: 144 }, thumb: 130, title: { px: 15, lines: 1, bold: true, wide: 460, smallWide: 340, maxChars: 70 }, description: { px: 14, lines: 2, wide: 340, maxChars: 200 },
       image: { min: { w: 144, h: 144 }, rec: { w: 1200, h: 600 }, maxBytes: 5 * 1024 * 1024, maxHard: true, formats: ['png', 'jpeg', 'gif', 'webp'] } } },
   { id: 'facebook', label: 'Facebook', kind: 'social', themes: ['light', 'dark'], sure: true,
     reads: ['og:title', 'og:description', 'og:image', 'og:url', 'og:site_name'],
@@ -944,9 +944,10 @@ function buildCards(meta, ctx = {}) {
     let titleText = text.title || (id === 'google' ? domain : '') || domain;
     let titleChars = false;
     if (s.title.maxChars && [...titleText].length > s.title.maxChars) { titleText = limitChars(titleText, s.title.maxChars, s.title.dots); titleChars = true; }
-    const tWide = layout === 'small' && s.title.smallWide ? s.title.smallWide : s.title.wide;
+    const withIcon = id === 'imessage' && layout === 'text' && !!(ctx.favicon && ctx.favicon.loaded);
+    const tWide = withIcon ? s.title.iconWide : layout === 'small' && s.title.smallWide ? s.title.smallWide : s.title.wide;
     const titleFit = fitText(titleText, { widthPx: tWide, fontPx: s.title.px, maxLines: s.title.lines, bold: !!s.title.bold });
-    const title = { text: text.title || '', lines: titleFit.lines, cut: titleFit.cut || titleChars, cutAt: titleFit.cut ? titleFit.cutAt : titleChars ? keptChars(s.title.maxChars, s.title.dots) : null, shown: titleFit.cut ? titleFit.shown : titleChars ? [...text.title].slice(0, keptChars(s.title.maxChars, s.title.dots)).join('').trimEnd() : text.title || '' };
+    const title = { text: text.title || '', fit: tWide, lines: titleFit.lines, cut: titleFit.cut || titleChars, cutAt: titleFit.cut ? titleFit.cutAt : titleChars ? keptChars(s.title.maxChars, s.title.dots) : null, shown: titleFit.cut ? titleFit.shown : titleChars ? [...text.title].slice(0, keptChars(s.title.maxChars, s.title.dots)).join('').trimEnd() : text.title || '' };
     if (!text.title) { title.lines = titleFit.lines; title.cut = false; title.cutAt = null; title.shown = ''; }
 
     let description = null;
@@ -956,7 +957,7 @@ function buildCards(meta, ctx = {}) {
       let dChars = false;
       if (s.description.maxChars && [...dText].length > s.description.maxChars) { dText = limitChars(dText, s.description.maxChars, s.description.dots); dChars = true; }
       const df = fitText(dText, { widthPx: dWide, fontPx: s.description.px, maxLines: s.description.lines });
-      description = { text: text.description || '', lines: df.lines, cut: df.cut || dChars, cutAt: df.cut ? df.cutAt : dChars ? keptChars(s.description.maxChars, s.description.dots) : null, shown: df.cut ? df.shown : dChars ? [...text.description].slice(0, keptChars(s.description.maxChars, s.description.dots)).join('').trimEnd() : text.description || '' };
+      description = { text: text.description || '', fit: dWide, lines: df.lines, cut: df.cut || dChars, cutAt: df.cut ? df.cutAt : dChars ? keptChars(s.description.maxChars, s.description.dots) : null, shown: df.cut ? df.shown : dChars ? [...text.description].slice(0, keptChars(s.description.maxChars, s.description.dots)).join('').trimEnd() : text.description || '' };
     }
 
     let img = null;

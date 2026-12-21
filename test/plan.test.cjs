@@ -331,3 +331,24 @@ test('a root-relative icon in a local file is said to be unreadable, not "did no
   assert.ok(ids(ws).includes('favicon-root-relative'));
   assert.ok(!ids(ws).includes('favicon-not-loaded'));
 });
+
+test('the width a title and a description are fitted to is no wider than the column the card clips them to', () => {
+  const cards = require('../src/cards.js');
+  const long = 'Notes from the training floor on how a very long title runs on and on and on until it must be cut somewhere';
+  const m = plan.parseHead(page({ title: long, description: long + ' ' + long, card: 'summary' }));
+  const sizes = [null, loaded(1200, 630), loaded(300, 300)];
+  const metas = [m, plan.parseHead(page({ title: long, description: long + ' ' + long}))];
+  let n = 0;
+  for (const meta of metas) for (const image of sizes) {
+    for (const c of plan.buildCards(meta, { image, url: 'https://x.test/', dark: 'light', favicon: { loaded: true } })) {
+      if (c.layout === 'result' || (c.platform === 'x' && c.layout === 'large')) continue;
+      const { svg } = cards.cardSvg(c, { favicon: c.favicon ? 'data:image/png;base64,AAAA' : null });
+      const clip = new RegExp(`<clipPath id="text-${c.key}"><rect x="[\\d.]+" y="0" width="([\\d.]+)"`).exec(svg);
+      assert.ok(clip, `${c.key} ${c.layout} has a text column`);
+      assert.ok(c.title.fit <= Number(clip[1]), `${c.key} ${c.layout}: title fitted to ${c.title.fit}, drawn in ${clip[1]}`);
+      if (c.description) assert.ok(c.description.fit <= Number(clip[1]), `${c.key} ${c.layout}: description fitted to ${c.description.fit}, drawn in ${clip[1]}`);
+      n++;
+    }
+  }
+  assert.ok(n > 20);
+});
