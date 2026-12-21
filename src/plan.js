@@ -879,7 +879,7 @@ function chooseLayout(platform, meta, image) {
       if (w >= s.largeMin.w && h >= s.largeMin.h) return 'large';
       if (w >= s.smallMin.w && h >= s.smallMin.h) return 'small';
       return 'text';
-    case 'linkedin': return w >= s.largeMin.w ? 'large' : w >= platform.specs.image.min.w ? 'small' : 'text';
+    case 'linkedin': return w < s.image.min.w || h < s.image.min.h ? 'text' : w >= s.largeMin.w ? 'large' : 'small';
     default: return 'text';
   }
 }

@@ -216,6 +216,20 @@ test('picture warnings: none, relative, not loaded, not checked, outside, http',
   assert.ok(ids(plan.findWarnings(plan.parseHead(page({})), { cards: [], source: 'url', url: 'https://x.test/', imageRef: http, image: loaded(1200, 630) })).includes('image-http'));
 });
 
+test('LinkedIn: a picture the warning says it leaves out is not drawn, and the other way round', () => {
+  const m = plan.parseHead(page({}));
+  for (const [w, h] of [[300, 100], [401, 50], [199, 400], [1200, 150]]) {
+    const image = loaded(w, h);
+    const cards = plan.buildCards(m, { image, url: 'https://x.test/', platforms: ['linkedin'], dark: 'light' });
+    const warns = plan.findWarnings(m, { cards, image, url: 'https://x.test/', platforms: ['linkedin'], source: 'url', imageRef: plan.imageRef(m, 'https://x.test/') });
+    assert.ok(warns.some((x) => x.id === 'image-small'), `${w}x${h} warned`);
+    assert.equal(cards[0].layout, 'text', `${w}x${h} is not drawn`);
+  }
+  const ok = plan.buildCards(m, { image: loaded(300, 300), url: 'https://x.test/', platforms: ['linkedin'], dark: 'light' })[0];
+  assert.equal(ok.layout, 'small');
+  assert.equal(plan.buildCards(m, { image: loaded(1200, 627), url: 'https://x.test/', platforms: ['linkedin'], dark: 'light' })[0].layout, 'large');
+});
+
 test('picture warnings: too small, wrong shape, too heavy, wrong format', () => {
   const m = plan.parseHead(page({}));
   const run = (image, platforms = plan.PLATFORM_IDS) => {
