@@ -4,7 +4,7 @@ See how a link or a web page will look when it is shared, on the places people s
 The cards are drawn on your own machine. The only thing that ever goes online is a plain read of the page
 you name and the pictures that page itself names.
 
-Built with kit 1.4.3, the PonderDev kit.
+Built with kit 1.5.0, the PonderDev kit.
 
 ## The window
 
