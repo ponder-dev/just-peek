@@ -412,7 +412,7 @@ function describe() {
     product: 'Just Peek',
     version: VERSION,
     licence: pkg.license,
-    kit: JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'kit.lock'), 'utf8')).kit,
+    kit: require('./kit/scan.cjs').VERSION,
     command: 'justpeek',
     job: 'See how a link or a web page will look when shared on chat apps, social sites and search, and what to fix.',
     network: {

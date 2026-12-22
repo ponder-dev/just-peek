@@ -131,6 +131,17 @@ test('--quiet keeps the export-failed line off stderr; the exit code and the JSO
   assert.ok(json.lines.some((l) => l.type === 'error' && l.code === 'export-failed'));
 });
 
+test('--describe works from what the npm package holds, which has no kit.lock', () => {
+  const root = path.join(__dirname, '..');
+  const copy = path.join(dir, 'as-packaged');
+  // package.json is always packed; of the "files" list only src/ is code.
+  fs.cpSync(path.join(root, 'src'), path.join(copy, 'src'), { recursive: true });
+  fs.copyFileSync(path.join(root, 'package.json'), path.join(copy, 'package.json'));
+  const r = spawnSync(process.execPath, [path.join(copy, 'src', 'cli.cjs'), '--describe'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout).kit, JSON.parse(fs.readFileSync(path.join(root, 'kit.lock'), 'utf8')).kit);
+});
+
 test('--format svg is a plain success', () => {
   const out = path.join(dir, 'cards-b');
   const r = run([FILE, '--json', '--export', out, '--format', 'svg', '--platform', 'slack', '--dark']);
