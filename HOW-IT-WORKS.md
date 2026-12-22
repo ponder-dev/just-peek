@@ -34,8 +34,12 @@ for a list); `--dry-run` names what would be written and writes nothing.
 **What it fetches, and what it never does.** Fetches: the address you give, and the picture and icon that page
 names (and `twitter:image`), by plain GET. Never: cookies, a referrer, accounts, telemetry, update
 checks, a third party, the manifest, `/favicon.ico` by guess, a page it was not given, a private address from a
-public page. A local file makes no request at all. It uploads nothing and changes no file. All requests are in
-one file, `src/net.cjs`, and a test fails if a second file grows network code.
+public page. Reading a local file makes no request at all. It uploads nothing and changes no file. All requests
+for pages and pictures are in one file, `src/net.cjs`. One other file goes online, `src/own-electron.cjs`: the
+command line installed from npm has no Electron, so the first time it saves PNG pictures it downloads it from
+`github.com/electron/electron/releases`, once for each Electron version, checked against a pinned SHA-256 and
+kept in the user cache folder (never with `--no-fetch`; the window app downloads nothing). A test fails if a
+third file grows network code.
 
 **How it fits with the other two.** Peek to Icons: a missing or broken icon, no Apple touch icon, or no
 manifest gets the warning codes `no-favicon`, `favicon-not-loaded`, `no-apple-touch-icon`, `no-manifest-icons`

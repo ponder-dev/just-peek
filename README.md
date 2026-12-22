@@ -1,8 +1,9 @@
 # Just Peek
 
 See how a link or a web page will look when it is shared, on the places people share it, and what to fix.
-The cards are drawn on your own machine. The only thing that ever goes online is a plain read of the page
-you name and the pictures that page itself names.
+The cards are drawn on your own machine. What goes online is a plain read of the page you name and the
+pictures that page itself names. The one other download: installed from npm, the command line gets Electron
+once, from Electron's release page on GitHub, the first time it saves PNG pictures.
 
 Built with kit 1.5.0, the PonderDev kit.
 
@@ -44,10 +45,16 @@ the short version; `SWITCHES.md` lists every open choice and how to flip it.
 This is the one tool in the family that fetches. It fetches the address you give and the picture and icon that
 page names, with a plain GET: no cookies, no referrer, no accounts, no updates, no third party. A page on a
 public host cannot send it to a private address. The window's page cannot make a request itself: it hands the
-address to the app's main process, which hands it to the engine (`src/net.cjs`, the only file that touches
-the network). An address typed into the window is only passed on once it is plainly a web address, so a path
+address to the app's main process, which hands it to the engine (`src/net.cjs`, the only file that fetches
+pages and pictures). An address typed into the window is only passed on once it is plainly a web address, so a path
 on your computer typed there is refused rather than read; a page on your computer goes in by dropping or
 choosing it.
+
+One other file goes online, `src/own-electron.cjs`, and only for the command line installed from npm, which
+comes without Electron (the program that draws PNG pictures). The first time it saves PNG pictures it
+downloads Electron from `github.com/electron/electron/releases`, once for each Electron version, checks the
+file against a SHA-256 pinned in the package and keeps it in your user cache folder. Nothing about you or the
+page is sent, and `--no-fetch` stops it. The window app has its own Electron and downloads nothing.
 
 ### Keys and the rest
 
@@ -98,5 +105,6 @@ Exit codes: 0 done (warnings about the page are the answer, not a failure); 1 th
 fetched; 2 usage; 3 the export is only SVG; 129, 130, 143 stopped by a signal.
 
 For a web address it fetches that address and then only the one picture and icon the page names, as in the
-section above. A local file never touches the network. Every JSON shape is in `CONTRACT.md`; open decisions are
+section above. A local file is read without the network; only the one Electron download above can still happen
+when saving PNG pictures. Every JSON shape is in `CONTRACT.md`; open decisions are
 in `PLAN.md`.

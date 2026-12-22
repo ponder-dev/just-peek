@@ -56,6 +56,8 @@ For a web address it fetches that address (by default once as each place's own
 crawler, because some sites show crawlers tags that visitors never get), and then only the one picture and
 the one icon the page itself names. No cookies, no referrer, no other site, no
 update check. It will not follow a public page to a private or local address.
+One other download: installed from npm, the first PNG export gets Electron, once, from
+Electron's release page on GitHub, checked against a pinned SHA-256 (`--no-fetch` stops it).
 The result lists everything it fetched in `fetched`; tell the user when you
 ran it against a live address, since that is a request to their site.
 

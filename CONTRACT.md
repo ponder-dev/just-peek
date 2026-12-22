@@ -200,7 +200,7 @@ never spawns anything.
 
 ## 9. `--describe` network
 
-`network: { fetches: true, scope: 'the address you give, and the images and icons that page names', local: 'a local file makes no request', file: 'src/net.cjs' }`. Everywhere else the family says `false`;
+`network: { fetches: true, scope: 'the address you give, and the images and icons that page names', local: 'a local file makes no request', file: 'src/net.cjs', electron: '<the one Electron download, in words>' }`. Everywhere else the family says `false`;
 `bin/tool-check` needs a declared exception for this one file (see PLAN.md).
 
 ## 10. Open

@@ -396,7 +396,9 @@ ${optionLines()}
 The network. For a web address it fetches that one address, and then only the
 image and icon the page itself names. No cookies, no accounts, nothing sent
 about you, no other site, no update check. A local file never touches the
-network. What it fetched is listed in the result.
+network for the page. What it fetched is listed in the result.
+One other download: installed from npm, the first PNG export gets Electron to
+draw with, once, from Electron's release page on GitHub. --no-fetch stops it.
 
 Exit status: 0 done, 1 the page could not be read, 2 usage, 3 partly done (the
 export is SVG because no PNG could be drawn). Warnings about the page are the
@@ -420,6 +422,7 @@ function describe() {
       scope: 'the address you give, and the images and icons that page itself names; nothing else',
       local: 'a local file makes no request; --no-fetch refuses any',
       file: 'src/net.cjs',
+      electron: 'the one other download: installed from npm, the first PNG export fetches Electron once from github.com/electron/electron/releases (src/own-electron.cjs), checks it against a pinned SHA-256 and keeps it in your user cache folder; never with --no-fetch',
     },
     accepts: { mediaTypes: ['text/html', 'text/uri-list', 'text/plain'], extensions: ['.html', '.htm', '.xhtml', '.txt'], urls: ['http', 'https'] },
     emits: { mediaTypes: ['image/png', 'image/svg+xml'], extensions: ['.png', '.svg'] },
@@ -450,7 +453,7 @@ function describe() {
     },
     exitCodes: EXIT,
     guarantees: [
-      'fetches only the address given and the images and icons that page names, over http or https, and lists each',
+      'for a page, fetches only the address given and the images and icons that page names, over http or https, and lists each',
       'never follows a public page to a private or local address',
       'a local file makes no network request',
       'nothing is written unless -o is given, and then only into that folder; --dry-run writes nothing at all',
