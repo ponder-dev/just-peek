@@ -117,6 +117,20 @@ test('--export writes the cards; with no way to draw PNG it writes SVG and exits
   assert.deepEqual(fs.readdirSync(out).sort(), ['facebook-light.svg', 'x-light.svg']);
 });
 
+test('--quiet keeps the export-failed line off stderr; the exit code and the JSON error still say it', () => {
+  const at = (n) => [FILE, '--export', path.join(dir, `quiet-${n}`), '--platform', 'x', '--light'];
+  const loud = run(at(1));
+  assert.equal(loud.status, 3, loud.stderr);
+  assert.match(loud.stderr, /^export-failed: PNG could not be drawn/m);
+  const quiet = run([...at(2), '--quiet']);
+  assert.equal(quiet.status, 3, quiet.stderr);
+  assert.equal(quiet.stderr, '');
+  const json = run([...at(3), '--quiet', '--json']);
+  assert.equal(json.status, 3);
+  assert.equal(json.stderr, '');
+  assert.ok(json.lines.some((l) => l.type === 'error' && l.code === 'export-failed'));
+});
+
 test('--format svg is a plain success', () => {
   const out = path.join(dir, 'cards-b');
   const r = run([FILE, '--json', '--export', out, '--format', 'svg', '--platform', 'slack', '--dark']);

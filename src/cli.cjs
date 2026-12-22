@@ -331,7 +331,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
     report.error('export-failed', `No PNG could be drawn here, so ${many(n, 'card')} ${n === 1 ? 'was' : 'were'} written as SVG instead. Install the app, or use --format svg.`, { input });
     // The drawing step's own reason, said once, so a failure is never just "could not be drawn".
     const reason = ((exported.skipped.find((s) => s.reason && s.reason !== 'no-rasteriser') || {}).reason || '').split('\n')[0].slice(0, 300);
-    process.stderr.write(`export-failed: PNG could not be drawn${reason ? ` (${reason})` : ''}; SVG written instead.\n`);
+    if (!parsed.quiet) process.stderr.write(`export-failed: PNG could not be drawn${reason ? ` (${reason})` : ''}; SVG written instead.\n`);
   }
   if (!parsed.json) humanReport(look, exported, problems, warns, planned);
   return exitCode;
