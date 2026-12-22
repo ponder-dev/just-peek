@@ -29,7 +29,8 @@ a page, no font, no model and no wasm module.
 That is what the job turned out to need. A page's tags are read by plain code
 in `src/plan.js`, a picture's size is read from the first bytes of its file
 (PNG, JPEG, GIF, WebP, AVIF and SVG headers), the cards are drawn as SVG by
-`src/cards.js`, and the one place that touches the network, `src/net.cjs`, uses
+`src/cards.js`, and the two places that touch the network, `src/net.cjs` (pages
+and pictures) and `src/own-electron.cjs` (getting Electron once, see below), use
 node's own `http` and `https`.
 
 ## The network
@@ -37,8 +38,15 @@ node's own `http` and `https`.
 Just Peek fetches the web address you give it, and the one picture and icon
 that page names, with a plain GET. No cookies, no referrer, no account, no
 update check, no analytics, no third party. Nothing here is a service, an API or
-a hosted model. A page on your computer is never sent anywhere. The one file
-that does this is `src/net.cjs`, and the rest of the source has no network code.
+a hosted model. A page on your computer is never sent anywhere. The file that
+does this is `src/net.cjs`.
+
+There is one other download, by `src/own-electron.cjs`. The command line
+installed from npm has no Electron, so the first time it saves PNG pictures it
+gets it from Electron's GitHub releases
+(`github.com/electron/electron/releases`), checks it against a pinned SHA-256
+and keeps it in your user cache folder. It never does this with `--no-fetch`,
+and the desktop app never downloads. The rest of the source has no network code.
 
 ## Electron, Chromium and Node.js
 
@@ -58,9 +66,10 @@ Chromium. Node handles the files.
   the packaged app as `LICENSES.chromium.html`, put there by Electron rather
   than by us, and it is far too large to reproduce here.
 - The command line reads and checks pages under any node 22 with nothing
-  installed. To save the cards as PNG it borrows an Electron (the one in this
-  folder's `node_modules`, or the one named by `JUSTPEEK_ELECTRON`); without
-  one, it writes SVG and exits 3.
+  installed. To save the cards as PNG it borrows an Electron (the one named by
+  `JUSTPEEK_ELECTRON`, the one in this folder's `node_modules`, or the copy it
+  downloaded, as under The network). If that download is refused
+  (`--no-fetch`) or fails, it writes SVG and exits 3.
 
 ## What is not here
 
@@ -90,9 +99,10 @@ obligation. It is met like this:
 4. **Replacing it.** Electron is packed by electron-builder from the version
    pinned in `package.json` and `package-lock.json`. Change the pin, run the
    build, and the app is built on your Electron instead. Nothing is patched.
-5. **Provenance.** There is no fetch script here, because there is nothing to
-   fetch. `package-lock.json` is the whole record of where the one component
-   came from.
+5. **Provenance.** The build has no fetch script of its own:
+   `package-lock.json` records where the packed component came from. The copy
+   the npm command line downloads is checked against the SHA-256 list in
+   `src/electron-pins.json`.
 
 If you would rather have the source on a disk than a link, ask and it will be
 sent.

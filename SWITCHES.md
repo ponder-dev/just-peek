@@ -32,7 +32,8 @@ warning (`twitter-image-differs`).
 **What does not change, whatever the switch:** plain GET only, no cookies, no referrer, no telemetry, no update
 check, no third party, one file (`src/net.cjs`) that fetches pages and pictures (the only other download is
 Electron, once, by `src/own-electron.cjs` for the command line installed from npm), a public page cannot send the tool to a
-private address, and a local file never fetches. `--describe` keeps its `network` object true, which is what
+private address, and a local file never touches the network for the page (the one exception is the first PNG
+export from an npm install fetching Electron, which `--no-fetch` stops). `--describe` keeps its `network` object true, which is what
 `bin/tool-check` needs: it declares the one file and its scope, and check 3 still fails on any other file.
 
 **The footer promise.** "Nothing is uploaded, and your originals are never touched." stays true: the tool

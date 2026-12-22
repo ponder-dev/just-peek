@@ -17,7 +17,8 @@ request. It may fetch only:
    `apple-touch-icon`), nothing else on the page.
 
 Plain GET, no cookies, no referrer, no accounts, no telemetry, no update check, no third party. A local
-file never fetches: it works fully offline. Every request made is returned in `fetched` so the window can
+file never touches the network for the page; the one exception is the first PNG export from an npm install
+fetching Electron (below), which `--no-fetch` stops. Every request made is returned in `fetched` so the window can
 say "fetched 3 things from example.com". Details and the safety limits are in section 6.
 
 The one other file that reaches the network is `src/own-electron.cjs`. Installed from npm, the command line has no

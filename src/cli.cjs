@@ -35,8 +35,8 @@ const OPTIONS = [
   { flags: ['--dark'], name: 'dark', type: 'boolean', help: 'dark cards only.' },
   { flags: ['--light'], name: 'light', type: 'boolean', help: 'light cards only. Neither flag: both.' },
   { flags: ['--format'], name: 'format', metavar: 'name', type: 'string', default: 'png', values: ['png', 'svg'],
-    help: 'with --export: png (default) or svg. PNG needs the app\'s own Electron to draw with; without it SVG is written and the run ends with code 3.' },
-  { flags: ['--no-fetch'], name: 'no-fetch', type: 'boolean', help: 'never touch the network: a web address is then refused (exit 2). A local file never uses it either way.' },
+    help: 'with --export: png (default) or svg. PNG needs Electron to draw with (the app\'s own, or one an npm install fetches once); without it SVG is written and the run ends with code 3.' },
+  { flags: ['--no-fetch'], name: 'no-fetch', type: 'boolean', help: 'never touch the network: a web address is then refused (exit 2). A local file never touches the network for the page; the one exception is the first PNG export from an npm install fetching Electron, which this stops.' },
   { flags: ['--json'], name: 'json', type: 'boolean', help: 'results as JSON lines on stdout, and nothing else there.' },
   { flags: ['--progress'], name: 'progress', type: 'boolean', help: 'with --json, progress as JSON lines on stderr. A run over a list, or one that writes pictures, shows progress without it (--quiet turns that off); this asks for it on any run.' },
   { flags: ['--quiet'], name: 'quiet', type: 'boolean', help: 'nothing on stderr but errors.' },
@@ -420,7 +420,7 @@ function describe() {
     network: {
       fetches: true,
       scope: 'the address you give, and the images and icons that page itself names; nothing else',
-      local: 'a local file makes no request; --no-fetch refuses any',
+      local: 'a local file never touches the network for the page; the one exception is the first PNG export from an npm install fetching Electron, which --no-fetch stops; --no-fetch refuses any request',
       file: 'src/net.cjs',
       electron: 'the one other download: installed from npm, the first PNG export fetches Electron once from github.com/electron/electron/releases (src/own-electron.cjs), checks it against a pinned SHA-256 and keeps it in your user cache folder; never with --no-fetch',
     },
@@ -455,7 +455,7 @@ function describe() {
     guarantees: [
       'for a page, fetches only the address given and the images and icons that page names, over http or https, and lists each',
       'never follows a public page to a private or local address',
-      'a local file makes no network request',
+      'a local file never touches the network for the page; the one exception is the first PNG export from an npm install fetching Electron, which --no-fetch stops',
       'nothing is written unless -o is given, and then only into that folder; --dry-run writes nothing at all',
       'never writes over a file that exists',
       'drawn cards carry no platform logo or brand art',
