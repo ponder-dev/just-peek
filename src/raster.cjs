@@ -63,6 +63,10 @@ function reasonFrom(text) {
 function needsNoSandbox(electron, probe = {}) {
   const platform = probe.platform || process.platform;
   if (platform !== 'linux') return false;
+  // Electron will not start as root with its sandbox on, whatever else holds:
+  // a container or a CI job that runs as root needs it off.
+  const uid = probe.uid !== undefined ? probe.uid : (typeof process.getuid === 'function' ? process.getuid() : -1);
+  if (uid === 0) return true;
   const userns = probe.userns || (() => spawnSync('unshare', ['-Ur', 'true'], { stdio: 'ignore' }).status === 0);
   const helper = probe.helper || (() => {
     try {

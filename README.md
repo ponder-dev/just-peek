@@ -5,7 +5,7 @@ The cards are drawn on your own machine. What goes online is a plain read of the
 pictures that page itself names. The one other download: installed from npm, the command line gets Electron
 once, from Electron's release page on GitHub, the first time it saves PNG pictures.
 
-Built with kit 1.5.0, the PonderDev kit.
+Built with kit 1.5.2, the PonderDev kit.
 
 ## The window
 

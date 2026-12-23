@@ -142,6 +142,14 @@
   .pv-foot #run section > p + p { margin-top: 2px; }
 }
 
+/* The start screen at the size the window opens, 800 high: with larger type
+   (some Linux desktops) the fetching note runs to two lines, so two gaps close
+   a little to keep the screen from scrolling. */
+@media (max-height: 820px) {
+  .pv-address { margin-top: var(--space-2); }
+  #fetch-slot-start { margin-top: var(--space-2); }
+}
+
 /* The start screen on a short window: a smaller drop zone, so it and the address, the
    choice of fetching and the way to ask first all fit without scrolling. */
 @media (max-height: 700px) {

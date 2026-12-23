@@ -33,8 +33,10 @@ test('a card is drawn at twice its size, and the cards that cannot be drawn do n
   assert.ok(bad === null || bad.length > 8);
 });
 
-test('the sandbox stays on unless Linux has neither user namespaces nor a root-owned helper', () => {
-  const on = (o) => raster.needsNoSandbox('/x/electron', o);
+test('the sandbox stays on unless Linux has neither user namespaces nor a root-owned helper, or runs as root', () => {
+  const on = (o) => raster.needsNoSandbox('/x/electron', { uid: 1000, ...o });
+  assert.equal(on({ platform: 'linux', uid: 0, userns: () => true, helper: () => true }), true, 'root on Linux: Electron refuses the sandbox');
+  assert.equal(on({ platform: 'darwin', uid: 0, userns: () => false, helper: () => false }), false, 'root elsewhere: no change');
   assert.equal(on({ platform: 'darwin', userns: () => false, helper: () => false }), false, 'not Linux: never');
   assert.equal(on({ platform: 'linux', userns: () => true, helper: () => false }), false, 'a desktop with namespaces keeps it');
   assert.equal(on({ platform: 'linux', userns: () => false, helper: () => true }), false, 'a setuid helper keeps it');

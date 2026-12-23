@@ -1,7 +1,7 @@
 {
   "name": "justpeek",
   "productName": "Just Peek",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "See how a link or a web page will look when it is shared, on the places people share it, and fix what is missing, on your own machine.",
   "author": {
     "name": "PonderDev",
@@ -52,5 +52,8 @@
     "licenses/**/*",
     "agents/**/*",
     "scripts/link-skill.cjs"
-  ]
+  ],
+  "overrides": {
+    "@electron-internal/extract-zip": "1.0.5"
+  }
 }
