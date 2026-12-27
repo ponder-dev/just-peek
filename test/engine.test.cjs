@@ -243,7 +243,28 @@ test('progress runs through the stages in order', async () => {
   const root = site('prog', { 'index.html': fx.page({ image: 'c.png' }), 'c.png': fx.png(600, 315) });
   const stages = [];
   await engine.look(path.join(root, 'index.html'), { onProgress: (p) => { if (!stages.length || stages[stages.length - 1] !== p.stage) stages.push(p.stage); assert.ok(p.fraction >= 0 && p.fraction <= 1); } });
-  assert.deepEqual(stages, ['page', 'image', 'cards']);
+  assert.deepEqual(stages, ['page', 'cards']);
+});
+
+test('a picture or icon step is said only when something is asked for', async () => {
+  const s = await fx.server({ '/card.png': { type: 'image/png', body: fx.png(1200, 630) } });
+  const root = site('said', { 'beside.png': fx.png(1200, 630) });
+  const look = async (name, image, opts = {}) => {
+    const file = path.join(root, name);
+    fs.writeFileSync(file, `<html><head><title>T</title>${image ? `<meta property="og:image" content="${image}"><link rel="icon" href="${image}">` : ''}</head></html>`);
+    const said = [];
+    await engine.look(file, { ...opts, onProgress: (p) => { if (p.stage === 'image' || p.stage === 'icon') said.push(`${p.stage} ${p.fraction}`); } });
+    return said;
+  };
+  try {
+    assert.deepEqual(await look('said-beside.html', 'beside.png'), []);
+    assert.deepEqual(await look('said-missing.html', 'gone.png'), []);
+    assert.deepEqual(await look('said-none.html', null), []);
+    assert.deepEqual(await look('said-online.html', `${s.origin}/card.png`), []);
+    assert.deepEqual(await look('said-data.html', 'data:image/png;base64,AAAA'), []);
+    assert.deepEqual(await look('said-mapped.html', 'https://example.invalid/card.png', { site: [{ from: 'https://example.invalid', to: s.origin }] }), ['image 0', 'image 1', 'icon 0', 'icon 1']);
+    assert.deepEqual(await look('said-folder.html', 'https://example.invalid/beside.png', { site: [{ from: 'https://example.invalid', to: root }] }), []);
+  } finally { await s.close(); }
 });
 
 test('platforms and the dark choice narrow the cards', async () => {
@@ -315,4 +336,51 @@ test('saving works on a disk that cannot make hard links, and still overwrites n
       assert.deepEqual(fs.readdirSync(out).filter((n) => n.includes('.part-')), [], `${code}: no part file is left`);
     }
   } finally { fs.linkSync = realLink; }
+});
+
+test('an online picture a local page names is given its full address and said to be unchecked, never to have failed', async () => {
+  const root = site('no-scheme', { 'index.html': fx.page({ image: '//example.invalid/p.png' }) });
+  const look = await engine.look(path.join(root, 'index.html'));
+  assert.deepEqual(look.fetched, []);
+  const ids = look.warnings.map((w) => w.id);
+  assert.ok(ids.includes('image-not-checked'), ids.join());
+  assert.ok(!ids.includes('image-not-loaded'), ids.join());
+});
+
+test('a password or token in an address is asked with and never repeated', async () => {
+  const routes = {};
+  const s = await fx.server(routes);
+  try {
+    routes['/p'] = { body: fx.page({ image: `http://bob:secretpw@127.0.0.1:${s.port}/c.png`, url: `${s.origin}/q?token=tok123`, canonical: null }) };
+    const names = [];
+    const look = await engine.look(`${s.origin}/p?password=hunter2`, { onProgress: (p) => names.push(p.name) });
+    assert.ok(s.hits.every((h) => h.url === '/p?password=hunter2'), 'the page is asked for with the real one');
+    const out = JSON.stringify([look, engine.reword(look).warnings, names]);
+    for (const secret of ['secretpw', 'hunter2', 'tok123']) assert.ok(!out.includes(secret), secret);
+    assert.match(look.image.url, /^http:\/\/\*\*\*@127\.0\.0\.1:\d+\/c\.png$/);
+    assert.ok(!engine.folderNameFor(`${s.origin}/p?password=hunter2`).includes('hunter2'));
+  } finally { await s.close(); }
+});
+
+test('a picture stored sideways is measured the way it is shown', () => {
+  // A JPEG with an Exif orientation in either byte order, and an AVIF with a rotation.
+  const jpeg = (o, le) => {
+    const t = Buffer.alloc(26);
+    t.write(le ? 'II' : 'MM', 0);
+    const u16 = (v, at) => (le ? t.writeUInt16LE(v, at) : t.writeUInt16BE(v, at));
+    const u32 = (v, at) => (le ? t.writeUInt32LE(v, at) : t.writeUInt32BE(v, at));
+    u16(42, 2); u32(8, 4); u16(1, 8); u16(0x112, 10); u16(3, 12); u32(1, 14); u16(o, 18);
+    const body = Buffer.concat([Buffer.from('Exif\0\0'), t]);
+    const plain = fx.jpegHeader(1600, 900);
+    return Buffer.concat([plain.subarray(0, 2), Buffer.from([0xff, 0xe1, 0, body.length + 2]), body, plain.subarray(2)]);
+  };
+  const size = (b) => { const i = engine.readImageInfo(b); return [i.width, i.height]; };
+  for (const le of [false, true]) {
+    for (const o of [1, 2, 3, 4]) assert.deepEqual(size(jpeg(o, le)), [1600, 900], `orientation ${o}`);
+    for (const o of [5, 6, 7, 8]) assert.deepEqual(size(jpeg(o, le)), [900, 1600], `orientation ${o}`);
+  }
+  const u32 = (...n) => Buffer.concat(n.map((v) => { const b = Buffer.alloc(4); b.writeUInt32BE(v); return b; }));
+  const box = (type, data) => Buffer.concat([u32(data.length + 8), Buffer.from(type), data]);
+  const avif = (turn) => Buffer.concat([box('ftyp', Buffer.from('avif\0\0\0\0avif')), box('ispe', u32(0, 800, 400)), box('irot', Buffer.from([turn]))]);
+  assert.deepEqual([0, 1, 2, 3].map((t) => size(avif(t))), [[800, 400], [400, 800], [800, 400], [400, 800]]);
 });

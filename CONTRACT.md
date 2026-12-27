@@ -16,15 +16,15 @@ request. It may fetch only:
 2. the images and icons that page itself names (`og:image`, `twitter:image`, `link rel=icon`,
    `apple-touch-icon`), nothing else on the page.
 
-Plain GET, no cookies, no referrer, no accounts, no telemetry, no update check, no third party. A local
+Those may be on whatever site the page says. Plain GET, no cookies, no referrer, no accounts, no telemetry, no update check. A local
 file never touches the network for the page; the one exception is the first PNG export from an npm install
 fetching Electron (below), which `--no-fetch` stops. Every request made is returned in `fetched` so the window can
 say "fetched 3 things from example.com". Details and the safety limits are in section 6.
 
-The one other file that reaches the network is `src/own-electron.cjs`. Installed from npm, the command line has no
+The one other file that reaches the network is `src/kit/own-electron.cjs`. Installed from npm, the command line has no
 Electron (npm leaves it out) and needs one to draw PNG cards, so on the first PNG run it fetches Electron once from
 Electron's own release page (`github.com/electron/electron/releases`), refuses any file that does not match the SHA-256
-pinned in `src/electron-pins.json` (the exact version in `package.json`, written by `scripts/pin-electron.cjs`), and keeps
+pinned in `src/electron-pins.json` (the exact version in `package.json`, written by `scripts/kit/pin-electron.cjs`), and keeps
 it in the user's cache folder, so no second download follows. It prints one plain line on stderr first, and nothing
 under `--quiet` or `--json`. It never loads a page, sends nothing about the person or the page, and never runs with
 `--no-fetch` (the cards are then SVG, exit 3, with the reason). The window app carries its own Electron and never
@@ -165,7 +165,7 @@ A name starting with a dash goes after `--`.
 With `--json` stdout is JSON lines only: one `result` line (or `error` lines), then a `done` line,
 always. Without it, stdout is a short human report and stderr has progress.
 
-`result`: `{type:'result', ok:true, tool:'justpeek', version, action:'look', input, url, finalUrl, title, description, image:{url, loaded, width, height, bytes, format, relative}|null, favicon:{url,loaded}|null, fetched:[...], tags:{found:[..], missing:[..]}, cards:[{key, platform, theme, layout, titleCut, descriptionCut}], outputs:[{path, kind:'card', platform, theme, format, bytes}], dryRun, warnings:[{code, id, severity, platform, message, ...}], problems:n, warns:n, export: null | {folder, files:[{file,platform,theme,format,bytes}], skipped:[...]}}`.
+`result`: `{type:'result', ok:true, tool:'justpeek', version, action:'look', input, url, finalUrl, title, description, image:{url, loaded, width, height, bytes, format, relative}|null, favicon:{url,loaded}|null, fetched:[...], tags:{found:[..], missing:[..]}, cards:[{key, platform, theme, layout, titleCut, descriptionCut, notes:[string], lostPercent}], outputs:[{path, kind:'card', platform, theme, format, bytes}], dryRun, warnings:[{code, id, severity, platform, message, ...}], problems:n, warns:n, export: null | {folder, files:[{file,platform,theme,format,bytes}], skipped:[...]}}`.
 
 Errors: `{type:'error', ok:false, code, message, input?}`; done: `{type:'done', ok, results, skipped, failed, exit}`.
 Progress is on by default for a list or an export (stderr; `--quiet` silences it): `{type:'progress', stage, percent, index?, of?}`, with a `page-done` stage per page of a list. `result` also has `as`, `image.alt` and `image.transparent`; `ok` is false when a card was written as SVG instead of PNG (exit 3). Saved PNGs are at twice the card's width and height; a card that did not draw is drawn again once before it is skipped.

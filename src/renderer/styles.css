@@ -47,6 +47,7 @@
 #page-file > button { flex: 1 1 0; }
 .pv-family { color: var(--muted); font-weight: var(--weight-strong); }
 .fetched { margin: var(--space-2) 0 var(--space-3); color: var(--muted); font-size: var(--size-sm); overflow-wrap: anywhere; }
+#dropped-note:empty { display: none; }
 .fetched-list { margin: 0 0 var(--space-3); max-height: 160px; overflow-y: auto; }
 
 /* The choices: Show in view, the rest behind "Choices" */

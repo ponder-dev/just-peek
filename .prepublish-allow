@@ -1,3 +1,5 @@
 # Third-party addresses read and allowed. One per line.
 # npm deprecation notice inside package-lock.json (an npm package author, not us), by its hash so the address is not written out here.
 sha256:b0373516d594ddd199b25c3655332b354837e065c5cc232f5043189897900ca7
+# Made-up names and passwords on reserved domains, in the tests that a password in an address is hidden.
+Zq9secret@example.invalid

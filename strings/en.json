@@ -1,19 +1,19 @@
 {
   "{address} is not an address I can read.": {
     "where": [
-      "src/engine.cjs:378",
-      "src/engine.cjs:382",
+      "src/engine.cjs:437",
+      "src/engine.cjs:441",
       "src/net.cjs:81"
     ],
     "context": [
       "try { const u = new URL(item.from.trim()); if (!/^https?:$/.test(u.protocol)) throw new Error('scheme'); origin = u.origin; } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: ",
-      "try { server = new URL(to).origin; } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: to })); }",
+      "try { server = new URL(to).origin; } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: hidden(to) })); }",
       "try { u = new URL(url); } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: url })); }"
     ]
   },
   "{id} is not a platform I draw. Choose from {list}.": {
     "where": [
-      "src/engine.cjs:429"
+      "src/engine.cjs:488"
     ],
     "context": [
       "for (const id of wanted) if (!plan.platformById(id)) throw fail('usage', say().t('{id} is not a platform I draw. Choose from {list}.', { id, list: plan.PLATFORM_IDS.join(', ') }));"
@@ -21,7 +21,7 @@
   },
   "{id} is not a way to fetch a page. Choose from {list}.": {
     "where": [
-      "src/engine.cjs:436"
+      "src/engine.cjs:495"
     ],
     "context": [
       "if (!plan.FETCH_AS_IDS.includes(as)) throw fail('usage', say().t('{id} is not a way to fetch a page. Choose from {list}.', { id: as, list: plan.FETCH_AS_IDS.join(', ') }));"
@@ -29,8 +29,8 @@
   },
   "{label}, dark: a preview, drawn by Just Peek": {
     "where": [
-      "src/engine.cjs:763",
-      "src/renderer/app.js:604"
+      "src/engine.cjs:829",
+      "src/renderer/app.js:627"
     ],
     "context": [
       "? say().t('{label}, dark: a preview, drawn by Just Peek', { label })",
@@ -39,8 +39,8 @@
   },
   "{label}, light: a preview, drawn by Just Peek": {
     "where": [
-      "src/engine.cjs:764",
-      "src/renderer/app.js:605"
+      "src/engine.cjs:830",
+      "src/renderer/app.js:628"
     ],
     "context": [
       ": say().t('{label}, light: a preview, drawn by Just Peek', { label });",
@@ -49,7 +49,7 @@
   },
   "{n} card could not be drawn as a picture.|{n} cards could not be drawn as a picture.": {
     "where": [
-      "src/renderer/app.js:737"
+      "src/renderer/app.js:761"
     ],
     "context": [
       "out.skipped && out.skipped.length ? tn(out.skipped.length, '{n} card could not be drawn as a picture.', '{n} cards could not be drawn as a picture.') : '',"
@@ -57,7 +57,7 @@
   },
   "{n} note|{n} notes": {
     "where": [
-      "src/renderer/app.js:591"
+      "src/renderer/app.js:614"
     ],
     "context": [
       "const split = [fix ? tn(fix, '{n} warning', '{n} warnings') : '', rest ? tn(rest, '{n} note', '{n} notes') : ''].filter(Boolean).join(', ');"
@@ -65,15 +65,31 @@
   },
   "{n} of {total}": {
     "where": [
-      "src/renderer/app.js:442"
+      "src/renderer/app.js:464"
     ],
     "context": [
       "el('places-count').textContent = t('{n} of {total}', { n: Kit.num(n), total: Kit.num(PLACES.length) });"
     ]
   },
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+    "where": [
+      "src/renderer/app.js:263"
+    ],
+    "context": [
+      "? tn(others, '{n} other was left alone: {names} and more.', '{n} others were left alone: {names} and more.', vars)"
+    ]
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+    "where": [
+      "src/renderer/app.js:264"
+    ],
+    "context": [
+      ": tn(others, '{n} other was left alone: {names}.', '{n} others were left alone: {names}.', vars),"
+    ]
+  },
   "{n} thing to look at|{n} things to look at": {
     "where": [
-      "src/renderer/app.js:590"
+      "src/renderer/app.js:613"
     ],
     "context": [
       "sum.replaceChildren(Kit.icon('chevron-right'), document.createTextNode(tn(lines.length, '{n} thing to look at', '{n} things to look at')));"
@@ -81,7 +97,7 @@
   },
   "{n} warning|{n} warnings": {
     "where": [
-      "src/renderer/app.js:591"
+      "src/renderer/app.js:614"
     ],
     "context": [
       "const split = [fix ? tn(fix, '{n} warning', '{n} warnings') : '', rest ? tn(rest, '{n} note', '{n} notes') : ''].filter(Boolean).join(', ');"
@@ -89,7 +105,7 @@
   },
   "{n} was already there, so this one has a number added to its name.|{n} were already there, so these have a number added to their names.": {
     "where": [
-      "src/renderer/app.js:736"
+      "src/renderer/app.js:760"
     ],
     "context": [
       "renamed.length ? tn(renamed.length, '{n} was already there, so this one has a number added to its name.', '{n} were already there, so these have a number added to their names.') : '',"
@@ -97,7 +113,7 @@
   },
   "{name} · on this computer": {
     "where": [
-      "src/renderer/app.js:474"
+      "src/renderer/app.js:497"
     ],
     "context": [
       "pageFile.set({ name: name || where, facts: isFile ? t('{name} · on this computer', { name: where }) : where, icon: isFile ? 'file' : 'link' });"
@@ -105,7 +121,7 @@
   },
   "{name} cannot be read: {why}.": {
     "where": [
-      "src/engine.cjs:79"
+      "src/engine.cjs:80"
     ],
     "context": [
       "return shown ? say().t('{name} cannot be read: {why}.', { name: shown, why }) : say().t('The file cannot be read: {why}.', { why });"
@@ -113,7 +129,7 @@
   },
   "{name} could not be saved: {why}.": {
     "where": [
-      "src/engine.cjs:76"
+      "src/engine.cjs:77"
     ],
     "context": [
       "return shown ? say().t('{name} could not be saved: {why}.', { name: shown, why }) : say().t('The file could not be saved: {why}.', { why });"
@@ -121,23 +137,15 @@
   },
   "{name} does not look like a web page.": {
     "where": [
-      "src/engine.cjs:464"
+      "src/engine.cjs:523"
     ],
     "context": [
       "if (!/<\\s*(html|head|meta|title|body)\\b/i.test(html)) throw fail('not-html', say().t('{name} does not look like a web page.', { name: path.basename(kind.file) }));"
     ]
   },
-  "{name} is a folder. Give me an HTML file or a web address.": {
-    "where": [
-      "src/engine.cjs:362"
-    ],
-    "context": [
-      "if (stat.isDirectory()) return { type: 'usage', message: say().t('{name} is a folder. Give me an HTML file or a web address.', { name: s }) };"
-    ]
-  },
   "{name} is not a folder I can read.": {
     "where": [
-      "src/engine.cjs:387"
+      "src/engine.cjs:446"
     ],
     "context": [
       "try { real = fs.realpathSync(folder); if (!fs.statSync(real).isDirectory()) throw new Error('not a folder'); } catch (e) { throw fail('usage', say().t('{name} is not a folder I can read.', { name: path.basename(folder) }"
@@ -145,7 +153,7 @@
   },
   "{name} is not a web page (it looks like a binary file).": {
     "where": [
-      "src/engine.cjs:461"
+      "src/engine.cjs:520"
     ],
     "context": [
       "if (buf.subarray(0, 2048).includes(0)) throw fail('not-html', say().t('{name} is not a web page (it looks like a binary file).', { name: path.basename(kind.file) }));"
@@ -153,7 +161,7 @@
   },
   "{place} after {n} character|{place} after {n} characters": {
     "where": [
-      "src/renderer/app.js:562"
+      "src/renderer/app.js:585"
     ],
     "context": [
       "g.labels.push(typeof w.limit === 'number' ? tn(w.limit, '{place} after {n} character', '{place} after {n} characters', { place: cardLabel(w.platform) }) : cardLabel(w.platform));"
@@ -161,7 +169,7 @@
   },
   "{platform} crops the picture to {ratio}:1 and will cut away about {percent}% of it.": {
     "where": [
-      "src/plan.js:1156"
+      "src/plan.js:1176"
     ],
     "context": [
       "if (card && card.image.lostPercent >= 15) add('image-ratio', 'warn', id, planWords.t('{platform} crops the picture to {ratio}:1 and will cut away about {percent}% of it.', { platform: label(id), ratio: card.image.ratio, "
@@ -169,7 +177,7 @@
   },
   "{platform} may cut the description after \"{after}\".": {
     "where": [
-      "src/plan.js:1189"
+      "src/plan.js:1208"
     ],
     "context": [
       ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl"
@@ -177,7 +185,7 @@
   },
   "{platform} may cut the title after \"{after}\".": {
     "where": [
-      "src/plan.js:1189"
+      "src/plan.js:1208"
     ],
     "context": [
       ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl"
@@ -185,7 +193,7 @@
   },
   "{platform} may not show a {format} picture.": {
     "where": [
-      "src/plan.js:1149"
+      "src/plan.js:1169"
     ],
     "context": [
       "add('image-format', 'warn', id, planWords.t('{platform} may not show a {format} picture.', { platform: label(id), format: image.format.toUpperCase() }), { fix: planWords.t('Use a PNG or JPEG.') });"
@@ -193,7 +201,7 @@
   },
   "{platform} will cut the description after \"{after}\".": {
     "where": [
-      "src/plan.js:1188"
+      "src/plan.js:1207"
     ],
     "context": [
       "? (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} will cut the description after \"{after}\".', { platform: label(card."
@@ -201,7 +209,7 @@
   },
   "{platform} will cut the title after \"{after}\".": {
     "where": [
-      "src/plan.js:1188"
+      "src/plan.js:1207"
     ],
     "context": [
       "? (name === 'title' ? planWords.t('{platform} will cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} will cut the description after \"{after}\".', { platform: label(card."
@@ -209,7 +217,7 @@
   },
   "{platform}: {message}": {
     "where": [
-      "src/renderer/app.js:578"
+      "src/renderer/app.js:601"
     ],
     "context": [
       ": (label && !w.message.startsWith(label) ? t('{platform}: {message}', { platform: label, message: w.message }) : w.message);"
@@ -217,7 +225,7 @@
   },
   "{type} is a picture format this tool cannot read.": {
     "where": [
-      "src/engine.cjs:319"
+      "src/engine.cjs:368"
     ],
     "context": [
       "? say().t('{type} is a picture format this tool cannot read.', { type: contentType })"
@@ -225,9 +233,9 @@
   },
   "A card could not be drawn.": {
     "where": [
-      "src/main.cjs:503",
-      "src/renderer/app.js:220",
-      "src/renderer/app.js:223"
+      "src/main.cjs:361",
+      "src/renderer/app.js:225",
+      "src/renderer/app.js:228"
     ],
     "context": [
       "if (error || !bytes) job.reject(new Error(String(error || words.t('A card could not be drawn.'))));",
@@ -237,7 +245,7 @@
   },
   "A card took too long to draw.": {
     "where": [
-      "src/main.cjs:385"
+      "src/main.cjs:259"
     ],
     "context": [
       "const timer = setTimeout(() => { raster.pending.delete(id); reject(new Error(words.t('A card took too long to draw.'))); }, 20000);"
@@ -245,7 +253,7 @@
   },
   "A page can answer a place's crawler differently from a visitor, so by default each place's cards are made from the page as its own crawler is given it.": {
     "where": [
-      "src/renderer/app.js:105"
+      "src/renderer/app.js:106"
     ],
     "context": [
       "fetchAs.title = t('A page can answer a place\\'s crawler differently from a visitor, so by default each place\\'s cards are made from the page as its own crawler is given it.');"
@@ -261,7 +269,7 @@
   },
   "A site address needs a folder or a local address to stand for it.": {
     "where": [
-      "src/engine.cjs:376"
+      "src/engine.cjs:435"
     ],
     "context": [
       "if (!item || typeof item.from !== 'string' || typeof item.to !== 'string') throw fail('usage', say().t('A site address needs a folder or a local address to stand for it.'));"
@@ -269,7 +277,7 @@
   },
   "A site that is not live yet": {
     "where": [
-      "src/renderer/app.js:132"
+      "src/renderer/app.js:133"
     ],
     "context": [
       "const siteTitle = make('h3', '', t('A site that is not live yet'));"
@@ -277,7 +285,7 @@
   },
   "A site that turns crawlers away will not give a share card either.": {
     "where": [
-      "src/engine.cjs:667"
+      "src/engine.cjs:731"
     ],
     "context": [
       "warnings.push({ id: 'crawler-refused', severity: 'warn', platform: null, message: say().t('Fetched as {places}, the page was refused: {reason} So those cards are drawn from the page as {first} was given it.', { places: s"
@@ -285,7 +293,7 @@
   },
   "Add <link rel=\"apple-touch-icon\" href=\"...\"> (180 by 180).": {
     "where": [
-      "src/plan.js:1209"
+      "src/plan.js:1228"
     ],
     "context": [
       "if (!meta.icons.some((i) => /apple-touch-icon/.test(i.rel))) add('no-apple-touch-icon', 'info', null, planWords.t('No Apple touch icon. iPhones and iPads use it when someone adds the page to the home screen.'), { fix: pl"
@@ -293,7 +301,7 @@
   },
   "Add <link rel=\"canonical\" href=\"...\">.": {
     "where": [
-      "src/plan.js:1116"
+      "src/plan.js:1136"
     ],
     "context": [
       "if (!meta.canonical && platforms.includes('google')) add('no-canonical', 'info', 'google', planWords.t('No canonical link. Search engines may treat address variations as separate pages.'), { fix: planWords.t('Add <link r"
@@ -301,7 +309,7 @@
   },
   "Add <link rel=\"icon\" href=\"...\">.": {
     "where": [
-      "src/plan.js:1202"
+      "src/plan.js:1221"
     ],
     "context": [
       "if (!meta.favicon && !(ctx.favicon && ctx.favicon.loaded)) add('no-favicon', 'info', null, planWords.t('No icon (favicon) is named in the page. Google and Slack show one next to the site.'), { fix: planWords.t('Add <link"
@@ -309,7 +317,7 @@
   },
   "Add <link rel=\"manifest\" href=\"...\"> with 192 and 512 pixel icons.": {
     "where": [
-      "src/plan.js:1210"
+      "src/plan.js:1229"
     ],
     "context": [
       "if (!meta.manifest) add('no-manifest-icons', 'info', null, planWords.t('No web manifest is linked, so there are no icons for Android and installed apps. The manifest itself is never fetched here.'), { fix: planWords.t('A"
@@ -317,7 +325,7 @@
   },
   "Add <meta name=\"description\" content=\"...\">.": {
     "where": [
-      "src/plan.js:1117"
+      "src/plan.js:1137"
     ],
     "context": [
       "if (platforms.includes('google') && !meta.description) add('no-meta-description', 'warn', 'google', planWords.t('No description meta tag. Google will pick a snippet from the page text instead.'), { fix: planWords.t('Add "
@@ -325,7 +333,7 @@
   },
   "Add <meta name=\"twitter:card\" content=\"summary_large_image\">.": {
     "where": [
-      "src/plan.js:1115"
+      "src/plan.js:1135"
     ],
     "context": [
       "if (platforms.includes('x') && !meta.twitter.card) add('no-twitter-card', 'warn', 'x', planWords.t('No twitter:card, so X decides how to draw it, and usually chooses the small card.'), { fix: planWords.t('Add <meta name="
@@ -333,7 +341,7 @@
   },
   "Add <meta property=\"og:description\" content=\"...\">.": {
     "where": [
-      "src/plan.js:1096"
+      "src/plan.js:1114"
     ],
     "context": [
       "else add('no-og-description', 'warn', null, planWords.t('No og:description. Platforms will borrow the description meta tag, if they read it.'), { fix: planWords.t('Add <meta property=\"og:description\" content=\"...\">.') })"
@@ -341,7 +349,7 @@
   },
   "Add <meta property=\"og:image:alt\" content=\"what the picture shows\">.": {
     "where": [
-      "src/plan.js:1131"
+      "src/plan.js:1151"
     ],
     "context": [
       "add('no-image-alt', 'info', null, planWords.t('The picture has no description (og:image:alt), so it is read out as nothing to people who cannot see it.'), { fix: planWords.t('Add <meta property=\"og:image:alt\" content=\"wh"
@@ -349,7 +357,7 @@
   },
   "Add <meta property=\"og:image\" content=\"a full address\"> (1200 by 630 is the safe size).": {
     "where": [
-      "src/plan.js:1098"
+      "src/plan.js:1116"
     ],
     "context": [
       "if (!meta.og.image && !meta.twitter.image) add('no-og-image', 'problem', null, planWords.t('No og:image, so most platforms will show a plain text card with no picture.'), { fix: planWords.t('Add <meta property=\"og:image\""
@@ -357,7 +365,7 @@
   },
   "Add <meta property=\"og:title\" content=\"...\">.": {
     "where": [
-      "src/plan.js:1093"
+      "src/plan.js:1111"
     ],
     "context": [
       "else if (!meta.og.title) add('no-og-title', 'warn', null, planWords.t('No og:title. Most platforms fall back to the page title, but they are allowed to choose differently.'), { fix: planWords.t('Add <meta property=\"og:ti"
@@ -365,7 +373,7 @@
   },
   "Add <meta property=\"og:url\" content=\"the clean address\">.": {
     "where": [
-      "src/plan.js:1100"
+      "src/plan.js:1118"
     ],
     "context": [
       "if (!meta.og.url) add('no-og-url', 'info', null, planWords.t('No og:url. Platforms then use the address they were given, tracking parameters and all.'), { fix: planWords.t('Add <meta property=\"og:url\" content=\"the clean "
@@ -373,7 +381,7 @@
   },
   "Add a <title> and og:title.": {
     "where": [
-      "src/plan.js:1092"
+      "src/plan.js:1110"
     ],
     "context": [
       "if (!meta.title && !meta.og.title && !meta.twitter.title) add('no-title', 'problem', null, planWords.t('The page has no title at all, so every platform will show only the address.'), { fix: planWords.t('Add a <title> and"
@@ -381,7 +389,7 @@
   },
   "Add og:description and a description meta tag.": {
     "where": [
-      "src/plan.js:1095"
+      "src/plan.js:1113"
     ],
     "context": [
       "if (!meta.description && !meta.twitter.description) add('no-description', 'warn', null, planWords.t('No description anywhere, so cards that show one will show none.'), { fix: planWords.t('Add og:description and a descrip"
@@ -389,7 +397,7 @@
   },
   "Add og:image as well.": {
     "where": [
-      "src/plan.js:1099"
+      "src/plan.js:1117"
     ],
     "context": [
       "else if (!meta.og.image) add('no-og-image', 'warn', null, planWords.t('No og:image (only twitter:image). Only X reads that one; everywhere else gets no picture.'), { fix: planWords.t('Add og:image as well.') });"
@@ -397,7 +405,7 @@
   },
   "after character {n}": {
     "where": [
-      "src/plan.js:1189"
+      "src/plan.js:1208"
     ],
     "context": [
       ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl"
@@ -413,7 +421,7 @@
   },
   "An address, an .html file, or a site folder with an index.html. Only that page, and the pictures it names, are fetched.": {
     "where": [
-      "src/renderer/app.js:309"
+      "src/renderer/app.js:331"
     ],
     "context": [
       "takes: t('An address, an .html file, or a site folder with an index.html. Only that page, and the pictures it names, are fetched.'),"
@@ -421,8 +429,8 @@
   },
   "Another page": {
     "where": [
-      "src/renderer/app.js:379",
-      "src/renderer/app.js:381"
+      "src/renderer/app.js:401",
+      "src/renderer/app.js:403"
     ],
     "context": [
       "const pageFile = Kit.fileRow(el('page-file'), { icon: 'link', onChange: () => another(), changeLabel: t('Another page') });",
@@ -431,8 +439,8 @@
   },
   "another program has it open": {
     "where": [
-      "src/engine.cjs:40",
-      "src/engine.cjs:56"
+      "src/engine.cjs:41",
+      "src/engine.cjs:57"
     ],
     "context": [
       "if (code === 'EBUSY') return say().t('another program has it open');",
@@ -441,7 +449,7 @@
   },
   "As {place}": {
     "where": [
-      "src/renderer/app.js:100"
+      "src/renderer/app.js:101"
     ],
     "context": [
       "for (const [v, label] of [['each', t('As each place')], ['plain', t('As Just Peek')], ...PLACES.map(([id, name]) => [id, t('As {place}', { place: name })])]) {"
@@ -449,7 +457,7 @@
   },
   "As each place": {
     "where": [
-      "src/renderer/app.js:100"
+      "src/renderer/app.js:101"
     ],
     "context": [
       "for (const [v, label] of [['each', t('As each place')], ['plain', t('As Just Peek')], ...PLACES.map(([id, name]) => [id, t('As {place}', { place: name })])]) {"
@@ -457,7 +465,7 @@
   },
   "As Just Peek": {
     "where": [
-      "src/renderer/app.js:100"
+      "src/renderer/app.js:101"
     ],
     "context": [
       "for (const [v, label] of [['each', t('As each place')], ['plain', t('As Just Peek')], ...PLACES.map(([id, name]) => [id, t('As {place}', { place: name })])]) {"
@@ -465,7 +473,7 @@
   },
   "Ask me first": {
     "where": [
-      "src/renderer/app.js:90"
+      "src/renderer/app.js:91"
     ],
     "context": [
       "for (const [v, label] of [['named', t('Fetch the page and the pictures it names')], ['ask', t('Ask me first')], ['never', t('Pages on this computer only')]]) {"
@@ -473,7 +481,7 @@
   },
   "Change its folder": {
     "where": [
-      "src/renderer/app.js:158"
+      "src/renderer/app.js:159"
     ],
     "context": [
       "const paintSiteFolder = (name) => { siteFolderName.textContent = name || ''; siteFolderBtn.textContent = name ? t('Change its folder') : t('Choose its folder'); };"
@@ -481,8 +489,8 @@
   },
   "Check the address opens in a browser, and that it is a picture.": {
     "where": [
-      "src/plan.js:1128",
-      "src/plan.js:1173"
+      "src/plan.js:1148",
+      "src/plan.js:1192"
     ],
     "context": [
       "add('image-not-loaded', 'problem', null, (image && image.error ? planWords.t('The image did not load: {reason}.', { reason: String(image.error).replace(/[.\\s]+$/, '') }) : planWords.t('The image did not load.')), { where",
@@ -491,7 +499,7 @@
   },
   "Check the address opens, and is a picture.": {
     "where": [
-      "src/plan.js:1205"
+      "src/plan.js:1224"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.attempted && !ctx.favicon.loaded) add('favicon-not-loaded', 'warn', null, ctx.favicon.error ? planWords.t('The icon the page names could not be used: {reason}.', { reason: String(ctx.f"
@@ -499,7 +507,7 @@
   },
   "Check what the site sends to each crawler.": {
     "where": [
-      "src/engine.cjs:663"
+      "src/engine.cjs:727"
     ],
     "context": [
       "warnings.push({ id: 'agents-differ', severity: 'warn', platform: null, message: say().t('The page answers {places} with other tags than it gives {first} ({tags}). Each card is drawn from what its own crawler is given, bu"
@@ -507,7 +515,7 @@
   },
   "Choices": {
     "where": [
-      "src/renderer/index.html:66"
+      "src/renderer/index.html:67"
     ],
     "context": [
       "<summary id=\"choices-sum\"><span data-t>Choices</span></summary>"
@@ -515,7 +523,7 @@
   },
   "Choose a page": {
     "where": [
-      "src/renderer/app.js:308"
+      "src/renderer/app.js:330"
     ],
     "context": [
       "choose: t('Choose a page'),"
@@ -523,8 +531,8 @@
   },
   "Choose its folder": {
     "where": [
-      "src/renderer/app.js:139",
-      "src/renderer/app.js:158"
+      "src/renderer/app.js:140",
+      "src/renderer/app.js:159"
     ],
     "context": [
       "const siteFolderBtn = make('button', 'btn btn-ghost btn-tight', t('Choose its folder'));",
@@ -533,7 +541,7 @@
   },
   "Choose the folder that stands for {address}, or give a local address.": {
     "where": [
-      "src/main.cjs:289"
+      "src/main.cjs:173"
     ],
     "context": [
       "if (!to) return { error: words.t('Choose the folder that stands for {address}, or give a local address.', { address: o.siteFrom }) };"
@@ -541,7 +549,7 @@
   },
   "Choose the folder this site is built into": {
     "where": [
-      "src/main.cjs:488"
+      "src/main.cjs:346"
     ],
     "context": [
       "const r = await dialog.showOpenDialog(...(win ? [win] : []), { title: words.t('Choose the folder this site is built into'), defaultPath: lastOpenDir || undefined, properties: ['openDirectory'] });"
@@ -549,7 +557,7 @@
   },
   "close": {
     "where": [
-      "src/renderer/app.js:625"
+      "src/renderer/app.js:648"
     ],
     "context": [
       "const pill = make('span', 'pill', t('close'));"
@@ -557,7 +565,7 @@
   },
   "Could not be read": {
     "where": [
-      "src/renderer/app.js:295"
+      "src/renderer/app.js:317"
     ],
     "context": [
       "pageFile.set({ name: isAddress ? request.address : String(request.file || '').split(/[\\\\/]/).pop(), facts: t('Could not be read'), icon: isAddress ? 'link' : 'file' });"
@@ -565,7 +573,7 @@
   },
   "Drawing the cards": {
     "where": [
-      "src/renderer/app.js:256"
+      "src/renderer/app.js:276"
     ],
     "context": [
       "const stageWord = (stage) => ({ page: t('Reading the page'), image: t('Fetching the picture'), icon: t('Fetching the icon'), cards: t('Drawing the cards'), export: t('Saving the pictures') }[stage] || t('Working'));"
@@ -573,7 +581,7 @@
   },
   "Drawn with the picture from twitter:image, which is different from og:image.": {
     "where": [
-      "src/plan.js:988"
+      "src/plan.js:1006"
     ],
     "context": [
       "if (id === 'x' && ctx.xImage) notes.push(planWords.t(\"Drawn with the picture from twitter:image, which is different from og:image.\"));"
@@ -581,7 +589,7 @@
   },
   "Drop a web page": {
     "where": [
-      "src/renderer/app.js:187"
+      "src/renderer/app.js:192"
     ],
     "context": [
       "say: t('Drop a web page'),"
@@ -589,7 +597,7 @@
   },
   "example.com/a-page": {
     "where": [
-      "src/renderer/app.js:321"
+      "src/renderer/app.js:343"
     ],
     "context": [
       "address.placeholder = t('example.com/a-page');"
@@ -597,7 +605,7 @@
   },
   "Fetch as": {
     "where": [
-      "src/renderer/app.js:99"
+      "src/renderer/app.js:100"
     ],
     "context": [
       "fetchAs.setAttribute('aria-label', t('Fetch as'));"
@@ -613,7 +621,7 @@
   },
   "Fetch the page and the pictures it names": {
     "where": [
-      "src/renderer/app.js:90"
+      "src/renderer/app.js:91"
     ],
     "context": [
       "for (const [v, label] of [['named', t('Fetch the page and the pictures it names')], ['ask', t('Ask me first')], ['never', t('Pages on this computer only')]]) {"
@@ -621,7 +629,7 @@
   },
   "Fetched {page} and {n} picture, {size}, {time}|Fetched {page} and {n} pictures, {size}, {time}": {
     "where": [
-      "src/renderer/app.js:512"
+      "src/renderer/app.js:535"
     ],
     "context": [
       "? tn(pictures, 'Fetched {page} and {n} picture, {size}, {time}', 'Fetched {page} and {n} pictures, {size}, {time}', vars)"
@@ -629,7 +637,7 @@
   },
   "Fetched {page}, {size}, {time}": {
     "where": [
-      "src/renderer/app.js:513"
+      "src/renderer/app.js:536"
     ],
     "context": [
       ": t('Fetched {page}, {size}, {time}', vars)) + ' ';"
@@ -637,7 +645,7 @@
   },
   "Fetched as {places}, the page was refused: {reason} So those cards are drawn from the page as {first} was given it.": {
     "where": [
-      "src/engine.cjs:667"
+      "src/engine.cjs:731"
     ],
     "context": [
       "warnings.push({ id: 'crawler-refused', severity: 'warn', platform: null, message: say().t('Fetched as {places}, the page was refused: {reason} So those cards are drawn from the page as {first} was given it.', { places: s"
@@ -645,7 +653,7 @@
   },
   "Fetching": {
     "where": [
-      "src/renderer/app.js:89"
+      "src/renderer/app.js:90"
     ],
     "context": [
       "fetchMode.setAttribute('aria-label', t('Fetching'));"
@@ -653,7 +661,7 @@
   },
   "Fetching needs your yes first.": {
     "where": [
-      "src/main.cjs:327"
+      "src/main.cjs:211"
     ],
     "context": [
       "if (o.mode === 'ask' && !o.consent) return { ok: false, code: 'consent', message: words.t('Fetching needs your yes first.') };"
@@ -661,7 +669,7 @@
   },
   "Fetching the icon": {
     "where": [
-      "src/renderer/app.js:256"
+      "src/renderer/app.js:276"
     ],
     "context": [
       "const stageWord = (stage) => ({ page: t('Reading the page'), image: t('Fetching the picture'), icon: t('Fetching the icon'), cards: t('Drawing the cards'), export: t('Saving the pictures') }[stage] || t('Working'));"
@@ -669,7 +677,7 @@
   },
   "Fetching the picture": {
     "where": [
-      "src/renderer/app.js:256"
+      "src/renderer/app.js:276"
     ],
     "context": [
       "const stageWord = (stage) => ({ page: t('Reading the page'), image: t('Fetching the picture'), icon: t('Fetching the icon'), cards: t('Drawing the cards'), export: t('Saving the pictures') }[stage] || t('Working'));"
@@ -677,7 +685,7 @@
   },
   "Give me a web address or an HTML file.": {
     "where": [
-      "src/engine.cjs:357"
+      "src/engine.cjs:416"
     ],
     "context": [
       "if (!s) return { type: 'usage', message: say().t('Give me a web address or an HTML file.') };"
@@ -685,8 +693,8 @@
   },
   "Google search": {
     "where": [
-      "src/plan.js:784",
-      "src/renderer/app.js:78"
+      "src/plan.js:802",
+      "src/renderer/app.js:79"
     ],
     "context": [
       "const platformLabel = (p) => (p.id === 'google' ? planWords.t('Google search') : p.label);",
@@ -695,7 +703,7 @@
   },
   "Google writes its own title and description when it thinks it can do better; this is the likely one.": {
     "where": [
-      "src/plan.js:986"
+      "src/plan.js:1004"
     ],
     "context": [
       "if (id === 'google') notes.push(planWords.t('Google writes its own title and description when it thinks it can do better; this is the likely one.'));"
@@ -703,7 +711,7 @@
   },
   "Have the server put the title and og tags in the head.": {
     "where": [
-      "src/plan.js:1113"
+      "src/plan.js:1133"
     ],
     "context": [
       "add('tags-in-body', 'info', null, planWords.t('The tags came in the body of the page, not the head (some frameworks stream them in). A place that reads only the head would not see them, unless the site sends them in the "
@@ -711,7 +719,7 @@
   },
   "How the link looks on {label}, dark theme": {
     "where": [
-      "src/renderer/app.js:672"
+      "src/renderer/app.js:695"
     ],
     "context": [
       "img.alt = card.theme === 'dark' ? t('How the link looks on {label}, dark theme', { label: card.label }) : t('How the link looks on {label}, light theme', { label: card.label });"
@@ -719,7 +727,7 @@
   },
   "How the link looks on {label}, light theme": {
     "where": [
-      "src/renderer/app.js:672"
+      "src/renderer/app.js:695"
     ],
     "context": [
       "img.alt = card.theme === 'dark' ? t('How the link looks on {label}, dark theme', { label: card.label }) : t('How the link looks on {label}, light theme', { label: card.label });"
@@ -727,7 +735,7 @@
   },
   "icon: {url}": {
     "where": [
-      "src/renderer/app.js:521"
+      "src/renderer/app.js:544"
     ],
     "context": [
       "li.append(make('span', 'k-row-name', f.role === 'page' ? t('page: {url}', { url: f.url }) : f.role === 'icon' ? t('icon: {url}', { url: f.url }) : t('image: {url}', { url: f.url })));"
@@ -735,7 +743,7 @@
   },
   "image: {url}": {
     "where": [
-      "src/renderer/app.js:521"
+      "src/renderer/app.js:544"
     ],
     "context": [
       "li.append(make('span', 'k-row-name', f.role === 'page' ? t('page: {url}', { url: f.url }) : f.role === 'icon' ? t('icon: {url}', { url: f.url }) : t('image: {url}', { url: f.url })));"
@@ -743,7 +751,7 @@
   },
   "In the folder \"{folder}\"": {
     "where": [
-      "src/renderer/app.js:739"
+      "src/renderer/app.js:763"
     ],
     "context": [
       "run.done({ title, detail, where: t('In the folder \"{folder}\"', { folder }), reveal: out.files.length > 0, revealLabel: t('Show me the folder') });"
@@ -759,7 +767,7 @@
   },
   "it could not be opened": {
     "where": [
-      "src/engine.cjs:45"
+      "src/engine.cjs:46"
     ],
     "context": [
       "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
@@ -767,7 +775,7 @@
   },
   "it could not be opened ({code})": {
     "where": [
-      "src/engine.cjs:45"
+      "src/engine.cjs:46"
     ],
     "context": [
       "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
@@ -775,7 +783,7 @@
   },
   "it could not be written": {
     "where": [
-      "src/engine.cjs:58"
+      "src/engine.cjs:59"
     ],
     "context": [
       "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
@@ -783,7 +791,7 @@
   },
   "it could not be written ({code})": {
     "where": [
-      "src/engine.cjs:58"
+      "src/engine.cjs:59"
     ],
     "context": [
       "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
@@ -791,7 +799,7 @@
   },
   "it is a folder": {
     "where": [
-      "src/engine.cjs:42"
+      "src/engine.cjs:43"
     ],
     "context": [
       "if (code === 'EISDIR') return say().t('it is a folder');"
@@ -799,7 +807,7 @@
   },
   "It took too long, so I stopped.": {
     "where": [
-      "src/engine.cjs:348"
+      "src/engine.cjs:399"
     ],
     "context": [
       "if (timedOut && err.cancelled) throw fail('fetch-failed', say().t('It took too long, so I stopped.'));"
@@ -807,7 +815,7 @@
   },
   "Just Peek": {
     "where": [
-      "src/renderer/app.js:523"
+      "src/renderer/app.js:546"
     ],
     "context": [
       "const asName = f.role === 'page' && f.as ? (f.as === 'plain' ? t('Just Peek') : (PLACES.find(([id]) => id === f.as) || [])[1] || '') : '';"
@@ -815,7 +823,7 @@
   },
   "Keep the important part in the middle, or make it {w} by {h}.": {
     "where": [
-      "src/plan.js:1156"
+      "src/plan.js:1176"
     ],
     "context": [
       "if (card && card.image.lostPercent >= 15) add('image-ratio', 'warn', id, planWords.t('{platform} crops the picture to {ratio}:1 and will cut away about {percent}% of it.', { platform: label(id), ratio: card.image.ratio, "
@@ -823,7 +831,7 @@
   },
   "Keep the picture next to the page, or beneath it.": {
     "where": [
-      "src/plan.js:1124"
+      "src/plan.js:1144"
     ],
     "context": [
       "add('image-outside-folder', 'warn', null, planWords.t(\"The image ({address}) is outside the page's own folder, so it was not read.\", { address: ref.declared }), { fix: planWords.t('Keep the picture next to the page, or b"
@@ -831,7 +839,7 @@
   },
   "Keep words and logos out of that corner.": {
     "where": [
-      "src/plan.js:1198"
+      "src/plan.js:1217"
     ],
     "context": [
       "add('x-title-overlay', 'info', 'x', planWords.t('X draws the title over the bottom left of the picture, over the lowest {percent} percent of it, as far across as the title is long.', { percent }), { fix: planWords.t('Kee"
@@ -839,7 +847,7 @@
   },
   "Keep words and logos out of the bottom left of the picture, where the title sits.": {
     "where": [
-      "src/plan.js:984"
+      "src/plan.js:1002"
     ],
     "context": [
       "if (layout === 'large') notes.push(planWords.t('Keep words and logos out of the bottom left of the picture, where the title sits.'));"
@@ -847,7 +855,7 @@
   },
   "Light and dark": {
     "where": [
-      "src/renderer/app.js:404"
+      "src/renderer/app.js:426"
     ],
     "context": [
       "const theme = Kit.segmented(el('theme'), [['both', t('Light and dark')], ['light', t('Light')], ['dark', t('Dark')]], {"
@@ -855,8 +863,8 @@
   },
   "Look again": {
     "where": [
-      "src/renderer/app.js:152",
-      "src/renderer/app.js:382"
+      "src/renderer/app.js:153",
+      "src/renderer/app.js:404"
     ],
     "context": [
       "const siteAgain = make('button', 'btn btn-ghost btn-tight', t('Look again'));",
@@ -865,7 +873,7 @@
   },
   "Look at a page first.": {
     "where": [
-      "src/main.cjs:513"
+      "src/main.cjs:371"
     ],
     "context": [
       "if (!current) return { ok: false, code: 'usage', message: words.t('Look at a page first.') };"
@@ -873,7 +881,7 @@
   },
   "Looking…": {
     "where": [
-      "src/renderer/app.js:280"
+      "src/renderer/app.js:302"
     ],
     "context": [
       "pageFile.set({ name: isAddress ? request.address : String(request.file || '').split(/[\\\\/]/).pop(), facts: isAddress ? t('Looking…') : t('Reading from this computer'), icon: isAddress ? 'link' : 'file' });"
@@ -881,19 +889,19 @@
   },
   "Make it {w} by {h}.": {
     "where": [
-      "src/plan.js:1152",
-      "src/plan.js:1155",
-      "src/plan.js:1159"
+      "src/plan.js:1172",
+      "src/plan.js:1175",
+      "src/plan.js:1179"
     ],
     "context": [
       "add('image-small', 'problem', id, planWords.t('The image is {w} by {h}. {platform} needs at least {minW} by {minH} and will leave it out.', { w, h, platform: label(id), minW: rules.min.w, minH: rules.min.h }), { fix: pla",
       "if (card && card.image.scale !== 'ok') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}, smaller than the {box} px {platform} draws it at, so it will look soft.', { w, h, box: card.image.box.w, platfor",
-      "if (hereCard && hereCard.layout === 'small') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}: too small for the large card on {platform}, so it gets the small one.', { w, h, platform: label(id) }), { "
+      "if (card && card.layout === 'small' && tooSmall && ['x', 'facebook', 'linkedin'].includes(id)) add('image-small', 'warn', id, planWords.t('The image is {w} by {h}: too small for the large card on {platform}, so it gets t"
     ]
   },
   "Make og:url this page's own address.": {
     "where": [
-      "src/plan.js:1106"
+      "src/plan.js:1126"
     ],
     "context": [
       "add('og-url-elsewhere', 'problem', null, planWords.t('og:url points at another page ({address}). Facebook and LinkedIn follow it, so a share of this page shows and links that page instead.', { address: meta.og.url }), { "
@@ -901,7 +909,7 @@
   },
   "Make them with Just Icons.": {
     "where": [
-      "src/renderer/app.js:582"
+      "src/renderer/app.js:605"
     ],
     "context": [
       "if (w.family === 'icons') body.append(' ', make('span', 'pv-family', t('Make them with Just Icons.')));"
@@ -909,7 +917,7 @@
   },
   "More pictures go into \"{folder}\".": {
     "where": [
-      "src/renderer/app.js:696"
+      "src/renderer/app.js:719"
     ],
     "context": [
       "else if (place.fixed) note.textContent = t('More pictures go into \"{folder}\".', vars);"
@@ -917,7 +925,7 @@
   },
   "Name a folder to export into.": {
     "where": [
-      "src/engine.cjs:775"
+      "src/engine.cjs:841"
     ],
     "context": [
       "if (!folder) throw fail('usage', say().t('Name a folder to export into.'));"
@@ -925,7 +933,7 @@
   },
   "No Apple touch icon. iPhones and iPads use it when someone adds the page to the home screen.": {
     "where": [
-      "src/plan.js:1209"
+      "src/plan.js:1228"
     ],
     "context": [
       "if (!meta.icons.some((i) => /apple-touch-icon/.test(i.rel))) add('no-apple-touch-icon', 'info', null, planWords.t('No Apple touch icon. iPhones and iPads use it when someone adds the page to the home screen.'), { fix: pl"
@@ -933,7 +941,7 @@
   },
   "No canonical link. Search engines may treat address variations as separate pages.": {
     "where": [
-      "src/plan.js:1116"
+      "src/plan.js:1136"
     ],
     "context": [
       "if (!meta.canonical && platforms.includes('google')) add('no-canonical', 'info', 'google', planWords.t('No canonical link. Search engines may treat address variations as separate pages.'), { fix: planWords.t('Add <link r"
@@ -941,7 +949,7 @@
   },
   "No description anywhere, so cards that show one will show none.": {
     "where": [
-      "src/plan.js:1095"
+      "src/plan.js:1113"
     ],
     "context": [
       "if (!meta.description && !meta.twitter.description) add('no-description', 'warn', null, planWords.t('No description anywhere, so cards that show one will show none.'), { fix: planWords.t('Add og:description and a descrip"
@@ -949,7 +957,7 @@
   },
   "No description meta tag. Google will pick a snippet from the page text instead.": {
     "where": [
-      "src/plan.js:1117"
+      "src/plan.js:1137"
     ],
     "context": [
       "if (platforms.includes('google') && !meta.description) add('no-meta-description', 'warn', 'google', planWords.t('No description meta tag. Google will pick a snippet from the page text instead.'), { fix: planWords.t('Add "
@@ -957,7 +965,7 @@
   },
   "No file there.": {
     "where": [
-      "src/engine.cjs:294"
+      "src/engine.cjs:343"
     ],
     "context": [
       "try { real = fs.realpathSync(target); } catch (e) { return { error: say().t('No file there.'), missing: true, outside: !inside(root, path.resolve(target)) }; }"
@@ -965,7 +973,7 @@
   },
   "No free name for that picture.": {
     "where": [
-      "src/engine.cjs:756"
+      "src/engine.cjs:822"
     ],
     "context": [
       "throw fail('export-failed', say().t('No free name for that picture.'));"
@@ -973,7 +981,7 @@
   },
   "No icon (favicon) is named in the page. Google and Slack show one next to the site.": {
     "where": [
-      "src/plan.js:1202"
+      "src/plan.js:1221"
     ],
     "context": [
       "if (!meta.favicon && !(ctx.favicon && ctx.favicon.loaded)) add('no-favicon', 'info', null, planWords.t('No icon (favicon) is named in the page. Google and Slack show one next to the site.'), { fix: planWords.t('Add <link"
@@ -981,7 +989,7 @@
   },
   "No og:description. Platforms will borrow the description meta tag, if they read it.": {
     "where": [
-      "src/plan.js:1096"
+      "src/plan.js:1114"
     ],
     "context": [
       "else add('no-og-description', 'warn', null, planWords.t('No og:description. Platforms will borrow the description meta tag, if they read it.'), { fix: planWords.t('Add <meta property=\"og:description\" content=\"...\">.') })"
@@ -989,7 +997,7 @@
   },
   "No og:image (only twitter:image). Only X reads that one; everywhere else gets no picture.": {
     "where": [
-      "src/plan.js:1099"
+      "src/plan.js:1117"
     ],
     "context": [
       "else if (!meta.og.image) add('no-og-image', 'warn', null, planWords.t('No og:image (only twitter:image). Only X reads that one; everywhere else gets no picture.'), { fix: planWords.t('Add og:image as well.') });"
@@ -997,7 +1005,7 @@
   },
   "No og:image, so most platforms will show a plain text card with no picture.": {
     "where": [
-      "src/plan.js:1098"
+      "src/plan.js:1116"
     ],
     "context": [
       "if (!meta.og.image && !meta.twitter.image) add('no-og-image', 'problem', null, planWords.t('No og:image, so most platforms will show a plain text card with no picture.'), { fix: planWords.t('Add <meta property=\"og:image\""
@@ -1005,7 +1013,7 @@
   },
   "No og:title. Most platforms fall back to the page title, but they are allowed to choose differently.": {
     "where": [
-      "src/plan.js:1093"
+      "src/plan.js:1111"
     ],
     "context": [
       "else if (!meta.og.title) add('no-og-title', 'warn', null, planWords.t('No og:title. Most platforms fall back to the page title, but they are allowed to choose differently.'), { fix: planWords.t('Add <meta property=\"og:ti"
@@ -1013,7 +1021,7 @@
   },
   "No og:url. Platforms then use the address they were given, tracking parameters and all.": {
     "where": [
-      "src/plan.js:1100"
+      "src/plan.js:1118"
     ],
     "context": [
       "if (!meta.og.url) add('no-og-url', 'info', null, planWords.t('No og:url. Platforms then use the address they were given, tracking parameters and all.'), { fix: planWords.t('Add <meta property=\"og:url\" content=\"the clean "
@@ -1021,7 +1029,7 @@
   },
   "no picture came back": {
     "where": [
-      "src/plan.js:1173"
+      "src/plan.js:1192"
     ],
     "context": [
       "if (ctx.xImage && !ctx.xImage.loaded) add('twitter-image-not-loaded', 'warn', 'x', planWords.t('The twitter:image did not load: {reason}. X reads that one first.', { reason: String(ctx.xImage.error || planWords.t('no pic"
@@ -1029,7 +1037,7 @@
   },
   "No twitter:card, so X chooses for you; drawn as the small card.": {
     "where": [
-      "src/plan.js:982"
+      "src/plan.js:1000"
     ],
     "context": [
       "if (!meta.twitter.card) notes.push(planWords.t('No twitter:card, so X chooses for you; drawn as the small card.'));"
@@ -1037,7 +1045,7 @@
   },
   "No twitter:card, so X decides how to draw it, and usually chooses the small card.": {
     "where": [
-      "src/plan.js:1115"
+      "src/plan.js:1135"
     ],
     "context": [
       "if (platforms.includes('x') && !meta.twitter.card) add('no-twitter-card', 'warn', 'x', planWords.t('No twitter:card, so X decides how to draw it, and usually chooses the small card.'), { fix: planWords.t('Add <meta name="
@@ -1045,7 +1053,7 @@
   },
   "No web manifest is linked, so there are no icons for Android and installed apps. The manifest itself is never fetched here.": {
     "where": [
-      "src/plan.js:1210"
+      "src/plan.js:1229"
     ],
     "context": [
       "if (!meta.manifest) add('no-manifest-icons', 'info', null, planWords.t('No web manifest is linked, so there are no icons for Android and installed apps. The manifest itself is never fetched here.'), { fix: planWords.t('A"
@@ -1053,7 +1061,7 @@
   },
   "None of those places has solid documentation. Choose from {list}, or leave that option off.": {
     "where": [
-      "src/engine.cjs:432"
+      "src/engine.cjs:491"
     ],
     "context": [
       "if (!kept.length) throw fail('usage', say().t('None of those places has solid documentation. Choose from {list}, or leave that option off.', { list: switches.SOLID_PLACES.join(', ') }));"
@@ -1069,7 +1077,7 @@
   },
   "Nothing is fetched. Pages on this computer are read as they are.": {
     "where": [
-      "src/renderer/app.js:117"
+      "src/renderer/app.js:118"
     ],
     "context": [
       "never: t('Nothing is fetched. Pages on this computer are read as they are.'),"
@@ -1077,7 +1085,7 @@
   },
   "Nothing is saved unless you ask.": {
     "where": [
-      "src/renderer/index.html:79"
+      "src/renderer/index.html:80"
     ],
     "context": [
       "<p class=\"pv-note\" id=\"save-promise\" data-t>Nothing is saved unless you ask.</p>"
@@ -1085,7 +1093,7 @@
   },
   "nothing is there any more": {
     "where": [
-      "src/engine.cjs:41"
+      "src/engine.cjs:42"
     ],
     "context": [
       "if (code === 'ENOENT') return say().t('nothing is there any more');"
@@ -1093,7 +1101,7 @@
   },
   "Nothing to fix. The tags are all there and nothing is cut off.": {
     "where": [
-      "src/renderer/app.js:549"
+      "src/renderer/app.js:572"
     ],
     "context": [
       "li.append(Kit.icon('check'), document.createTextNode(t('Nothing to fix. The tags are all there and nothing is cut off.')));"
@@ -1101,7 +1109,7 @@
   },
   "Nothing was saved.": {
     "where": [
-      "src/renderer/app.js:730"
+      "src/renderer/app.js:754"
     ],
     "context": [
       "if (!out.files.length) title = t('Nothing was saved.');"
@@ -1109,7 +1117,7 @@
   },
   "og:url leaves out what this address has after the question mark ({query}). Facebook and LinkedIn follow og:url, so if that part changes what the page shows, a share lands on the page without it.": {
     "where": [
-      "src/plan.js:1108"
+      "src/plan.js:1128"
     ],
     "context": [
       "add('og-url-drops-query', 'warn', null, planWords.t('og:url leaves out what this address has after the question mark ({query}). Facebook and LinkedIn follow og:url, so if that part changes what the page shows, a share la"
@@ -1117,7 +1125,7 @@
   },
   "og:url points at another page ({address}). Facebook and LinkedIn follow it, so a share of this page shows and links that page instead.": {
     "where": [
-      "src/plan.js:1106"
+      "src/plan.js:1126"
     ],
     "context": [
       "add('og-url-elsewhere', 'problem', null, planWords.t('og:url points at another page ({address}). Facebook and LinkedIn follow it, so a share of this page shows and links that page instead.', { address: meta.og.url }), { "
@@ -1125,7 +1133,7 @@
   },
   "Only http and https addresses and local HTML files can be previewed.": {
     "where": [
-      "src/engine.cjs:367"
+      "src/engine.cjs:426"
     ],
     "context": [
       "if (read.kind === 'other-scheme') return { type: 'usage', message: say().t('Only http and https addresses and local HTML files can be previewed.') };"
@@ -1141,7 +1149,7 @@
   },
   "Only http and https addresses can be looked at. To look at a page on this computer, drop it on the window or choose it.": {
     "where": [
-      "src/main.cjs:321"
+      "src/main.cjs:205"
     ],
     "context": [
       "return { ok: false, code: 'usage', message: read.kind === 'other-scheme' ? words.t('Only http and https addresses can be looked at. To look at a page on this computer, drop it on the window or choose it.') : words.t('Tha"
@@ -1149,7 +1157,7 @@
   },
   "Only places with solid documentation": {
     "where": [
-      "src/renderer/index.html:70"
+      "src/renderer/index.html:71"
     ],
     "context": [
       "<label class=\"k-check\"><input type=\"checkbox\" id=\"solid\"><span data-t>Only places with solid documentation</span></label>"
@@ -1157,7 +1165,7 @@
   },
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": {
     "where": [
-      "src/renderer/app.js:115"
+      "src/renderer/app.js:116"
     ],
     "context": [
       "named: t('Only the address you give, and the picture and icon that page names, are fetched. Nothing else.'),"
@@ -1165,8 +1173,8 @@
   },
   "Open the page by its address to check the icon.": {
     "where": [
-      "src/plan.js:1203",
-      "src/plan.js:1204"
+      "src/plan.js:1222",
+      "src/plan.js:1223"
     ],
     "context": [
       "else if (isFile && /^\\/(?!\\/)/.test(String(meta.favicon || ''))) add('favicon-root-relative', 'info', null, planWords.t('The icon address starts with a slash, which a local file cannot resolve, so it was not checked.'), ",
@@ -1175,15 +1183,23 @@
   },
   "Open the page by its address to see the picture.": {
     "where": [
-      "src/plan.js:1126"
+      "src/plan.js:1146"
     ],
     "context": [
       "add('image-not-checked', 'info', null, planWords.t('The image is online ({address}), and this is a local file, so it was not fetched. The cards show no picture.', { address: ref.url }), { fix: planWords.t('Open the page "
     ]
   },
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": {
+    "where": [
+      "src/renderer/app.js:261"
+    ],
+    "context": [
+      "app.dataset.screen === 'result' ? t('Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.', { name: names[0], count: Kit.num(names.length) }) : '',"
+    ]
+  },
   "or the address of a local server": {
     "where": [
-      "src/renderer/app.js:149"
+      "src/renderer/app.js:150"
     ],
     "context": [
       "siteLocal.setAttribute('aria-label', t('or the address of a local server'));"
@@ -1191,7 +1207,7 @@
   },
   "page: {url}": {
     "where": [
-      "src/renderer/app.js:521"
+      "src/renderer/app.js:544"
     ],
     "context": [
       "li.append(make('span', 'k-row-name', f.role === 'page' ? t('page: {url}', { url: f.url }) : f.role === 'icon' ? t('icon: {url}', { url: f.url }) : t('image: {url}', { url: f.url })));"
@@ -1199,7 +1215,7 @@
   },
   "Pages on this computer only": {
     "where": [
-      "src/renderer/app.js:90"
+      "src/renderer/app.js:91"
     ],
     "context": [
       "for (const [v, label] of [['named', t('Fetch the page and the pictures it names')], ['ask', t('Ask me first')], ['never', t('Pages on this computer only')]]) {"
@@ -1207,7 +1223,7 @@
   },
   "Pages on this computer only is switched on, so a web address cannot be looked at. Choose a page on this computer, or turn that off.": {
     "where": [
-      "src/main.cjs:326"
+      "src/main.cjs:210"
     ],
     "context": [
       "if (o.mode === 'never') return { ok: false, code: 'offline', message: words.t('Pages on this computer only is switched on, so a web address cannot be looked at. Choose a page on this computer, or turn that off.') };"
@@ -1215,7 +1231,7 @@
   },
   "Paste a web address, or drop a page or a folder here": {
     "where": [
-      "src/renderer/app.js:307"
+      "src/renderer/app.js:329"
     ],
     "context": [
       "say: t('Paste a web address, or drop a page or a folder here'),"
@@ -1223,7 +1239,7 @@
   },
   "Pictures this page names on {sites} were read from {where}, not from online.": {
     "where": [
-      "src/engine.cjs:669"
+      "src/engine.cjs:733"
     ],
     "context": [
       "if (mappedUsed.size) warnings.push({ id: 'site-mapped', severity: 'info', platform: null, message: say().t('Pictures this page names on {sites} were read from {where}, not from online.', { sites: sites.map((x) => x.origi"
@@ -1231,7 +1247,7 @@
   },
   "Put it in og:url, or share the address without it.": {
     "where": [
-      "src/plan.js:1108"
+      "src/plan.js:1128"
     ],
     "context": [
       "add('og-url-drops-query', 'warn', null, planWords.t('og:url leaves out what this address has after the question mark ({query}). Facebook and LinkedIn follow og:url, so if that part changes what the page shows, a share la"
@@ -1239,7 +1255,7 @@
   },
   "Put the picture on a solid background.": {
     "where": [
-      "src/plan.js:1139"
+      "src/plan.js:1159"
     ],
     "context": [
       "add('image-transparent', 'warn', null, planWords.t('The picture is transparent in about {percent} percent of it. On a card it takes the colour behind it, so on a dark card a dark logo or dark words can nearly disappear.'"
@@ -1247,8 +1263,8 @@
   },
   "Put what matters in the first {n} character.|Put what matters in the first {n} characters.": {
     "where": [
-      "src/plan.js:1189",
-      "src/renderer/app.js:579"
+      "src/plan.js:1208",
+      "src/renderer/app.js:602"
     ],
     "context": [
       ": (name === 'title' ? planWords.t('{platform} may cut the title after \"{after}\".', { platform: label(card.platform), after }) : planWords.t('{platform} may cut the description after \"{after}\".', { platform: label(card.pl",
@@ -1257,7 +1273,7 @@
   },
   "Read from this computer. Nothing was fetched.": {
     "where": [
-      "src/renderer/app.js:500"
+      "src/renderer/app.js:523"
     ],
     "context": [
       "line.textContent = t('Read from this computer. Nothing was fetched.');"
@@ -1265,7 +1281,7 @@
   },
   "Read the page again, after you have changed it": {
     "where": [
-      "src/renderer/app.js:385"
+      "src/renderer/app.js:407"
     ],
     "context": [
       "lookAgainBtn.title = t('Read the page again, after you have changed it');"
@@ -1273,7 +1289,7 @@
   },
   "Reading from this computer": {
     "where": [
-      "src/renderer/app.js:280"
+      "src/renderer/app.js:302"
     ],
     "context": [
       "pageFile.set({ name: isAddress ? request.address : String(request.file || '').split(/[\\\\/]/).pop(), facts: isAddress ? t('Looking…') : t('Reading from this computer'), icon: isAddress ? 'link' : 'file' });"
@@ -1281,8 +1297,8 @@
   },
   "Reading the page": {
     "where": [
-      "src/renderer/app.js:256",
-      "src/renderer/app.js:283"
+      "src/renderer/app.js:276",
+      "src/renderer/app.js:305"
     ],
     "context": [
       "const stageWord = (stage) => ({ page: t('Reading the page'), image: t('Fetching the picture'), icon: t('Fetching the icon'), cards: t('Drawing the cards'), export: t('Saving the pictures') }[stage] || t('Working'));",
@@ -1291,7 +1307,7 @@
   },
   "Reading the page from this computer": {
     "where": [
-      "src/renderer/app.js:283"
+      "src/renderer/app.js:305"
     ],
     "context": [
       "run.working({ what: isAddress ? t('Reading the page') : t('Reading the page from this computer'), unknown: true, file: request.address || '' });"
@@ -1299,7 +1315,7 @@
   },
   "Save {n} picture|Save {n} pictures": {
     "where": [
-      "src/renderer/app.js:648"
+      "src/renderer/app.js:671"
     ],
     "context": [
       "save.textContent = n === 1 ? t('Save this picture') : tn(n, 'Save {n} picture', 'Save {n} pictures');"
@@ -1307,7 +1323,7 @@
   },
   "Save the {label} dark card as a picture": {
     "where": [
-      "src/renderer/app.js:659"
+      "src/renderer/app.js:682"
     ],
     "context": [
       "one.title = card.theme === 'dark' ? t('Save the {label} dark card as a picture', { label: card.label }) : t('Save the {label} light card as a picture', { label: card.label });"
@@ -1315,7 +1331,7 @@
   },
   "Save the {label} light card as a picture": {
     "where": [
-      "src/renderer/app.js:659"
+      "src/renderer/app.js:682"
     ],
     "context": [
       "one.title = card.theme === 'dark' ? t('Save the {label} dark card as a picture', { label: card.label }) : t('Save the {label} light card as a picture', { label: card.label });"
@@ -1323,7 +1339,7 @@
   },
   "Save the file as a smaller JPEG, or compress it. If a server draws the picture, have it send a JPEG instead of a PNG: the same picture is often a fifth of the size.": {
     "where": [
-      "src/plan.js:1166"
+      "src/plan.js:1185"
     ],
     "context": [
       ": planWords.t('The image weighs {size}. {platform} often skips pictures over about {limit} (reported by many, not documented).', { size: weight(bytes), platform: label(id), limit: weight(rules.maxBytes) }), { fix: planWo"
@@ -1331,7 +1347,7 @@
   },
   "Save the pictures": {
     "where": [
-      "src/renderer/index.html:82"
+      "src/renderer/index.html:83"
     ],
     "context": [
       "<button type=\"button\" class=\"btn btn-ghost btn-wide\" id=\"save-all\" data-t>Save the pictures</button>"
@@ -1339,7 +1355,7 @@
   },
   "Save this picture": {
     "where": [
-      "src/renderer/app.js:648"
+      "src/renderer/app.js:671"
     ],
     "context": [
       "save.textContent = n === 1 ? t('Save this picture') : tn(n, 'Save {n} picture', 'Save {n} pictures');"
@@ -1347,7 +1363,7 @@
   },
   "Saved {n} drawing (SVG)|Saved {n} drawings (SVG)": {
     "where": [
-      "src/renderer/app.js:734"
+      "src/renderer/app.js:758"
     ],
     "context": [
       "else title = tn(svgs, 'Saved {n} drawing (SVG)', 'Saved {n} drawings (SVG)');"
@@ -1355,7 +1371,7 @@
   },
   "Saved {n} picture|Saved {n} pictures": {
     "where": [
-      "src/renderer/app.js:733"
+      "src/renderer/app.js:757"
     ],
     "context": [
       "else if (pngs) title = tn(pngs, 'Saved {n} picture', 'Saved {n} pictures');"
@@ -1363,7 +1379,7 @@
   },
   "Saved {name}": {
     "where": [
-      "src/renderer/app.js:731"
+      "src/renderer/app.js:755"
     ],
     "context": [
       "else if (out.files.length === 1) title = t('Saved {name}', { name: String(out.files[0].file).split(/[\\\\/]/).pop() });"
@@ -1371,7 +1387,7 @@
   },
   "Saved {png} PNG and {svg} SVG pictures": {
     "where": [
-      "src/renderer/app.js:732"
+      "src/renderer/app.js:756"
     ],
     "context": [
       "else if (pngs && svgs) title = t('Saved {png} PNG and {svg} SVG pictures', { png: Kit.num(pngs), svg: Kit.num(svgs) });"
@@ -1379,7 +1395,7 @@
   },
   "Saves {n} picture in a new folder, \"{folder}\", beside the page.|Saves {n} pictures in a new folder, \"{folder}\", beside the page.": {
     "where": [
-      "src/renderer/app.js:698"
+      "src/renderer/app.js:721"
     ],
     "context": [
       "else note.textContent = tn(n, 'Saves {n} picture in a new folder, \"{folder}\", beside the page.', 'Saves {n} pictures in a new folder, \"{folder}\", beside the page.', vars);"
@@ -1387,7 +1403,7 @@
   },
   "Saves {n} picture in a new folder, \"{folder}\", for the flow.|Saves {n} pictures in a new folder, \"{folder}\", for the flow.": {
     "where": [
-      "src/renderer/app.js:695"
+      "src/renderer/app.js:718"
     ],
     "context": [
       "if (place.flow) note.textContent = tn(n, 'Saves {n} picture in a new folder, \"{folder}\", for the flow.', 'Saves {n} pictures in a new folder, \"{folder}\", for the flow.', vars);"
@@ -1395,7 +1411,7 @@
   },
   "Saves {n} picture in a new folder, \"{folder}\", inside a folder you choose.|Saves {n} pictures in a new folder, \"{folder}\", inside a folder you choose.": {
     "where": [
-      "src/renderer/app.js:697"
+      "src/renderer/app.js:720"
     ],
     "context": [
       "else if (place.ask) note.textContent = tn(n, 'Saves {n} picture in a new folder, \"{folder}\", inside a folder you choose.', 'Saves {n} pictures in a new folder, \"{folder}\", inside a folder you choose.', vars);"
@@ -1403,8 +1419,8 @@
   },
   "Saving the pictures": {
     "where": [
-      "src/renderer/app.js:256",
-      "src/renderer/app.js:705"
+      "src/renderer/app.js:276",
+      "src/renderer/app.js:728"
     ],
     "context": [
       "const stageWord = (stage) => ({ page: t('Reading the page'), image: t('Fetching the picture'), icon: t('Fetching the icon'), cards: t('Drawing the cards'), export: t('Saving the pictures') }[stage] || t('Working'));",
@@ -1413,7 +1429,7 @@
   },
   "Saving the pictures. Stop that first to choose another page.": {
     "where": [
-      "src/renderer/app.js:180"
+      "src/renderer/app.js:185"
     ],
     "context": [
       "el('save-note').textContent = working === 'save' ? t('Saving the pictures. Stop that first to choose another page.') : t('Still reading the page. Stop that first to choose another page.');"
@@ -1421,7 +1437,7 @@
   },
   "See how a link or a web page will look when it is shared, and what to fix.": {
     "where": [
-      "src/renderer/app.js:305"
+      "src/renderer/app.js:327"
     ],
     "context": [
       "line: t('See how a link or a web page will look when it is shared, and what to fix.'),"
@@ -1429,8 +1445,8 @@
   },
   "share cards": {
     "where": [
-      "src/main.cjs:516",
-      "src/main.cjs:551"
+      "src/main.cjs:374",
+      "src/main.cjs:409"
     ],
     "context": [
       "const word = words.t('share cards');",
@@ -1439,7 +1455,7 @@
   },
   "Show me": {
     "where": [
-      "src/renderer/app.js:325"
+      "src/renderer/app.js:347"
     ],
     "context": [
       "const addressGo = make('button', 'btn btn-primary', t('Show me'));"
@@ -1447,7 +1463,7 @@
   },
   "Shows the title and the site only; the description is not used.": {
     "where": [
-      "src/plan.js:980"
+      "src/plan.js:998"
     ],
     "context": [
       "if (id === 'imessage') notes.push(planWords.t('Shows the title and the site only; the description is not used.'));"
@@ -1455,8 +1471,8 @@
   },
   "something that is not a folder is in the way": {
     "where": [
-      "src/engine.cjs:43",
-      "src/engine.cjs:54"
+      "src/engine.cjs:44",
+      "src/engine.cjs:55"
     ],
     "context": [
       "if (code === 'ENOTDIR') return say().t('something that is not a folder is in the way');",
@@ -1465,7 +1481,7 @@
   },
   "Still reading the page. Stop that first to choose another page.": {
     "where": [
-      "src/renderer/app.js:180"
+      "src/renderer/app.js:185"
     ],
     "context": [
       "el('save-note').textContent = working === 'save' ? t('Saving the pictures. Stop that first to choose another page.') : t('Still reading the page. Stop that first to choose another page.');"
@@ -1473,7 +1489,7 @@
   },
   "That address gave back {type}, not a web page.": {
     "where": [
-      "src/engine.cjs:476"
+      "src/engine.cjs:535"
     ],
     "context": [
       "const bad = res.status < 200 || res.status >= 300 ? { message: refusal(res), status: res.status } : (res.contentType && !/html|xml|text\\/plain/.test(res.contentType)) ? { message: say().t('That address gave back {type}, "
@@ -1481,7 +1497,7 @@
   },
   "That address is not one I can read.": {
     "where": [
-      "src/engine.cjs:289"
+      "src/engine.cjs:338"
     ],
     "context": [
       "if (/^file:\\/\\//i.test(ref)) { try { ref = decodeURIComponent(new URL(ref).pathname); } catch (e) { return { error: say().t('That address is not one I can read.'), outside: true }; } }"
@@ -1489,8 +1505,8 @@
   },
   "That could not be read as a page.": {
     "where": [
-      "src/renderer/app.js:241",
-      "src/renderer/app.js:244"
+      "src/renderer/app.js:246",
+      "src/renderer/app.js:250"
     ],
     "context": [
       "if (!paths.length) { start.error(t('That could not be read as a page.')); return; }",
@@ -1499,7 +1515,7 @@
   },
   "That does not look like a web address. To look at a page on this computer, drop it on the window or choose it.": {
     "where": [
-      "src/main.cjs:321"
+      "src/main.cjs:205"
     ],
     "context": [
       "return { ok: false, code: 'usage', message: read.kind === 'other-scheme' ? words.t('Only http and https addresses can be looked at. To look at a page on this computer, drop it on the window or choose it.') : words.t('Tha"
@@ -1507,8 +1523,8 @@
   },
   "That file is outside the page's own folder.": {
     "where": [
-      "src/engine.cjs:285",
-      "src/engine.cjs:295"
+      "src/engine.cjs:334",
+      "src/engine.cjs:344"
     ],
     "context": [
       "const outsideHit = { error: say().t(\"That file is outside the page's own folder.\"), outside: true };",
@@ -1517,7 +1533,7 @@
   },
   "That is a web address, and fetching is switched off. Open a local HTML file instead.": {
     "where": [
-      "src/engine.cjs:439"
+      "src/engine.cjs:498"
     ],
     "context": [
       "if (kind.type === 'url' && !o.allowFetch) throw fail('offline', say().t('That is a web address, and fetching is switched off. Open a local HTML file instead.'));"
@@ -1525,7 +1541,7 @@
   },
   "That is not a file.": {
     "where": [
-      "src/engine.cjs:298"
+      "src/engine.cjs:347"
     ],
     "context": [
       "if (!stat.isFile()) return { error: say().t('That is not a file.') };"
@@ -1533,7 +1549,7 @@
   },
   "That is not a picture I can read.": {
     "where": [
-      "src/engine.cjs:320"
+      "src/engine.cjs:369"
     ],
     "context": [
       ": say().t('That is not a picture I can read.');"
@@ -1541,7 +1557,7 @@
   },
   "That is not a web address. Give an address like http://localhost:3000, or choose a folder.": {
     "where": [
-      "src/main.cjs:287"
+      "src/main.cjs:171"
     ],
     "context": [
       "if (o.siteLocal && !/^https?:\\/\\//i.test(o.siteLocal)) return { error: words.t('That is not a web address. Give an address like http://localhost:3000, or choose a folder.') };"
@@ -1549,7 +1565,7 @@
   },
   "That page could not be opened.": {
     "where": [
-      "src/renderer/app.js:234"
+      "src/renderer/app.js:239"
     ],
     "context": [
       "start.error(plainError(err) || t('That page could not be opened.'));"
@@ -1557,7 +1573,7 @@
   },
   "That page could not be read again.": {
     "where": [
-      "src/renderer/app.js:399"
+      "src/renderer/app.js:421"
     ],
     "context": [
       "else el('save-note').textContent = out.message || t('That page could not be read again.');"
@@ -1565,7 +1581,7 @@
   },
   "That page could not be read.": {
     "where": [
-      "src/renderer/app.js:297"
+      "src/renderer/app.js:319"
     ],
     "context": [
       "run.failed(out.message || t('That page could not be read.'));"
@@ -1573,7 +1589,7 @@
   },
   "that place is read only": {
     "where": [
-      "src/engine.cjs:53"
+      "src/engine.cjs:54"
     ],
     "context": [
       "if (code === 'EROFS') return say().t('that place is read only');"
@@ -1589,7 +1605,7 @@
   },
   "The address could not be worked out.": {
     "where": [
-      "src/engine.cjs:572"
+      "src/engine.cjs:637"
     ],
     "context": [
       "image = { loaded: false, error: say().t('The address could not be worked out.'), format: null, width: null, height: null, bytes: null, data: null };"
@@ -1597,7 +1613,7 @@
   },
   "The address of a site that is not live yet": {
     "where": [
-      "src/renderer/app.js:137"
+      "src/renderer/app.js:138"
     ],
     "context": [
       "siteFrom.setAttribute('aria-label', t('The address of a site that is not live yet'));"
@@ -1605,7 +1621,7 @@
   },
   "The address redirected to {address}. Platforms follow redirects, but the card is made from the page they end up on.": {
     "where": [
-      "src/engine.cjs:670"
+      "src/engine.cjs:734"
     ],
     "context": [
       "if (source.redirected) warnings.push({ id: 'redirected', severity: 'info', platform: null, message: say().t('The address redirected to {address}. Platforms follow redirects, but the card is made from the page they end up"
@@ -1621,7 +1637,7 @@
   },
   "The card with a big picture is a close guess, not checked against the real app.": {
     "where": [
-      "src/plan.js:1019"
+      "src/plan.js:1037"
     ],
     "context": [
       "if (u.layouts && u.layouts.includes(layout)) return layout === 'large' ? planWords.t('The card with a big picture is a close guess, not checked against the real app.') : planWords.t('The card with a small picture is a cl"
@@ -1629,7 +1645,7 @@
   },
   "The card with a small picture is a close guess, not checked against the real app.": {
     "where": [
-      "src/plan.js:1019"
+      "src/plan.js:1037"
     ],
     "context": [
       "if (u.layouts && u.layouts.includes(layout)) return layout === 'large' ? planWords.t('The card with a big picture is a close guess, not checked against the real app.') : planWords.t('The card with a small picture is a cl"
@@ -1653,7 +1669,7 @@
   },
   "The dark card is a close guess, not checked against the real app.": {
     "where": [
-      "src/plan.js:1020"
+      "src/plan.js:1038"
     ],
     "context": [
       "if (u.themes && u.themes.includes(theme)) return theme === 'light' ? planWords.t('The light card is a close guess, not checked against the real app.') : planWords.t('The dark card is a close guess, not checked against th"
@@ -1661,7 +1677,7 @@
   },
   "The description is cut off after \"{after}\", character {n}.": {
     "where": [
-      "src/renderer/app.js:640"
+      "src/renderer/app.js:663"
     ],
     "context": [
       "if (first.description && first.description.cut) addNote(first.description.shown ? t('The description is cut off after \"{after}\", character {n}.', { after: first.description.shown.slice(-28), n: Kit.num(shownCount(first.d"
@@ -1669,7 +1685,7 @@
   },
   "The description is cut off.": {
     "where": [
-      "src/renderer/app.js:640"
+      "src/renderer/app.js:663"
     ],
     "context": [
       "if (first.description && first.description.cut) addNote(first.description.shown ? t('The description is cut off after \"{after}\", character {n}.', { after: first.description.shown.slice(-28), n: Kit.num(shownCount(first.d"
@@ -1677,7 +1693,7 @@
   },
   "The description will be cut off on {places}.": {
     "where": [
-      "src/renderer/app.js:577"
+      "src/renderer/app.js:600"
     ],
     "context": [
       "? (w.id === 'title-cut' ? t('The title will be cut off on {places}.', { places: g.labels.join(', ') }) : t('The description will be cut off on {places}.', { places: g.labels.join(', ') }))"
@@ -1685,7 +1701,7 @@
   },
   "the disk is full": {
     "where": [
-      "src/engine.cjs:52"
+      "src/engine.cjs:53"
     ],
     "context": [
       "if (code === 'ENOSPC' || code === 'EDQUOT') return say().t('the disk is full');"
@@ -1693,7 +1709,7 @@
   },
   "The file cannot be read: {why}.": {
     "where": [
-      "src/engine.cjs:79"
+      "src/engine.cjs:80"
     ],
     "context": [
       "return shown ? say().t('{name} cannot be read: {why}.', { name: shown, why }) : say().t('The file cannot be read: {why}.', { why });"
@@ -1701,7 +1717,7 @@
   },
   "The file could not be saved: {why}.": {
     "where": [
-      "src/engine.cjs:76"
+      "src/engine.cjs:77"
     ],
     "context": [
       "return shown ? say().t('{name} could not be saved: {why}.', { name: shown, why }) : say().t('The file could not be saved: {why}.', { why });"
@@ -1709,7 +1725,7 @@
   },
   "the folder is gone": {
     "where": [
-      "src/engine.cjs:57"
+      "src/engine.cjs:58"
     ],
     "context": [
       "if (code === 'ENOENT') return say().t('the folder is gone');"
@@ -1717,7 +1733,7 @@
   },
   "The icon address starts with a slash, which a local file cannot resolve, so it was not checked.": {
     "where": [
-      "src/plan.js:1203"
+      "src/plan.js:1222"
     ],
     "context": [
       "else if (isFile && /^\\/(?!\\/)/.test(String(meta.favicon || ''))) add('favicon-root-relative', 'info', null, planWords.t('The icon address starts with a slash, which a local file cannot resolve, so it was not checked.'), "
@@ -1725,7 +1741,7 @@
   },
   "The icon is outside this page's own folder, so it was not checked.": {
     "where": [
-      "src/plan.js:1204"
+      "src/plan.js:1223"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.outside) add('favicon-outside-folder', 'info', null, planWords.t(\"The icon is outside this page's own folder, so it was not checked.\"), { where: meta.faviconDeclared || meta.favicon, f"
@@ -1733,7 +1749,7 @@
   },
   "The icon the page names could not be used: {reason}.": {
     "where": [
-      "src/plan.js:1205"
+      "src/plan.js:1224"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.attempted && !ctx.favicon.loaded) add('favicon-not-loaded', 'warn', null, ctx.favicon.error ? planWords.t('The icon the page names could not be used: {reason}.', { reason: String(ctx.f"
@@ -1741,7 +1757,7 @@
   },
   "The icon the page names did not load.": {
     "where": [
-      "src/plan.js:1205"
+      "src/plan.js:1224"
     ],
     "context": [
       "else if (ctx.favicon && ctx.favicon.attempted && !ctx.favicon.loaded) add('favicon-not-loaded', 'warn', null, ctx.favicon.error ? planWords.t('The icon the page names could not be used: {reason}.', { reason: String(ctx.f"
@@ -1749,7 +1765,7 @@
   },
   "The image ({address}) is outside the page's own folder, so it was not read.": {
     "where": [
-      "src/plan.js:1124"
+      "src/plan.js:1144"
     ],
     "context": [
       "add('image-outside-folder', 'warn', null, planWords.t(\"The image ({address}) is outside the page's own folder, so it was not read.\", { address: ref.declared }), { fix: planWords.t('Keep the picture next to the page, or b"
@@ -1757,7 +1773,7 @@
   },
   "The image address is relative ({address}). Platforms fetch it on their own and many will not resolve it.": {
     "where": [
-      "src/plan.js:1121"
+      "src/plan.js:1141"
     ],
     "context": [
       "add('image-relative', 'warn', null, planWords.t('The image address is relative ({address}). Platforms fetch it on their own and many will not resolve it.', { address: ref.declared }), { fix: planWords.t('Use a full addre"
@@ -1765,7 +1781,7 @@
   },
   "The image did not load: {reason}.": {
     "where": [
-      "src/plan.js:1128"
+      "src/plan.js:1148"
     ],
     "context": [
       "add('image-not-loaded', 'problem', null, (image && image.error ? planWords.t('The image did not load: {reason}.', { reason: String(image.error).replace(/[.\\s]+$/, '') }) : planWords.t('The image did not load.')), { where"
@@ -1773,7 +1789,7 @@
   },
   "The image did not load.": {
     "where": [
-      "src/plan.js:1128"
+      "src/plan.js:1148"
     ],
     "context": [
       "add('image-not-loaded', 'problem', null, (image && image.error ? planWords.t('The image did not load: {reason}.', { reason: String(image.error).replace(/[.\\s]+$/, '') }) : planWords.t('The image did not load.')), { where"
@@ -1781,7 +1797,7 @@
   },
   "The image is {w} by {h}, smaller than the {box} px {platform} draws it at, so it will look soft.": {
     "where": [
-      "src/plan.js:1155"
+      "src/plan.js:1175"
     ],
     "context": [
       "if (card && card.image.scale !== 'ok') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}, smaller than the {box} px {platform} draws it at, so it will look soft.', { w, h, box: card.image.box.w, platfor"
@@ -1789,15 +1805,15 @@
   },
   "The image is {w} by {h}: too small for the large card on {platform}, so it gets the small one.": {
     "where": [
-      "src/plan.js:1159"
+      "src/plan.js:1179"
     ],
     "context": [
-      "if (hereCard && hereCard.layout === 'small') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}: too small for the large card on {platform}, so it gets the small one.', { w, h, platform: label(id) }), { "
+      "if (card && card.layout === 'small' && tooSmall && ['x', 'facebook', 'linkedin'].includes(id)) add('image-small', 'warn', id, planWords.t('The image is {w} by {h}: too small for the large card on {platform}, so it gets t"
     ]
   },
   "The image is {w} by {h}. {platform} needs at least {minW} by {minH} and will leave it out.": {
     "where": [
-      "src/plan.js:1152"
+      "src/plan.js:1172"
     ],
     "context": [
       "add('image-small', 'problem', id, planWords.t('The image is {w} by {h}. {platform} needs at least {minW} by {minH} and will leave it out.', { w, h, platform: label(id), minW: rules.min.w, minH: rules.min.h }), { fix: pla"
@@ -1805,7 +1821,7 @@
   },
   "The image is an SVG. None of these platforms will use one for a card.": {
     "where": [
-      "src/plan.js:1141"
+      "src/plan.js:1161"
     ],
     "context": [
       "if (image.format === 'svg') add('image-format', 'problem', null, planWords.t('The image is an SVG. None of these platforms will use one for a card.'), { fix: planWords.t('Use a PNG or JPEG.') });"
@@ -1813,7 +1829,7 @@
   },
   "The image is AVIF. Several platforms do not read it.": {
     "where": [
-      "src/plan.js:1142"
+      "src/plan.js:1162"
     ],
     "context": [
       "else if (image.format === 'avif') add('image-format', 'warn', null, planWords.t('The image is AVIF. Several platforms do not read it.'), { fix: planWords.t('Use a PNG or JPEG.') });"
@@ -1821,7 +1837,7 @@
   },
   "The image is online ({address}), and this is a local file, so it was not fetched. The cards show no picture.": {
     "where": [
-      "src/plan.js:1126"
+      "src/plan.js:1146"
     ],
     "context": [
       "add('image-not-checked', 'info', null, planWords.t('The image is online ({address}), and this is a local file, so it was not fetched. The cards show no picture.', { address: ref.url }), { fix: planWords.t('Open the page "
@@ -1829,7 +1845,7 @@
   },
   "The image weighs {size}; {platform} accepts up to {limit} and will drop it.": {
     "where": [
-      "src/plan.js:1165"
+      "src/plan.js:1184"
     ],
     "context": [
       "? planWords.t('The image weighs {size}; {platform} accepts up to {limit} and will drop it.', { size: weight(bytes), platform: label(id), limit: weight(rules.maxBytes) })"
@@ -1837,7 +1853,7 @@
   },
   "The image weighs {size}. {platform} often skips pictures over about {limit} (reported by many, not documented).": {
     "where": [
-      "src/plan.js:1166"
+      "src/plan.js:1185"
     ],
     "context": [
       ": planWords.t('The image weighs {size}. {platform} often skips pictures over about {limit} (reported by many, not documented).', { size: weight(bytes), platform: label(id), limit: weight(rules.maxBytes) }), { fix: planWo"
@@ -1845,7 +1861,7 @@
   },
   "The light card is a close guess, not checked against the real app.": {
     "where": [
-      "src/plan.js:1020"
+      "src/plan.js:1038"
     ],
     "context": [
       "if (u.themes && u.themes.includes(theme)) return theme === 'light' ? planWords.t('The light card is a close guess, not checked against the real app.') : planWords.t('The dark card is a close guess, not checked against th"
@@ -1853,8 +1869,8 @@
   },
   "the name is too long for this disk": {
     "where": [
-      "src/engine.cjs:44",
-      "src/engine.cjs:55"
+      "src/engine.cjs:45",
+      "src/engine.cjs:56"
     ],
     "context": [
       "if (code === 'ENAMETOOLONG') return say().t('the name is too long for this disk');",
@@ -1863,7 +1879,7 @@
   },
   "The page answered {status} (not allowed).": {
     "where": [
-      "src/engine.cjs:423"
+      "src/engine.cjs:482"
     ],
     "context": [
       "const refusal = (res) => (res.status === 404 ? say().t('The page answered {status} (not found).', { status: res.status }) : res.status === 403 ? say().t('The page answered {status} (not allowed).', { status: res.status }"
@@ -1871,7 +1887,7 @@
   },
   "The page answered {status} (not found).": {
     "where": [
-      "src/engine.cjs:423"
+      "src/engine.cjs:482"
     ],
     "context": [
       "const refusal = (res) => (res.status === 404 ? say().t('The page answered {status} (not found).', { status: res.status }) : res.status === 403 ? say().t('The page answered {status} (not allowed).', { status: res.status }"
@@ -1879,7 +1895,7 @@
   },
   "The page answers {places} with other tags than it gives {first} ({tags}). Each card is drawn from what its own crawler is given, but the picture is the one {first} was given.": {
     "where": [
-      "src/engine.cjs:663"
+      "src/engine.cjs:727"
     ],
     "context": [
       "warnings.push({ id: 'agents-differ', severity: 'warn', platform: null, message: say().t('The page answers {places} with other tags than it gives {first} ({tags}). Each card is drawn from what its own crawler is given, bu"
@@ -1887,7 +1903,7 @@
   },
   "The page has no title at all, so every platform will show only the address.": {
     "where": [
-      "src/plan.js:1092"
+      "src/plan.js:1110"
     ],
     "context": [
       "if (!meta.title && !meta.og.title && !meta.twitter.title) add('no-title', 'problem', null, planWords.t('The page has no title at all, so every platform will show only the address.'), { fix: planWords.t('Add a <title> and"
@@ -1895,7 +1911,7 @@
   },
   "The page is secure but its picture address is not (http://). Some platforms refuse it.": {
     "where": [
-      "src/plan.js:1134"
+      "src/plan.js:1154"
     ],
     "context": [
       "add('image-http', 'warn', null, planWords.t('The page is secure but its picture address is not (http://). Some platforms refuse it.'), { fix: planWords.t('Use https for the image.') });"
@@ -1903,7 +1919,7 @@
   },
   "The page is very large; only the start of it was read. Tags that come late would be missed here and by some platforms too.": {
     "where": [
-      "src/engine.cjs:671"
+      "src/engine.cjs:735"
     ],
     "context": [
       "if (source.truncated) warnings.push({ id: 'page-truncated', severity: 'info', platform: null, message: say().t('The page is very large; only the start of it was read. Tags that come late would be missed here and by some "
@@ -1911,7 +1927,7 @@
   },
   "The picture has no description (og:image:alt), so it is read out as nothing to people who cannot see it.": {
     "where": [
-      "src/plan.js:1131"
+      "src/plan.js:1151"
     ],
     "context": [
       "add('no-image-alt', 'info', null, planWords.t('The picture has no description (og:image:alt), so it is read out as nothing to people who cannot see it.'), { fix: planWords.t('Add <meta property=\"og:image:alt\" content=\"wh"
@@ -1919,7 +1935,7 @@
   },
   "The picture is cropped to fit; about {percent} percent is lost.": {
     "where": [
-      "src/renderer/app.js:641"
+      "src/renderer/app.js:664"
     ],
     "context": [
       "if (first.image && first.image.lostPercent > 0) addNote(t('The picture is cropped to fit; about {percent} percent is lost.', { percent: Kit.num(first.image.lostPercent) }));"
@@ -1927,7 +1943,7 @@
   },
   "The picture is transparent in about {percent} percent of it. On a card it takes the colour behind it, so on a dark card a dark logo or dark words can nearly disappear.": {
     "where": [
-      "src/plan.js:1139"
+      "src/plan.js:1159"
     ],
     "context": [
       "add('image-transparent', 'warn', null, planWords.t('The picture is transparent in about {percent} percent of it. On a card it takes the colour behind it, so on a dark card a dark logo or dark words can nearly disappear.'"
@@ -1935,7 +1951,7 @@
   },
   "The picture's description: \"{alt}\"": {
     "where": [
-      "src/renderer/app.js:488"
+      "src/renderer/app.js:511"
     ],
     "context": [
       "if (alt) altLine.append(Kit.icon('info'), document.createTextNode(t('The picture\\'s description: \"{alt}\"', { alt })));"
@@ -1943,7 +1959,7 @@
   },
   "The same, but you are asked before the first request for each address.": {
     "where": [
-      "src/renderer/app.js:116"
+      "src/renderer/app.js:117"
     ],
     "context": [
       "ask: t('The same, but you are asked before the first request for each address.'),"
@@ -1951,7 +1967,7 @@
   },
   "The server answered {status}.": {
     "where": [
-      "src/engine.cjs:700"
+      "src/engine.cjs:766"
     ],
     "context": [
       "if (res.status < 200 || res.status >= 300) return { loaded: false, status: res.status, error: say().t('The server answered {status}.', { status: res.status }), format: null, width: null, height: null, bytes: null, data: "
@@ -1959,7 +1975,7 @@
   },
   "The shape of the picture is a close guess, not checked against the real app.": {
     "where": [
-      "src/plan.js:1018"
+      "src/plan.js:1036"
     ],
     "context": [
       "if (u.always === 'shape') return planWords.t('The shape of the picture is a close guess, not checked against the real app.');"
@@ -1967,7 +1983,7 @@
   },
   "The tags came in the body of the page, not the head (some frameworks stream them in). A place that reads only the head would not see them, unless the site sends them in the head to that place.": {
     "where": [
-      "src/plan.js:1113"
+      "src/plan.js:1133"
     ],
     "context": [
       "add('tags-in-body', 'info', null, planWords.t('The tags came in the body of the page, not the head (some frameworks stream them in). A place that reads only the head would not see them, unless the site sends them in the "
@@ -1975,7 +1991,7 @@
   },
   "The title is cut off after \"{after}\", character {n}.": {
     "where": [
-      "src/renderer/app.js:639"
+      "src/renderer/app.js:662"
     ],
     "context": [
       "if (first.title && first.title.cut) addNote(first.title.shown ? t('The title is cut off after \"{after}\", character {n}.', { after: first.title.shown.slice(-28), n: Kit.num(shownCount(first.title)) }) : t('The title is cu"
@@ -1983,7 +1999,7 @@
   },
   "The title is cut off.": {
     "where": [
-      "src/renderer/app.js:639"
+      "src/renderer/app.js:662"
     ],
     "context": [
       "if (first.title && first.title.cut) addNote(first.title.shown ? t('The title is cut off after \"{after}\", character {n}.', { after: first.title.shown.slice(-28), n: Kit.num(shownCount(first.title)) }) : t('The title is cu"
@@ -1991,7 +2007,7 @@
   },
   "The title sits over the picture; the description is not shown.": {
     "where": [
-      "src/plan.js:983"
+      "src/plan.js:1001"
     ],
     "context": [
       "if (layout === 'large') notes.push(planWords.t('The title sits over the picture; the description is not shown.'));"
@@ -1999,7 +2015,7 @@
   },
   "The title will be cut off on {places}.": {
     "where": [
-      "src/renderer/app.js:577"
+      "src/renderer/app.js:600"
     ],
     "context": [
       "? (w.id === 'title-cut' ? t('The title will be cut off on {places}.', { places: g.labels.join(', ') }) : t('The description will be cut off on {places}.', { places: g.labels.join(', ') }))"
@@ -2007,7 +2023,7 @@
   },
   "The twitter:image did not load: {reason}. X reads that one first.": {
     "where": [
-      "src/plan.js:1173"
+      "src/plan.js:1192"
     ],
     "context": [
       "if (ctx.xImage && !ctx.xImage.loaded) add('twitter-image-not-loaded', 'warn', 'x', planWords.t('The twitter:image did not load: {reason}. X reads that one first.', { reason: String(ctx.xImage.error || planWords.t('no pic"
@@ -2015,7 +2031,7 @@
   },
   "The window is closed, so the pictures cannot be drawn.": {
     "where": [
-      "src/main.cjs:383"
+      "src/main.cjs:257"
     ],
     "context": [
       "if (!win || win.isDestroyed()) return reject(new Error(words.t('The window is closed, so the pictures cannot be drawn.')));"
@@ -2023,7 +2039,7 @@
   },
   "There are no cards to export for that choice.": {
     "where": [
-      "src/engine.cjs:779"
+      "src/engine.cjs:845"
     ],
     "context": [
       "if (!wanted.length) throw fail('usage', say().t('There are no cards to export for that choice.'));"
@@ -2031,15 +2047,15 @@
   },
   "There is nothing at {name}.": {
     "where": [
-      "src/engine.cjs:438"
+      "src/engine.cjs:497"
     ],
     "context": [
-      "if (kind.type === 'missing') throw fail('missing', say().t('There is nothing at {name}.', { name: path.basename(kind.file) }));"
+      "if (kind.type === 'missing') throw fail('missing', say().t('There is nothing at {name}.', { name: path.basename(hidden(String(o.input).trim())) }));"
     ]
   },
   "There is nothing to look at again yet.": {
     "where": [
-      "src/main.cjs:478"
+      "src/main.cjs:336"
     ],
     "context": [
       "if (!current) return { ok: false, code: 'usage', message: words.t('There is nothing to look at again yet.') };"
@@ -2047,7 +2063,7 @@
   },
   "This card could not be drawn.": {
     "where": [
-      "src/renderer/app.js:667"
+      "src/renderer/app.js:690"
     ],
     "context": [
       "art.append(head, make('p', 'k-error', t('This card could not be drawn.')));"
@@ -2055,7 +2071,7 @@
   },
   "This card is a close guess, not checked against the real app.": {
     "where": [
-      "src/plan.js:1017"
+      "src/plan.js:1035"
     ],
     "context": [
       "if (!u) return planWords.t('This card is a close guess, not checked against the real app.');"
@@ -2063,7 +2079,7 @@
   },
   "This will fetch {host} and the picture and icon it names. Go?": {
     "where": [
-      "src/renderer/app.js:353"
+      "src/renderer/app.js:375"
     ],
     "context": [
       "el('ask-say').textContent = t('This will fetch {host} and the picture and icon it names. Go?', { host: hostOfTyped(typed) });"
@@ -2071,7 +2087,7 @@
   },
   "Those could not be saved.": {
     "where": [
-      "src/renderer/app.js:712"
+      "src/renderer/app.js:736"
     ],
     "context": [
       "run.failed(out.message || t('Those could not be saved.'));"
@@ -2079,7 +2095,7 @@
   },
   "To check a picture that is not online yet: the pictures and icons the page names on this address are read from a folder, or a local address, instead.": {
     "where": [
-      "src/renderer/app.js:151"
+      "src/renderer/app.js:152"
     ],
     "context": [
       "const siteSay = make('p', 'pv-fetch-say', t('To check a picture that is not online yet: the pictures and icons the page names on this address are read from a folder, or a local address, instead.'));"
@@ -2097,15 +2113,17 @@
   },
   "Turn a place on to save its pictures.": {
     "where": [
-      "src/renderer/app.js:689"
+      "src/renderer/app.js:172",
+      "src/renderer/app.js:712"
     ],
     "context": [
+      "if (keys.length) saveCards(keys); else run.failed(t('Turn a place on to save its pictures.'));",
       "if (!n) { note.textContent = t('Turn a place on to save its pictures.'); return; }"
     ]
   },
   "Turn on \"Use X's own picture\" to fetch the twitter:image as well.": {
     "where": [
-      "src/plan.js:1174"
+      "src/plan.js:1193"
     ],
     "context": [
       "else if (!ctx.xImage) add('twitter-image-differs', 'info', 'x', planWords.t('X reads twitter:image first, and it is not the same as og:image. The X card here is drawn with the og:image picture.'), { fix: planWords.t('Tur"
@@ -2113,7 +2131,7 @@
   },
   "Type an address or choose a page.": {
     "where": [
-      "src/main.cjs:347"
+      "src/main.cjs:221"
     ],
     "context": [
       "return { ok: false, code: 'usage', message: words.t('Type an address or choose a page.') };"
@@ -2121,7 +2139,7 @@
   },
   "Type or paste the address of a page first.": {
     "where": [
-      "src/renderer/app.js:348"
+      "src/renderer/app.js:370"
     ],
     "context": [
       "if (!typed) { start.error(t('Type or paste the address of a page first.')); address.focus(); return; }"
@@ -2129,7 +2147,7 @@
   },
   "Type or paste the address of a page.": {
     "where": [
-      "src/main.cjs:315"
+      "src/main.cjs:199"
     ],
     "context": [
       "if (!address || address.length > 2048) return { ok: false, code: 'usage', message: words.t('Type or paste the address of a page.') };"
@@ -2137,7 +2155,7 @@
   },
   "Use a full address starting with https.": {
     "where": [
-      "src/plan.js:1121"
+      "src/plan.js:1141"
     ],
     "context": [
       "add('image-relative', 'warn', null, planWords.t('The image address is relative ({address}). Platforms fetch it on their own and many will not resolve it.', { address: ref.declared }), { fix: planWords.t('Use a full addre"
@@ -2145,9 +2163,9 @@
   },
   "Use a PNG or JPEG.": {
     "where": [
-      "src/plan.js:1141",
-      "src/plan.js:1142",
-      "src/plan.js:1149"
+      "src/plan.js:1161",
+      "src/plan.js:1162",
+      "src/plan.js:1169"
     ],
     "context": [
       "if (image.format === 'svg') add('image-format', 'problem', null, planWords.t('The image is an SVG. None of these platforms will use one for a card.'), { fix: planWords.t('Use a PNG or JPEG.') });",
@@ -2157,7 +2175,7 @@
   },
   "Use https for the image.": {
     "where": [
-      "src/plan.js:1134"
+      "src/plan.js:1154"
     ],
     "context": [
       "add('image-http', 'warn', null, planWords.t('The page is secure but its picture address is not (http://). Some platforms refuse it.'), { fix: planWords.t('Use https for the image.') });"
@@ -2165,7 +2183,7 @@
   },
   "Use X's own picture": {
     "where": [
-      "src/renderer/app.js:109"
+      "src/renderer/app.js:110"
     ],
     "context": [
       "xLabel.append(xBox, make('span', '', t(\"Use X's own picture\")));"
@@ -2173,7 +2191,7 @@
   },
   "Web address": {
     "where": [
-      "src/renderer/app.js:324"
+      "src/renderer/app.js:346"
     ],
     "context": [
       "address.setAttribute('aria-label', t('Web address'));"
@@ -2181,15 +2199,15 @@
   },
   "Web pages": {
     "where": [
-      "src/main.cjs:463"
+      "src/main.cjs:321"
     ],
     "context": [
-      "filters: [{ name: words.t('Web pages'), extensions: ['html', 'htm'] }],"
+      "filters: [{ name: words.t('Web pages'), extensions: ['html', 'htm', 'xhtml'] }],"
     ]
   },
   "What was fetched": {
     "where": [
-      "src/renderer/app.js:514"
+      "src/renderer/app.js:537"
     ],
     "context": [
       "const toggle = make('button', 'linky', t('What was fetched'));"
@@ -2197,7 +2215,7 @@
   },
   "What will be made: one card for each place, light and dark.": {
     "where": [
-      "src/renderer/app.js:449"
+      "src/renderer/app.js:471"
     ],
     "context": [
       "box.replaceChildren(make('p', 'pv-plan-title', t('What will be made: one card for each place, light and dark.')));"
@@ -2205,7 +2223,7 @@
   },
   "Whole-page pictures with Just Shots.": {
     "where": [
-      "src/renderer/app.js:491"
+      "src/renderer/app.js:514"
     ],
     "context": [
       "hint.replaceChildren(Kit.icon('info'), document.createTextNode(t('Whole-page pictures with Just Shots.')));"
@@ -2213,7 +2231,7 @@
   },
   "Without twitter:card set to summary_large_image Discord shows a small picture.": {
     "where": [
-      "src/plan.js:987"
+      "src/plan.js:1005"
     ],
     "context": [
       "if (id === 'discord' && layout === 'small') notes.push(planWords.t('Without twitter:card set to summary_large_image Discord shows a small picture.'));"
@@ -2221,7 +2239,7 @@
   },
   "X draws the title over the bottom left of the picture, over the lowest {percent} percent of it, as far across as the title is long.": {
     "where": [
-      "src/plan.js:1198"
+      "src/plan.js:1217"
     ],
     "context": [
       "add('x-title-overlay', 'info', 'x', planWords.t('X draws the title over the bottom left of the picture, over the lowest {percent} percent of it, as far across as the title is long.', { percent }), { fix: planWords.t('Kee"
@@ -2229,7 +2247,7 @@
   },
   "X reads twitter:image first, and it is not the same as og:image. The X card here is drawn with the og:image picture.": {
     "where": [
-      "src/plan.js:1174"
+      "src/plan.js:1193"
     ],
     "context": [
       "else if (!ctx.xImage) add('twitter-image-differs', 'info', 'x', planWords.t('X reads twitter:image first, and it is not the same as og:image. The X card here is drawn with the og:image picture.'), { fix: planWords.t('Tur"
@@ -2237,7 +2255,7 @@
   },
   "you do not have permission to read it": {
     "where": [
-      "src/engine.cjs:39"
+      "src/engine.cjs:40"
     ],
     "context": [
       "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to read it');"
@@ -2245,7 +2263,7 @@
   },
   "you do not have permission to write there": {
     "where": [
-      "src/engine.cjs:51"
+      "src/engine.cjs:52"
     ],
     "context": [
       "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to write there');"

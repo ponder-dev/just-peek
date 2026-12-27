@@ -2,8 +2,8 @@
   "_about": {
     "language": "French",
     "machine": true,
-    "date": "2026-12-20",
-    "run": 119,
+    "date": "2026-12-26",
+    "run": 159,
     "glossary": 2,
     "note": "Machine translated, checked back by a second reading. Corrections welcome."
   },
@@ -23,6 +23,16 @@
     "other": "{n} remarques"
   },
   "{n} of {total}": "{n} sur {total}",
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+    "one": "{n} autre fichier n'a pas été ouvert : {names}, etc.",
+    "many": "{n} autres fichiers n'ont pas été ouverts : {names}, etc.",
+    "other": "{n} autres fichiers n'ont pas été ouverts : {names}, etc."
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+    "one": "{n} autre fichier n'a pas été ouvert : {names}.",
+    "many": "{n} autres fichiers n'ont pas été ouverts : {names}.",
+    "other": "{n} autres fichiers n'ont pas été ouverts : {names}."
+  },
   "{n} thing to look at|{n} things to look at": {
     "one": "{n} point à regarder",
     "many": "{n} points à regarder",
@@ -42,7 +52,6 @@
   "{name} cannot be read: {why}.": "Impossible de lire {name} : {why}.",
   "{name} could not be saved: {why}.": "Impossible d'enregistrer {name} : {why}.",
   "{name} does not look like a web page.": "{name} ne ressemble pas à une page web.",
-  "{name} is a folder. Give me an HTML file or a web address.": "{name} est un dossier. Donnez-moi un fichier HTML ou une adresse web.",
   "{name} is not a folder I can read.": "{name} n'est pas un dossier que je sais lire.",
   "{name} is not a web page (it looks like a binary file).": "{name} n'est pas une page web (cela ressemble à un fichier binaire).",
   "{place} after {n} character|{place} after {n} characters": {
@@ -179,6 +188,7 @@
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": "Seules l'adresse indiquée, et l'image et l'icône que cette page cite, sont récupérées. Rien d'autre.",
   "Open the page by its address to check the icon.": "Ouvrez la page par son adresse pour vérifier l'icône.",
   "Open the page by its address to see the picture.": "Ouvrez la page par son adresse pour voir l'image.",
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": "{name} a été ouvert, le premier des {count} fichiers déposés. Just Peek n'affiche qu'une page à la fois.",
   "or the address of a local server": "ou l'adresse d'un serveur local",
   "page: {url}": "page : {url}",
   "Pages on this computer only": "Pages de cet ordinateur uniquement",

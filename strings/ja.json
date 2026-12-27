@@ -2,8 +2,8 @@
   "_about": {
     "language": "Japanese",
     "machine": true,
-    "date": "2026-12-20",
-    "run": 119,
+    "date": "2026-12-26",
+    "run": 159,
     "glossary": 2,
     "note": "Machine translated, checked back by a second reading. Corrections welcome."
   },
@@ -19,6 +19,12 @@
     "other": "メモ{n}件"
   },
   "{n} of {total}": "{n}/{total}",
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+    "other": "ほかの{n}件は開かずにそのままにしました：{names}など。"
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+    "other": "ほかの{n}件は開かずにそのままにしました：{names}。"
+  },
   "{n} thing to look at|{n} things to look at": {
     "other": "確認する点が{n}件"
   },
@@ -32,7 +38,6 @@
   "{name} cannot be read: {why}.": "{name}を読み込めません：{why}。",
   "{name} could not be saved: {why}.": "{name}を保存できませんでした：{why}。",
   "{name} does not look like a web page.": "{name}はWebページではないようです。",
-  "{name} is a folder. Give me an HTML file or a web address.": "{name}はフォルダです。HTMLファイルかWebアドレスを指定してください。",
   "{name} is not a folder I can read.": "{name}は読み取れるフォルダではありません。",
   "{name} is not a web page (it looks like a binary file).": "{name}はWebページではありません（バイナリファイルのようです）。",
   "{place} after {n} character|{place} after {n} characters": {
@@ -165,6 +170,7 @@
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": "取得するのは、入力したアドレスと、そのページが指定する画像とアイコンだけです。それ以外は取得しません。",
   "Open the page by its address to check the icon.": "アイコンを確認するには、ページをアドレスで開いてください。",
   "Open the page by its address to see the picture.": "画像を見るには、ページをアドレスで開いてください。",
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": "ドロップされた{count}件のうち、最初の{name}を開きました。Just Peekで一度に表示できるのは1ページです。",
   "or the address of a local server": "またはローカルサーバーのアドレス",
   "page: {url}": "ページ：{url}",
   "Pages on this computer only": "このコンピュータ上のページのみ",

@@ -5,7 +5,7 @@ The cards are drawn on your own machine. What goes online is a plain read of the
 pictures that page itself names. The one other download: installed from npm, the command line gets Electron
 once, from Electron's release page on GitHub, the first time it saves PNG pictures.
 
-Built with kit 1.5.2, the PonderDev kit.
+Built with kit 1.9.0, the PonderDev kit.
 
 ## The window
 
@@ -43,14 +43,15 @@ the short version; `SWITCHES.md` lists every open choice and how to flip it.
 ### The network, exactly
 
 This is the one tool in the family that fetches. It fetches the address you give and the picture and icon that
-page names, with a plain GET: no cookies, no referrer, no accounts, no updates, no third party. A page on a
+page names, with a plain GET: no cookies, no referrer, no accounts, no updates. The picture and icon come from
+whatever site they are on, which can be another one; nothing else is contacted. A page on a
 public host cannot send it to a private address. The window's page cannot make a request itself: it hands the
 address to the app's main process, which hands it to the engine (`src/net.cjs`, the only file that fetches
 pages and pictures). An address typed into the window is only passed on once it is plainly a web address, so a path
 on your computer typed there is refused rather than read; a page on your computer goes in by dropping or
 choosing it.
 
-One other file goes online, `src/own-electron.cjs`, and only for the command line installed from npm, which
+One other file goes online, `src/kit/own-electron.cjs`, and only for the command line installed from npm, which
 comes without Electron (the program that draws PNG pictures). The first time it saves PNG pictures it
 downloads Electron from `github.com/electron/electron/releases`, once for each Electron version, checks the
 file against a SHA-256 pinned in the package and keeps it in your user cache folder. Nothing about you or the

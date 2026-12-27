@@ -391,3 +391,42 @@ test('a short title is whole on every card, on a narrow Discord card without a p
   assert.ok(Number(col[1]) >= c.title.widths[0] + 12, 'the column holds the title with room to spare');
   assert.ok(width >= 24 + [...'Discord, light: a preview, drawn by Just Peek'].length * 11 * 0.6, 'the picture is wide enough for its caption in a wide font');
 });
+
+test('on a development server a live og:url for the same path is right; another path is still said', () => {
+  const found = (pageUrl, url) => ids(plan.findWarnings(plan.parseHead(page({ url })), { source: 'url', pageUrl, url: pageUrl, cards: [] })).filter((i) => i.startsWith('og-url'));
+  for (const here of ['http://localhost:3000/a', 'http://127.0.0.1:8080/a', 'http://192.168.1.5/a', 'http://[::1]:4000/a', 'http://my-mac.local/a', 'http://app.localhost/a']) {
+    assert.deepEqual(found(here, 'https://example.com/a'), [], here);
+    assert.deepEqual(found(here, 'https://example.com/b'), ['og-url-elsewhere'], here);
+  }
+  assert.deepEqual(found('http://localhost:3000/a', 'http://localhost:4000/a'), ['og-url-elsewhere'], 'two local addresses are two places');
+  assert.deepEqual(found('https://staging.example.org/a', 'https://example.com/a'), ['og-url-elsewhere']);
+});
+
+test('a picture too small for the large card on Facebook, LinkedIn or X says so', () => {
+  const small = (w, h, extra = {}) => {
+    const meta = plan.parseHead(page(extra));
+    const ctx = { image: loaded(w, h), dark: 'light', url: 'https://example.com/page' };
+    return plan.findWarnings(meta, { ...ctx, cards: plan.buildCards(meta, ctx) }).filter((x) => /too small for the large card/.test(x.message)).map((x) => x.platform);
+  };
+  assert.deepEqual(small(400, 400), ['facebook', 'linkedin'], '400 square is large on X (300 by 157), small on the other two');
+  assert.deepEqual(small(250, 250), ['x', 'facebook', 'linkedin']);
+  assert.deepEqual(small(250, 250, { card: 'summary' }), ['facebook', 'linkedin'], 'a page that asks X for the small card is not told off');
+  assert.deepEqual(small(1200, 630, { card: null }), [], 'a big picture is not the reason X draws it small');
+  assert.deepEqual(small(1200, 630), []);
+});
+
+test('number codes 128 to 159 and codes without a semicolon read as a browser reads them', () => {
+  const m = plan.parseHead('<head><title>It&#146;s &#147;new&#x94; &#150; &#X80;5 &copy 2020 &copy2021 it&#39s &ampx &nosuch</title><meta property="og:description" content="A &amp B &lt C &#8217"><link rel="canonical" href="https://x.test/?a=1&copy=2&lt3=4&amp=5"></head>');
+  assert.equal(m.title, 'It\u2019s \u201cnew\u201d \u2013 \u20ac5 \u00a9 2020 \u00a92021 it\'s &x &nosuch');
+  assert.equal(m.og.description, 'A & B < C \u2019');
+  assert.equal(m.canonical, 'https://x.test/?a=1&copy=2&lt3=4&amp=5', 'an address keeps its own parameters');
+});
+
+test('a stray quote in one tag neither hides the tags after it nor takes their text, as in a browser', () => {
+  const og = '<meta property="og:title" content="Real title"><meta property="og:image" content="c.png">';
+  for (const stray of ['<meta name="viewport" content="width=device-width, initial-scale=1"">', '<meta name="description" content="Our 12" pizzas">', '<link rel="stylesheet" href="a.css"">', "<meta name=x content='it's'>"]) {
+    const m = plan.parseHead(`<head>${stray}${og}</head>`);
+    assert.deepEqual([m.title, m.og.title, m.og.image], [null, 'Real title', 'c.png'], stray);
+  }
+  assert.equal(plan.parseHead('<head><meta property="og:title" content = "a > b"></head>').og.title, 'a > b');
+});

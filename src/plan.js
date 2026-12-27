@@ -530,37 +530,54 @@ const ENTITIES = {
   zscr: "\u{1d4cf}", zwj: "\u200d", zwnj: "\u200c",
 };
 
-function decodeEntities(s) {
-  return String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (all, body) => {
-    if (body[0] === '#') {
-      const n = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+// The HTML standard's table for the number codes 128 to 159, which mean Windows-1252's characters; '.' stays as it is.
+const CP1252 = '\u20ac.\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152.\u017d..\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153.\u017e\u0178';
+// The names the standard also reads without a semicolon.
+const BARE = new Set(('AElig AMP Aacute Acirc Agrave Aring Atilde Auml COPY Ccedil ETH Eacute Ecirc Egrave Euml GT Iacute Icirc Igrave Iuml LT Ntilde Oacute Ocirc Ograve Oslash Otilde Ouml QUOT REG THORN Uacute Ucirc Ugrave Uuml Yacute '
+  + 'aacute acirc acute aelig agrave amp aring atilde auml brvbar ccedil cedil cent copy curren deg divide eacute ecirc egrave eth euml frac12 frac14 frac34 gt iacute icirc iexcl igrave iquest iuml laquo lt macr micro middot nbsp not ntilde '
+  + 'oacute ocirc ograve ordf ordm oslash otilde ouml para plusmn pound quot raquo reg sect shy sup1 sup2 sup3 szlig thorn times uacute ucirc ugrave uml uuml yacute yen yuml').split(' '));
+
+/** `inText` is for the words of a title; in an attribute a bare name run into more letters is part of an address. */
+function decodeEntities(s, inText = false) {
+  return String(s).replace(/&(?:#(x[0-9a-f]+|\d+);?|([a-z][a-z0-9]*)(;|=?))/gi, (all, number, name, after) => {
+    if (number) {
+      const n = number[0] === 'x' || number[0] === 'X' ? parseInt(number.slice(1), 16) : parseInt(number, 10);
       if (!Number.isFinite(n) || n < 1 || n > 0x10ffff || (n >= 0xd800 && n < 0xe000)) return '';
-      return String.fromCodePoint(n);
+      return n >= 128 && n < 160 && CP1252[n - 128] !== '.' ? CP1252[n - 128] : String.fromCodePoint(n);
     }
-    return Object.prototype.hasOwnProperty.call(ENTITIES, body) ? ENTITIES[body] : all;
+    if (after === ';' && Object.prototype.hasOwnProperty.call(ENTITIES, name)) return ENTITIES[name];
+    if (!inText && after) return all;
+    // The longest such name the run starts with, as a browser takes it in text.
+    let end = name.length;
+    while (end > 1 && !BARE.has(name.slice(0, end))) end--;
+    if (!BARE.has(name.slice(0, end)) || (!inText && end < name.length)) return all;
+    return ENTITIES[name.slice(0, end)] + name.slice(end) + after;
   });
 }
 
-function clean(s) {
+function clean(s, inText = false) {
   if (s == null) return null;
-  const t = decodeEntities(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
+  const t = decodeEntities(s, inText).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
   return t || null;
 }
 
 /**
- * The end of the tag that opens at `from` (the index just past its closing >), or -1. A quoted value
- * is one unit, so a > inside it ends nothing; a quote that never closes is taken as a plain character.
- * One pass, so a stray quote cannot make later tags rescan the page.
+ * The end of the tag that opens at `from` (the index just past its closing >), or -1. As in a browser, a quote
+ * opens a value only straight after an =; anywhere else it is a plain character. A quoted value is one unit, so
+ * a > inside it ends nothing; a quote that never closes is taken as a plain character. One pass, so a stray
+ * quote cannot make later tags rescan the page.
  */
 function tagEnd(text, from) {
   let i = from;
+  let value = false; // only space since an =
   while (i < text.length) {
     const c = text[i];
     if (c === '>') return i + 1;
-    if (c === '"' || c === "'") {
+    if (value && (c === '"' || c === "'")) {
       const close = text.indexOf(c, i + 1);
-      if (close >= 0) { i = close + 1; continue; }
+      if (close >= 0) { i = close + 1; value = false; continue; }
     }
+    value = c === '=' || (value && /\s/.test(c));
     i++;
   }
   return -1;
@@ -665,7 +682,7 @@ function parseHead(html, { base = null } = {}) {
   const read = (region, fromBody) => {
     const seen = (key) => { found.add(key); if (!fromBody) inHead.add(key); };
     const titleMatch = titleOf(region);
-    if (titleMatch && meta.title == null) { meta.title = clean(titleMatch[1]); if (meta.title) seen('title'); }
+    if (titleMatch && meta.title == null) { meta.title = clean(titleMatch[1], true); if (meta.title) seen('title'); }
     const tags = tagsOf(region, 'meta|link').map((t) => t.text);
     for (const tag of tags) {
       const a = parseAttrs(tag);
@@ -725,7 +742,8 @@ function imageRef(meta, base, prefer = 'og') {
   for (const [source, declared] of order) {
     if (declared) {
       const absolute = isAbsoluteHttp(declared) || /^\/\//.test(declared);
-      return { source, declared, relative: !absolute, url: resolveUrl(declared, meta.base || base) };
+      // With no page address to take a scheme from, //host/x is https.
+      return { source, declared, relative: !absolute, url: resolveUrl(declared, meta.base || base) || (/^\/\//.test(declared) ? resolveUrl(`https:${declared}`) : null) };
     }
   }
   return null;
@@ -1102,7 +1120,9 @@ function findWarnings(meta, ctx = {}) {
   if (meta.og.url && ctx.pageUrl && !isFile && platforms.some((id) => ['facebook', 'linkedin', 'whatsapp'].includes(id))) {
     const here = addressKey(ctx.pageUrl);
     const named = addressKey(meta.og.url, ctx.pageUrl);
-    if (here && named && (here.host !== named.host || here.path !== named.path)) {
+    // A development server's og:url rightly names the live site, so there only the path has to agree.
+    const moved = here && named && here.host !== named.host && !(isLocalHost(here.host) && !isLocalHost(named.host));
+    if (here && named && (moved || here.path !== named.path)) {
       add('og-url-elsewhere', 'problem', null, planWords.t('og:url points at another page ({address}). Facebook and LinkedIn follow it, so a share of this page shows and links that page instead.', { address: meta.og.url }), { fix: planWords.t("Make og:url this page's own address.") });
     } else if (here && named && here.query.length && here.query.join('&') !== named.query.join('&')) {
       add('og-url-drops-query', 'warn', null, planWords.t('og:url leaves out what this address has after the question mark ({query}). Facebook and LinkedIn follow og:url, so if that part changes what the page shows, a share lands on the page without it.', { query: here.query.join('&') }), { fix: planWords.t('Put it in og:url, or share the address without it.') });
@@ -1154,10 +1174,9 @@ function findWarnings(meta, ctx = {}) {
         const card = cards.find((c) => c.platform === id && c.image);
         if (card && card.image.scale !== 'ok') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}, smaller than the {box} px {platform} draws it at, so it will look soft.', { w, h, box: card.image.box.w, platform: label(id) }), { fix: planWords.t('Make it {w} by {h}.', { w: rules.rec.w, h: rules.rec.h }) });
         if (card && card.image.lostPercent >= 15) add('image-ratio', 'warn', id, planWords.t('{platform} crops the picture to {ratio}:1 and will cut away about {percent}% of it.', { platform: label(id), ratio: card.image.ratio, percent: card.image.lostPercent }), { fix: planWords.t('Keep the important part in the middle, or make it {w} by {h}.', { w: rules.rec.w, h: rules.rec.h }) });
-        if (!card && ['x', 'facebook', 'linkedin'].includes(id)) {
-          const hereCard = cards.find((c) => c.platform === id);
-          if (hereCard && hereCard.layout === 'small') add('image-small', 'warn', id, planWords.t('The image is {w} by {h}: too small for the large card on {platform}, so it gets the small one.', { w, h, platform: label(id) }), { fix: planWords.t('Make it {w} by {h}.', { w: rules.rec.w, h: rules.rec.h }) });
-        }
+        // Facebook and LinkedIn draw the small card only for size; X also when the page does not ask for the large one.
+        const tooSmall = id !== 'x' || (meta.twitter.card !== 'summary' && card && (card.image.fromW < p.specs.largeMin.w || card.image.fromH < p.specs.largeMin.h));
+        if (card && card.layout === 'small' && tooSmall && ['x', 'facebook', 'linkedin'].includes(id)) add('image-small', 'warn', id, planWords.t('The image is {w} by {h}: too small for the large card on {platform}, so it gets the small one.', { w, h, platform: label(id) }), { fix: planWords.t('Make it {w} by {h}.', { w: rules.rec.w, h: rules.rec.h }) });
       }
       if (rules.maxBytes && bytes && bytes > rules.maxBytes) {
         const hard = rules.maxHard !== false;
@@ -1238,6 +1257,13 @@ function isPrivateAddress(ip) {
     return false;
   }
   return true; // not an address at all: do not trust it
+}
+
+/** A host (with or without a port) that is this computer or a private network's. */
+function isLocalHost(host) {
+  const name = String(host).replace(/:\d+$/, '');
+  if (/^(\d+\.){3}\d+$|^\[/.test(name)) return isPrivateAddress(name);
+  return /(^|\.)(localhost|local)$/.test(name);
 }
 
 /*

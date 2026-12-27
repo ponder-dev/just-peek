@@ -65,15 +65,15 @@ test('--describe is the shared schema, matches --help, and declares the network 
   assert.ok(d.guarantees.some((g) => /no platform logo/.test(g)));
 });
 
-test('the network is in two files: net.cjs for pages, own-electron.cjs for getting Electron once', () => {
+test('the network is in two files: net.cjs for pages, kit/own-electron.cjs for getting Electron once', () => {
   const NET = /\bfetch\s*\(|XMLHttpRequest|\bWebSocket\b|EventSource|sendBeacon|require\(\s*['"](?:node:)?(?:http|https|net|tls|dgram)['"]\s*\)|from\s+['"](?:node:)?(?:http|https|net|tls|dgram)['"]/;
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'kit' && d.endsWith('renderer') ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]));
   const src = path.join(__dirname, '..', 'src');
   const hits = walk(src).filter((f) => /\.(js|cjs|mjs|html)$/.test(f) && NET.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(src, f));
-  assert.deepEqual(hits, ['net.cjs', 'own-electron.cjs']);
+  assert.deepEqual(hits, [path.join('kit', 'own-electron.cjs'), 'net.cjs']);
   // The Electron download never carries a page address or anything about the person, and nothing in it loads a page.
-  const own = fs.readFileSync(path.join(src, 'own-electron.cjs'), 'utf8');
-  assert.ok(!/require\(['"]\.\/(?:net|engine|plan)/.test(own));
+  const own = fs.readFileSync(path.join(src, 'kit', 'own-electron.cjs'), 'utf8');
+  assert.ok(!/require\(['"]\.\.?\/(?:net|engine|plan)/.test(own));
   assert.equal(JSON.parse(fs.readFileSync(path.join(src, 'electron-pins.json'), 'utf8')).version, require('../package.json').devDependencies.electron);
 });
 
@@ -139,4 +139,14 @@ test('the same page gives the same cards twice', () => {
   const a = JSON.parse(run([file, '--json']).stdout.split('\n')[0]);
   const b = JSON.parse(run([file, '--json']).stdout.split('\n')[0]);
   assert.deepEqual(a, b);
+});
+
+test('wherever the network is described, it says pictures and icons come from whatever site they are on', () => {
+  const root = path.join(__dirname, '..');
+  const said = { '--help': run(['--help']).stdout, '--describe': JSON.parse(run(['--describe']).stdout).network.scope };
+  for (const f of ['README.md', 'agents/skills/justpeek/SKILL.md', 'CONTRACT.md', 'SWITCHES.md', 'THIRD-PARTY-NOTICES.md']) said[f] = fs.readFileSync(path.join(root, f), 'utf8');
+  for (const [where, text] of Object.entries(said)) {
+    assert.ok(!/no\s+other\s+site|no\s+third\s+party,|no\s+analytics,\s+no\s+third\s+party/i.test(text), `${where} says no other site is contacted`);
+    assert.match(text, /whatever\s+site/i, where);
+  }
 });

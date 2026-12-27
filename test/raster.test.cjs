@@ -51,7 +51,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const http = require('node:http');
 const zlib = require('node:zlib');
-const own = require('../src/own-electron.cjs');
+const own = require('../src/kit/own-electron.cjs');
 
 function tinyZip(name, body) {
   const n = Buffer.from(name); const raw = Buffer.from(body); const z = zlib.deflateRawSync(raw); const crc = zlib.crc32(raw);

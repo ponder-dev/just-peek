@@ -16,6 +16,7 @@ const path = require('node:path');
 
 const plan = require('./plan.js');
 const engine = require('./engine.cjs');
+const { switchOn } = require('./kit/options.cjs');
 
 const VERSION = require('../package.json').version;
 
@@ -76,12 +77,13 @@ function parseArgs(argv) {
       if (next === undefined || next === '' || next.startsWith('-')) throw new UsageError(`${flag} needs a value.`);
       return next;
     };
+    const on = () => switchOn(flag, inline, UsageError);
     switch (flag) {
       case '-o': case '--out': case '--export': parsed.export = value(); break;
-      case '--dry-run': parsed.dryRun = true; break;
-      case '--solid-only': parsed.solidOnly = true; break;
-      case '--twitter-image': parsed.twitterImage = true; break;
-      case '--no-twitter-image': parsed.twitterImage = false; break;
+      case '--dry-run': parsed.dryRun = on(); break;
+      case '--solid-only': parsed.solidOnly = on(); break;
+      case '--twitter-image': parsed.twitterImage = on(); break;
+      case '--no-twitter-image': parsed.twitterImage = on() ? false : null; break;
       case '--as': parsed.as = value().trim().toLowerCase(); break;
       case '--site': {
         const given = value();
@@ -91,13 +93,15 @@ function parseArgs(argv) {
         break;
       }
       case '--platform': parsed.platforms = value().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean); break;
-      case '--dark': parsed.dark = true; break;
-      case '--light': parsed.light = true; break;
+      case '--dark': parsed.dark = on(); break;
+      case '--light': parsed.light = on(); break;
       case '--format': parsed.format = value().toLowerCase(); break;
-      case '--no-fetch': parsed.noFetch = true; break;
-      case '--json': parsed.json = true; break;
-      case '--progress': parsed.progress = true; break;
-      case '--quiet': parsed.quiet = true; break;
+      case '--no-fetch': parsed.noFetch = on(); break;
+      case '--json': parsed.json = on(); break;
+      case '--progress': parsed.progress = on(); break;
+      case '--quiet': parsed.quiet = on(); break;
+      // Answered before this, unless written as off.
+      case '-h': case '--help': case '-V': case '--version': case '--describe': on(); break;
       default:
         if (flag.startsWith('-') && flag !== '-') throw new UsageError(`I do not know the option ${flag}.`);
         parsed.inputs.push(flag);
@@ -164,7 +168,7 @@ function say(parsed, text) {
 
 const TAGS_WANTED = ['title', 'description', 'og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'canonical', 'icon'];
 
-const running = { ctl: null, signal: null, long: false, page: null };
+const running = { ctl: null, signal: null, long: false, page: null, writing: false };
 
 /* --- the one command --------------------------------------------------- */
 
@@ -193,12 +197,12 @@ function readList(file) {
 const isListFile = (input) => /\.txt$/i.test(input) && fs.existsSync(input) && fs.statSync(input).isFile();
 
 async function preview(parsed) {
-  const input = parsed.inputs[0];
+  const input = engine.pageIn(parsed.inputs[0]);
   if (parsed.export && fs.existsSync(parsed.export) && !fs.statSync(parsed.export).isDirectory()) {
     throw new UsageError(`${path.basename(parsed.export)} is a file, not a folder. Choose a folder for -o.`);
   }
   if (isListFile(input)) {
-    const list = readList(input);
+    const list = readList(input).map(engine.pageIn);
     running.long = true;
     return previewMany(parsed, list);
   }
@@ -228,8 +232,8 @@ async function previewMany(parsed, list) {
       if (err.cancelled || running.signal) throw err;
       failed++;
       const code = ['missing', 'not-html', 'unreadable', 'offline', 'fetch-failed', 'blocked', 'too-big', 'export-failed', 'usage'].includes(err.code) ? err.code : 'failed';
-      report.error(code, sentence(err), { input: entry });
-      process.stderr.write(`${code}: ${shown(entry)}: ${sentence(err)}\n`);
+      report.error(code, sentence(err), { input: engine.hidden(entry) });
+      process.stderr.write(`${code}: ${shown(engine.hidden(entry))}: ${sentence(err)}\n`);
     }
   }
   running.page = null;
@@ -243,7 +247,7 @@ async function previewMany(parsed, list) {
 function sharedPictures(parsed, images, pages) {
   const shared = [...images.entries()].filter(([, who]) => who.length > 1);
   if (!shared.length) return;
-  const warnings = shared.map(([url, who]) => ({
+  const warnings = shared.map(([asked, who]) => [engine.hidden(asked), who]).map(([url, who]) => ({
     code: 'shared-image', id: 'shared-image', severity: 'warn', platform: null, image: url, pages: who,
     message: `${who.length} of the ${pages} pages name the same picture (${url}), so they will all look the same when shared.`,
     fix: 'Give each page its own picture, at least the ones that are shared most.',
@@ -266,7 +270,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
   const onProgress = reporter(parsed);
   const dark = parsed.dark && !parsed.light ? 'dark' : parsed.light && !parsed.dark ? 'light' : 'both';
   const writing = !!folder && !parsed.dryRun;
-  say(parsed, `${label ? `[${label}] ` : ''}Looking at ${shown(input)}`);
+  say(parsed, `${label ? `[${label}] ` : ''}Looking at ${shown(engine.hidden(input))}`);
   let look;
   try {
     look = await engine.look(input, { platforms: parsed.platforms, dark, keepImage: writing, fetch: !parsed.noFetch, solidOnly: parsed.solidOnly || undefined, twitterImage: parsed.twitterImage === null ? undefined : parsed.twitterImage, as: parsed.as, site: parsed.sites.length ? parsed.sites : undefined, onProgress, ctl: running.ctl });
@@ -276,8 +280,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
   }
 
   if (images && look.image && look.image.url) {
-    const key = look.image.url;
-    images.set(key, [...(images.get(key) || []), input]);
+    images.set(look.imageKey, [...(images.get(look.imageKey) || []), engine.hidden(input)]);
   }
   let exported = null;
   let planned = null;
@@ -287,6 +290,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
     planned = engine.planExport(look, where, { format: parsed.format });
   } else if (writing) {
     say(parsed, `Writing the cards into ${folder}`);
+    running.writing = true;
     try {
       // One plain line, on stderr only, before Electron is downloaded for the first time; nothing under --quiet or --json.
       // --no-fetch means no network at all, so nothing is downloaded either.
@@ -313,14 +317,14 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
     // A card written as an SVG because it could not be drawn as a PNG is not a whole success for this page.
     ok: !(exported && exported.skipped.length),
     tool: 'justpeek', version: VERSION,
-    action: 'look', input,
+    action: 'look', input: engine.hidden(input),
     url: look.source.url, finalUrl: look.source.finalUrl, file: look.source.file, as: look.source.as,
     title: look.meta.og.title || look.meta.title, description: look.meta.og.description || look.meta.description,
     image: img ? { url: img.url, declared: img.declared, loaded: img.loaded, width: img.width, height: img.height, bytes: img.bytes, format: img.format, relative: img.relative, alt: look.meta.og.imageAlt || look.meta.twitter.imageAlt || null, transparent: img.transparent ? Math.round(img.transparent.share * 1000) / 1000 : null } : null,
     favicon: look.favicon ? { url: look.favicon.url, loaded: !!look.favicon.loaded } : null,
     fetched: look.fetched,
     tags: { found: look.meta.tagsFound, missing },
-    cards: look.cards.map((c) => ({ key: c.key, platform: c.platform, theme: c.theme, layout: c.layout, titleCut: c.title.cut, descriptionCut: !!(c.description && c.description.cut), close: !!c.close, closeNote: c.closeNote || null })),
+    cards: look.cards.map((c) => ({ key: c.key, platform: c.platform, theme: c.theme, layout: c.layout, titleCut: c.title.cut, descriptionCut: !!(c.description && c.description.cut), close: !!c.close, closeNote: c.closeNote || null, notes: c.notes || [], lostPercent: c.image ? c.image.lostPercent : 0 })),
     outputs: written.map((f) => ({ path: f.file, kind: 'card', platform: f.platform, theme: f.theme, format: f.format, bytes: f.bytes })),
     dryRun: !!parsed.dryRun,
     warnings: look.warnings.map((w) => ({ code: w.id, ...w })), problems, warns,
@@ -328,7 +332,7 @@ async function previewOne(parsed, input, { folder, images = null, label = null }
   });
   if (exported && exported.skipped.length) {
     const n = exported.skipped.filter((s) => s.platform).length;
-    report.error('export-failed', `No PNG could be drawn here, so ${many(n, 'card')} ${n === 1 ? 'was' : 'were'} written as SVG instead. Install the app, or use --format svg.`, { input });
+    report.error('export-failed', `No PNG could be drawn here, so ${many(n, 'card')} ${n === 1 ? 'was' : 'were'} written as SVG instead. Install the app, or use --format svg.`, { input: engine.hidden(input) });
     // The drawing step's own reason, said once, so a failure is never just "could not be drawn".
     const reason = ((exported.skipped.find((s) => s.reason && s.reason !== 'no-rasteriser') || {}).reason || '').split('\n')[0].slice(0, 300);
     if (!parsed.quiet) process.stderr.write(`export-failed: PNG could not be drawn${reason ? ` (${reason})` : ''}; SVG written instead.\n`);
@@ -344,22 +348,37 @@ function humanReport(look, exported, problems, warns, planned) {
   out.push(`  title:       ${shown(meta.og.title || meta.title || '(none)')}`);
   out.push(`  description: ${shown(meta.og.description || meta.description || '(none)')}`);
   const img = look.image;
-  out.push(`  image:       ${img ? `${shown(img.url || img.declared)}${img.loaded ? ` (${img.width} by ${img.height} ${img.format}, ${img.bytes} bytes)` : ' (did not load)'}` : '(none)'}`);
+  const named = img ? null : plan.imageRef(meta, null);
+  const unread = named ? `${shown(named.url || named.declared)} (${plan.isAbsoluteHttp(named.url) ? 'online, not fetched' : 'not read'})` : '(none)';
+  out.push(`  image:       ${img ? `${shown(img.url || img.declared)}${img.loaded ? ` (${img.width} by ${img.height} ${img.format}, ${img.bytes} bytes)` : ' (did not load)'}` : unread}`);
+  const alt = meta.og.imageAlt || meta.twitter.imageAlt;
+  if (alt) out.push(`  The picture's description: "${shown(alt)}"`);
   if (look.fetched.length) out.push(`  fetched:     ${many(look.fetched.length, 'thing')} from ${[...new Set(look.fetched.map((f) => { try { return new URL(f.url).host; } catch (e) { return f.url; } }).filter(Boolean))].map(shown).join(', ')}, ${look.options.as === 'each' ? "each place's cards as its own crawler" : look.options.as === 'plain' ? 'as Just Peek' : `as ${look.options.as}'s crawler`}`);
   else out.push('  fetched:     nothing (a local file)');
   // The places that are a close guess, not checked against the real app: said by name, one line per sentence.
   const guessed = new Map();
   for (const c of look.cards) if (c.close && c.closeNote) guessed.set(c.closeNote, [...(guessed.get(c.closeNote) || []).filter((l) => l !== c.label), c.label]);
   for (const [note, labels] of guessed) out.push(`  close:       ${labels.join(', ')}: ${note}`);
+  // What the window says under each place's cards. A crop of 15 percent or more is already a warning below.
+  const under = new Map();
+  for (const c of look.cards) {
+    const lost = c.image ? c.image.lostPercent : 0;
+    const cropped = lost > 0 && lost < 15 ? [`The picture is cropped to fit; about ${lost} percent is lost.`] : [];
+    for (const note of [...cropped, ...(c.notes || []).filter((n) => n !== c.closeNote)]) under.set(note, (under.get(note) || new Set()).add(c.label));
+  }
+  for (const [note, labels] of under) out.push(`  cards:       ${[...labels].join(', ')}: ${shown(note)}`);
   out.push('');
   if (!look.warnings.length) out.push('Nothing to fix.');
   else {
     out.push(`${many(problems, 'problem')}, ${many(warns, 'warning')}, ${many(look.warnings.length - problems - warns, 'note')}:`);
-    for (const w of look.warnings) out.push(`  ${w.severity === 'problem' ? 'PROBLEM' : w.severity === 'warn' ? 'warn   ' : 'note   '} ${w.platform ? `[${w.platform}] ` : ''}${shown(w.message)}${w.fix ? ` ${shown(w.fix)}` : ''}`);
+    for (const w of look.warnings) out.push(`  ${w.severity === 'problem' ? 'PROBLEM' : w.severity === 'warn' ? 'warn   ' : 'note   '} ${w.platform ? `[${w.platform}] ` : ''}${shown(w.message)}${w.fix ? ` ${shown(w.fix)}` : ''}${w.family === 'icons' ? ' Make them with Just Icons.' : ''}`);
   }
   if (exported) {
     out.push('');
     out.push(`${many(exported.files.length, 'card')} written to ${shown(exported.folder)}`);
+    // A name already taken got a number: said by name, or the old pictures pass for the new ones.
+    const renamed = exported.files.map((f) => path.basename(f.file)).filter((n, i) => n !== `${exported.files[i].platform}-${exported.files[i].theme}.${exported.files[i].format}`);
+    if (renamed.length) out.push(`Files with their usual names were already there and were kept, so the new ones are: ${shown(renamed.join(', '))}`);
   }
   if (planned) {
     out.push('');
@@ -394,8 +413,9 @@ Options
 ${optionLines()}
 
 The network. For a web address it fetches that one address, and then only the
-image and icon the page itself names. No cookies, no accounts, nothing sent
-about you, no other site, no update check. A local file never touches the
+image and icon the page itself names, on whatever site they are (which can be
+another one). No cookies, no accounts, nothing sent about you, nothing else
+contacted, no update check. A local file never touches the
 network for the page. What it fetched is listed in the result.
 One other download: installed from npm, the first PNG export gets Electron to
 draw with, once, from Electron's release page on GitHub. --no-fetch stops it.
@@ -419,10 +439,10 @@ function describe() {
     job: 'See how a link or a web page will look when shared on chat apps, social sites and search, and what to fix.',
     network: {
       fetches: true,
-      scope: 'the address you give, and the images and icons that page itself names; nothing else',
+      scope: 'the address you give, and the images and icons that page itself names, on whatever site they are; nothing else',
       local: 'a local file never touches the network for the page; the one exception is the first PNG export from an npm install fetching Electron, which --no-fetch stops; --no-fetch refuses any request',
       file: 'src/net.cjs',
-      electron: 'the one other download: installed from npm, the first PNG export fetches Electron once from github.com/electron/electron/releases (src/own-electron.cjs), checks it against a pinned SHA-256 and keeps it in your user cache folder; never with --no-fetch',
+      electron: 'the one other download: installed from npm, the first PNG export fetches Electron once from github.com/electron/electron/releases (src/kit/own-electron.cjs), checks it against a pinned SHA-256 and keeps it in your user cache folder; never with --no-fetch',
     },
     accepts: { mediaTypes: ['text/html', 'text/uri-list', 'text/plain'], extensions: ['.html', '.htm', '.xhtml', '.txt'], urls: ['http', 'https'] },
     emits: { mediaTypes: ['image/png', 'image/svg+xml'], extensions: ['.png', '.svg'] },
@@ -453,7 +473,7 @@ function describe() {
     },
     exitCodes: EXIT,
     guarantees: [
-      'for a page, fetches only the address given and the images and icons that page names, over http or https, and lists each',
+      'for a page, fetches only the address given and the images and icons that page names (on whatever site they are), over http or https, and lists each',
       'never follows a public page to a private or local address',
       'a local file never touches the network for the page; the one exception is the first PNG export from an npm install fetching Electron, which --no-fetch stops',
       'nothing is written unless -o is given, and then only into that folder; --dry-run writes nothing at all',
@@ -477,7 +497,8 @@ function sentence(err) {
 }
 
 async function main(argv) {
-  const early = flagsPart(argv);
+  // A switch that is on, alone or written =true, the way parseArgs reads it.
+  const early = flagsPart(argv).map((a) => a.replace(/^(--[a-z-]+)=(true|yes|on|1)$/i, '$1'));
   if (early.includes('--help') || early.includes('-h')) { process.stdout.write(`${helpText()}\n`); return 0; }
   if (early.includes('--version') || early.includes('-V')) { process.stdout.write(`${VERSION}\n`); return 0; }
   if (early.includes('--describe')) { process.stdout.write(`${JSON.stringify(describe(), null, 2)}\n`); return 0; }
@@ -500,7 +521,9 @@ async function main(argv) {
   } catch (err) {
     if (err.cancelled || running.signal) {
       exit = running.signal || 130;
-      report.error('cancelled', 'Stopped.');
+      const stopped = running.writing || report.counts.results ? 'Stopped.' : 'Stopped. Nothing was kept.';
+      report.error('cancelled', stopped);
+      process.stderr.write(`${stopped}\n`);
     } else if (err instanceof UsageError || err.code === 'usage') {
       exit = 2;
       report.error(err.code === 'offline' ? 'offline' : 'usage', err.message);

@@ -15,6 +15,7 @@ const plan = require('./plan.js');
 const cards = require('./cards.js');
 const net = require('./net.cjs');
 const switches = require('./switches.js');
+const { hideSecrets } = require('./kit/secrets.cjs');
 
 const VERSION = require('../package.json').version;
 const WHOLE_LOOK_MS = 30000;
@@ -94,12 +95,54 @@ function control() {
 
 function stopped() { return fail('cancelled', say().t('Stopped.'), { cancelled: true }); }
 
+/* ------------------------------------------------------------------ secrets */
+
+/** An address as it may be shown: no password or token in it. Decided on the text alone, no file is asked about. */
+const shownAddress = (s) => (/^\/\//.test(s) ? hideSecrets(`https:${s}`).slice(6) : hideSecrets(s));
+/** The same for what a person typed, which may be a file's path (something on disk): that is left alone. */
+const hidden = (s) => (!s || fs.existsSync(s) ? s : shownAddress(s));
+
+// The names a look keeps addresses under.
+const ADDRESS_KEYS = /^(input|url|finalUrl|redirects|declared|href|canonical|image|favicon|faviconDeclared|manifest|base|ogImage|twImage)$/;
+
+/**
+ * For what leaves a look: finds each address in `raw` that has something to hide, and returns a function
+ * that copies a result with those replaced wherever they are said, messages included.
+ */
+function scrubber(raw, pageUrl) {
+  const pairs = new Map();
+  const find = (v, key) => {
+    if (typeof v === 'string') { if (ADDRESS_KEYS.test(key) && shownAddress(v) !== v) pairs.set(v, shownAddress(v)); }
+    else if (v && !Buffer.isBuffer(v)) for (const [k, x] of Object.entries(v)) find(x, Array.isArray(v) ? key : k);
+  };
+  find(raw, '');
+  // A warning quotes the page address's own parameters without the rest of it.
+  if (pageUrl) for (const [k, v] of new URL(pageUrl).searchParams) if (hideSecrets(`?${k}=${v}`) !== `?${k}=${v}`) pairs.set(`${k}=${v}`, hideSecrets(`?${k}=${v}`).slice(1));
+  const list = [...pairs].sort((a, b) => b[0].length - a[0].length);
+  const copy = (v) => {
+    if (typeof v === 'string') return list.reduce((s, [from, to]) => s.split(from).join(to), v);
+    if (!v || typeof v !== 'object' || Buffer.isBuffer(v)) return v;
+    return Array.isArray(v) ? v.map(copy) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)]));
+  };
+  return list.length ? copy : (v) => v;
+}
+
 /* ------------------------------------------------------------- picture headers */
+
+/** Does an Exif block (from its TIFF header on) say the picture is shown on its side: orientation 5 to 8? */
+function onItsSide(t) {
+  const le = t.toString('latin1', 0, 2) === 'II';
+  const u16 = (at) => (at + 2 > t.length ? 0 : le ? t.readUInt16LE(at) : t.readUInt16BE(at));
+  if (t.length < 8) return false;
+  const ifd = le ? t.readUInt32LE(4) : t.readUInt32BE(4);
+  for (let i = 0; i < u16(ifd); i++) if (u16(ifd + 2 + i * 12) === 0x112) return u16(ifd + 10 + i * 12) >= 5 && u16(ifd + 10 + i * 12) <= 8;
+  return false;
+}
 
 /**
  * Format and size from the first bytes of a picture, without decoding it.
- * Returns null when the bytes are not a picture this knows. JPEG sizes are as
- * stored, before any rotation the camera asked for.
+ * Returns null when the bytes are not a picture this knows. JPEG and AVIF sizes
+ * are as shown, after any turn the camera or the file asked for.
  */
 function readImageInfo(buf) {
   if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
@@ -126,6 +169,7 @@ function readImageInfo(buf) {
   // JPEG
   if (buf[0] === 0xff && buf[1] === 0xd8) {
     let i = 2;
+    let side = false;
     while (i + 9 < buf.length) {
       if (buf[i] !== 0xff) { i++; continue; }
       const marker = buf[i + 1];
@@ -133,8 +177,10 @@ function readImageInfo(buf) {
       if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
       const len = buf.readUInt16BE(i + 2);
       if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-        return { format: 'jpeg', height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+        const a = buf.readUInt16BE(i + 7); const b = buf.readUInt16BE(i + 5);
+        return { format: 'jpeg', width: side ? b : a, height: side ? a : b };
       }
+      if (marker === 0xe1 && buf.toString('latin1', i + 4, i + 10) === 'Exif\0\0') side = onItsSide(buf.subarray(i + 10, i + 2 + len));
       if (len < 2) return null;
       i += 2 + len;
     }
@@ -154,7 +200,10 @@ function readImageInfo(buf) {
   // AVIF (an ISO box file whose ispe box holds the size)
   if (buf.toString('latin1', 4, 8) === 'ftyp' && /avif|avis/.test(buf.toString('latin1', 8, 32))) {
     const at = buf.indexOf('ispe');
-    if (at > 0 && at + 16 <= buf.length) return { format: 'avif', width: buf.readUInt32BE(at + 8), height: buf.readUInt32BE(at + 12) };
+    // An irot box (9 bytes) turns the picture a number of quarter turns.
+    const turn = buf.indexOf('irot');
+    const side = turn >= 4 && turn + 4 < buf.length && buf.readUInt32BE(turn - 4) === 9 && (buf[turn + 4] & 1) === 1;
+    if (at > 0 && at + 16 <= buf.length) { const w = buf.readUInt32BE(at + 8); const h = buf.readUInt32BE(at + 12); return { format: 'avif', width: side ? h : w, height: side ? w : h }; }
     return { format: 'avif', width: 0, height: 0 };
   }
   // SVG: text, and only the root tag matters.
@@ -330,7 +379,9 @@ function pictureFrom(body, bytes, keep, role, { complete = true, contentType = n
  * section 3. Rejects only when the page itself cannot be read.
  */
 async function look(input, opts = {}) {
-  const { platforms = null, dark = 'both', keepImage = false, onProgress = () => {}, fetch: allowFetch = true } = opts;
+  const { platforms = null, dark = 'both', keepImage = false, fetch: allowFetch = true } = opts;
+  // A local page's own path is the one name here that is a file.
+  const onProgress = opts.onProgress ? (p) => opts.onProgress({ ...p, name: p.stage === 'page' ? hidden(p.name) : p.name && shownAddress(p.name) }) : () => {};
   // The switches (SWITCHES.md): what a look may do beyond the default.
   const solidOnly = opts.solidOnly !== undefined ? !!opts.solidOnly : switches.SOLID_ONLY;
   const twitterImage = opts.twitterImage !== undefined ? !!opts.twitterImage : switches.TWITTER_IMAGE;
@@ -352,14 +403,22 @@ async function look(input, opts = {}) {
   }
 }
 
+/** A folder (a built site) is looked at through its index.html; anything else comes back as it was given. */
+function pageIn(input) {
+  try {
+    if (fs.statSync(input).isDirectory()) return ['index.html', 'index.htm'].map((n) => path.join(input, n)).find((f) => fs.existsSync(f)) || input;
+  } catch (e) { /* not there: the look says so */ }
+  return input;
+}
+
 function classify(input) {
-  const s = String(input == null ? '' : input).trim();
+  const s = pageIn(String(input == null ? '' : input).trim());
   if (!s) return { type: 'usage', message: say().t('Give me a web address or an HTML file.') };
   // An existing file always wins over a guess about what the name might be.
   let stat = null;
   try { stat = fs.statSync(s); } catch (e) { stat = null; }
   if (stat) {
-    if (stat.isDirectory()) return { type: 'usage', message: say().t('{name} is a folder. Give me an HTML file or a web address.', { name: s }) };
+    if (stat.isDirectory()) return { type: 'usage', message: say().t('There is no index.html in that folder. Choose the page itself.') };
     return { type: 'file', file: path.resolve(s) };
   }
   const read = plan.readAddress(s, false);
@@ -375,11 +434,11 @@ function readSites(list) {
   for (const item of Array.isArray(list) ? list : []) {
     if (!item || typeof item.from !== 'string' || typeof item.to !== 'string') throw fail('usage', say().t('A site address needs a folder or a local address to stand for it.'));
     let origin;
-    try { const u = new URL(item.from.trim()); if (!/^https?:$/.test(u.protocol)) throw new Error('scheme'); origin = u.origin; } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: item.from })); }
+    try { const u = new URL(item.from.trim()); if (!/^https?:$/.test(u.protocol)) throw new Error('scheme'); origin = u.origin; } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: hidden(item.from) })); }
     const to = item.to.trim();
     if (/^https?:\/\//i.test(to)) {
       let server;
-      try { server = new URL(to).origin; } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: to })); }
+      try { server = new URL(to).origin; } catch (e) { throw fail('usage', say().t('{address} is not an address I can read.', { address: hidden(to) })); }
       out.push({ origin, server, label: server });
     } else {
       const folder = path.resolve(to);
@@ -435,7 +494,7 @@ async function lookInner(kind, o) {
   const as = o.as || switches.FETCH_AS;
   if (!plan.FETCH_AS_IDS.includes(as)) throw fail('usage', say().t('{id} is not a way to fetch a page. Choose from {list}.', { id: as, list: plan.FETCH_AS_IDS.join(', ') }));
   const sites = readSites(o.site);
-  if (kind.type === 'missing') throw fail('missing', say().t('There is nothing at {name}.', { name: path.basename(kind.file) }));
+  if (kind.type === 'missing') throw fail('missing', say().t('There is nothing at {name}.', { name: path.basename(hidden(String(o.input).trim())) }));
   if (kind.type === 'url' && !o.allowFetch) throw fail('offline', say().t('That is a web address, and fetching is switched off. Open a local HTML file instead.'));
   if (ctl.cancelled) throw stopped();
 
@@ -548,12 +607,18 @@ async function lookInner(kind, o) {
     if (got.body) return { ...pictureFrom(got.body, got.bytes, keep, role, { complete: got.body.length >= got.bytes }), mapped: true };
     return { loaded: false, error: got.error, format: null, width: null, height: null, bytes: null, data: null, mapped: true };
   };
-  const fetchIt = (url, role, mapped) => fetchPicture(mapped && mapped.server ? mapped.server : url, role, { ctl, privateOk: mapped && mapped.server ? true : privateOk, classify: mapped && mapped.server ? () => false : o.classify, keep: o.keepImage, fetched, timeoutMs: o.requestMs, maxBytes: o.maxImage, agent: agentString });
+  // A picture or icon step is said only when something is asked for: one read from this computer, or not read at all, is not fetched.
+  let step = null;
+  const fetchIt = (url, role, mapped, name) => {
+    const target = mapped && mapped.server ? mapped.server : url;
+    if (!step && /^https?:/i.test(target)) { step = { stage: role, name }; onProgress({ ...step, fraction: 0 }); }
+    return fetchPicture(target, role, { ctl, privateOk: mapped && mapped.server ? true : privateOk, classify: mapped && mapped.server ? () => false : o.classify, keep: o.keepImage, fetched, timeoutMs: o.requestMs, maxBytes: o.maxImage, agent: agentString });
+  };
+  const stepDone = () => { if (step) onProgress({ ...step, fraction: 1 }); step = null; };
 
   // The picture.
   let image = null;
   if (ref) {
-    onProgress({ stage: 'image', fraction: 0, name: ref.declared });
     const mapped = ref.url ? mapSite(ref.url) : null;
     if (mapped && mapped.folder) {
       image = readMapped(mapped, 'image', o.keepImage, LOCAL_IMAGE_MAX);
@@ -564,15 +629,15 @@ async function lookInner(kind, o) {
         else if (got.error) { image = { loaded: false, error: got.error, format: null, width: null, height: null, bytes: null, data: null }; }
         else { extra.imageLocal = true; image = pictureFrom(got.body, got.bytes, o.keepImage, 'image', { complete: got.body.length >= got.bytes }); }
       } else if (mapped && mapped.server && o.allowFetch) {
-        image = await fetchIt(ref.url, 'image', mapped);
+        image = await fetchIt(ref.url, 'image', mapped, ref.declared);
       }
     } else if (ref.url) {
-      image = await fetchIt(ref.url, 'image', mapped);
+      image = await fetchIt(ref.url, 'image', mapped, ref.declared);
     } else {
       image = { loaded: false, error: say().t('The address could not be worked out.'), format: null, width: null, height: null, bytes: null, data: null };
     }
     if (image) image = { declared: ref.declared, url: ref.url, relative: ref.relative, source: ref.source, status: null, ...image };
-    onProgress({ stage: 'image', fraction: 1, name: ref.declared });
+    stepDone();
   }
   if (ctl.cancelled) throw stopped();
 
@@ -581,7 +646,6 @@ async function lookInner(kind, o) {
   let xImage = null;
   const xRef = plan.imageRef(meta, pageUrl, 'twitter');
   if (o.twitterImage && wanted.includes('x') && meta.twitter.image && meta.og.image && meta.twitter.image !== meta.og.image && xRef) {
-    onProgress({ stage: 'image', fraction: 0, name: xRef.declared });
     const mapped = xRef.url ? mapSite(xRef.url) : null;
     if (mapped && mapped.folder) {
       xImage = readMapped(mapped, 'image', o.keepImage, LOCAL_IMAGE_MAX);
@@ -590,13 +654,13 @@ async function lookInner(kind, o) {
         const got = readLocalPicture(kind.file, xRef.declared, LOCAL_IMAGE_MAX);
         xImage = got.body ? pictureFrom(got.body, got.bytes, o.keepImage, 'image', { complete: got.body.length >= got.bytes }) : { loaded: false, error: got.error, format: null, width: null, height: null, bytes: null, data: null };
       } else if (mapped && mapped.server && o.allowFetch) {
-        xImage = await fetchIt(xRef.url, 'image', mapped);
+        xImage = await fetchIt(xRef.url, 'image', mapped, xRef.declared);
       }
     } else if (xRef.url) {
-      xImage = await fetchIt(xRef.url, 'image', mapped);
+      xImage = await fetchIt(xRef.url, 'image', mapped, xRef.declared);
     }
     if (xImage) xImage = { declared: xRef.declared, url: xRef.url, relative: xRef.relative, source: 'twitter:image', status: null, ...xImage };
-    onProgress({ stage: 'image', fraction: 1, name: xRef.declared });
+    stepDone();
   }
   if (ctl.cancelled) throw stopped();
 
@@ -604,7 +668,6 @@ async function lookInner(kind, o) {
   // the first that can be read is the one used, at most three tried.
   let favicon = null;
   if (meta.favicon) {
-    onProgress({ stage: 'icon', fraction: 0, name: meta.favicon });
     // A touch icon never stands in for the icon: it is tried only when it is all the page names.
     const plainIcons = meta.icons.filter((i) => !/apple/.test(i.rel));
     const named = (plainIcons.length ? plainIcons : meta.icons).slice(0, 3);
@@ -619,10 +682,10 @@ async function lookInner(kind, o) {
           const read = readLocalPicture(kind.file, icon.declared || icon.href, 1024 * 1024);
           got = read.body ? { attempted: true, ...pictureFrom(read.body, read.bytes, o.keepImage, 'icon') } : { attempted: true, loaded: false, error: read.error, outside: !!read.outside };
         } else if (mapped && mapped.server && o.allowFetch) {
-          got = { attempted: true, ...(await fetchIt(icon.href, 'icon', mapped)) };
+          got = { attempted: true, ...(await fetchIt(icon.href, 'icon', mapped, meta.favicon)) };
         }
       } else {
-        got = { attempted: true, ...(await fetchIt(icon.href, 'icon', mapped)) };
+        got = { attempted: true, ...(await fetchIt(icon.href, 'icon', mapped, meta.favicon)) };
       }
       if (!got) continue;
       got.url = icon.href;
@@ -631,11 +694,12 @@ async function lookInner(kind, o) {
       if (ctl.cancelled) throw stopped();
     }
     if (!favicon) favicon = firstFailure;
-    onProgress({ stage: 'icon', fraction: 1, name: meta.favicon });
+    stepDone();
   }
   if (ctl.cancelled) throw stopped();
 
   onProgress({ stage: 'cards', fraction: 0, name: '' });
+  const scrub = scrubber({ source: kind.type === 'file' ? null : source, meta, views: views.map((v) => v.meta), image, xImage, favicon, fetched }, pageUrl);
   // The cards and the warnings are words as well as facts, so they are made by a function that can be run again in
   // another language, from the same page and pictures, with nothing fetched again (see reword).
   const compose = () => {
@@ -671,13 +735,15 @@ async function lookInner(kind, o) {
     if (source.truncated) warnings.push({ id: 'page-truncated', severity: 'info', platform: null, message: say().t('The page is very large; only the start of it was read. Tags that come late would be missed here and by some platforms too.') });
     const order = { problem: 0, warn: 1, info: 2 };
     warnings.sort((a, b) => order[a.severity] - order[b.severity]);
-    return { cards: cardList, warnings };
+    return scrub({ cards: cardList, warnings });
   };
   const { cards: cardList0, warnings: warnings0 } = compose();
   onProgress({ stage: 'cards', fraction: 1, name: '' });
 
-  const made = { schema: 'justpeek.look/1', source, meta, image, xImage, favicon, fetched, cards: cardList0, warnings: warnings0, agents: views.map((v) => ({ platforms: v.platforms, as: v === views[0] ? source.as : null })), options: { solidOnly: !!o.solidOnly, twitterImage: !!o.twitterImage, as } };
+  const made = { schema: 'justpeek.look/1', ...scrub({ source, meta, image, xImage, favicon, fetched }), cards: cardList0, warnings: warnings0, agents: views.map((v) => ({ platforms: v.platforms, as: v === views[0] ? source.as : null })), options: { solidOnly: !!o.solidOnly, twitterImage: !!o.twitterImage, as } };
   Object.defineProperty(made, 'compose', { value: compose, enumerable: false });
+  // The picture's address as asked for, to tell two pictures apart; never shown.
+  Object.defineProperty(made, 'imageKey', { value: image && image.url, enumerable: false });
   return made;
 }
 
@@ -859,7 +925,7 @@ function nameFor(input) {
     // The host, then the page's own path (and the part after a question mark that is more than tracking), so
     // the pages of one site are told apart: "example.com gift-certificates".
     try {
-      const u = new URL(read.url);
+      const u = new URL(hidden(read.url));
       const host = u.host.replace(/^www\./, '') || 'page';
       const decode = (x) => { try { return decodeURIComponent(x); } catch (e) { return x; } };
       const parts = u.pathname.split('/').filter(Boolean).map(decode);
@@ -928,4 +994,4 @@ function describeSources() {
   return { platforms: plan.PLATFORMS, rules: { network: 'the address given, and the images and icons that page names' } };
 }
 
-module.exports = { control, look, reword, readImageInfo, exportCards, planExport, defaultFolder, freeFolder, planFolders, folderNameFor, nameFor, describeSources, classify, freeName, plainError, whyUnreadable, whyUnwritable, VERSION };
+module.exports = { pageIn, control, look, reword, readImageInfo, exportCards, planExport, defaultFolder, freeFolder, planFolders, folderNameFor, nameFor, describeSources, classify, freeName, plainError, whyUnreadable, whyUnwritable, hidden, VERSION };

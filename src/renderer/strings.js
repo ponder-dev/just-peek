@@ -92,7 +92,6 @@
   "Dark": "Oscuro",
   "Done": "Listo",
   "Done.": "Listo.",
-  "Double-click to put it back to 0": "Doble clic para volver a 0",
   "Drop a video or a folder here": "Suelta aquí un video o una carpeta",
   "Drop it here": "Suéltalo aquí",
   "Drop to use these instead": "Suelta para usar estos en su lugar",
@@ -228,6 +227,16 @@
    "other": "{n} notas"
   },
   "{n} of {total}": "{n} de {total}",
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+   "one": "{n} archivo más quedó sin abrir: {names} y otros.",
+   "many": "{n} archivos más quedaron sin abrir: {names} y otros.",
+   "other": "{n} archivos más quedaron sin abrir: {names} y otros."
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+   "one": "{n} archivo más quedó sin abrir: {names}.",
+   "many": "{n} archivos más quedaron sin abrir: {names}.",
+   "other": "{n} archivos más quedaron sin abrir: {names}."
+  },
   "{n} thing to look at|{n} things to look at": {
    "one": "{n} cosa que revisar",
    "many": "{n} cosas que revisar",
@@ -247,7 +256,6 @@
   "{name} cannot be read: {why}.": "{name} no se puede leer: {why}.",
   "{name} could not be saved: {why}.": "{name} no se pudo guardar: {why}.",
   "{name} does not look like a web page.": "{name} no parece una página web.",
-  "{name} is a folder. Give me an HTML file or a web address.": "{name} es una carpeta. Dame un archivo HTML o una dirección web.",
   "{name} is not a folder I can read.": "{name} no es una carpeta que pueda leer.",
   "{name} is not a web page (it looks like a binary file).": "{name} no es una página web (parece un archivo binario).",
   "{place} after {n} character|{place} after {n} characters": {
@@ -384,6 +392,7 @@
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": "Solo se descargan la dirección que indiques y la imagen y el icono que menciona esa página. Nada más.",
   "Open the page by its address to check the icon.": "Abre la página por su dirección para comprobar el icono.",
   "Open the page by its address to see the picture.": "Abre la página por su dirección para ver la imagen.",
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": "Se abrió {name}, el primero de los {count} que soltaste. Just Peek muestra una sola página a la vez.",
   "or the address of a local server": "o la dirección de un servidor local",
   "page: {url}": "página: {url}",
   "Pages on this computer only": "Solo páginas de este equipo",
@@ -636,7 +645,6 @@
   "Dark": "Escuro",
   "Done": "Concluído",
   "Done.": "Pronto.",
-  "Double-click to put it back to 0": "Clique duas vezes para voltar a 0",
   "Drop a video or a folder here": "Solte um vídeo ou uma pasta aqui",
   "Drop it here": "Solte aqui",
   "Drop to use these instead": "Solte para usar estes no lugar",
@@ -772,6 +780,16 @@
    "other": "{n} notas"
   },
   "{n} of {total}": "{n} de {total}",
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+   "one": "{n} outro arquivo não foi aberto: {names} e outros.",
+   "many": "{n} outros arquivos não foram abertos: {names} e outros.",
+   "other": "{n} outros arquivos não foram abertos: {names} e outros."
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+   "one": "{n} outro arquivo não foi aberto: {names}.",
+   "many": "{n} outros arquivos não foram abertos: {names}.",
+   "other": "{n} outros arquivos não foram abertos: {names}."
+  },
   "{n} thing to look at|{n} things to look at": {
    "one": "{n} coisa para ver",
    "many": "{n} coisas para ver",
@@ -791,7 +809,6 @@
   "{name} cannot be read: {why}.": "Não é possível ler {name}: {why}.",
   "{name} could not be saved: {why}.": "Não foi possível salvar {name}: {why}.",
   "{name} does not look like a web page.": "{name} não parece ser uma página web.",
-  "{name} is a folder. Give me an HTML file or a web address.": "{name} é uma pasta. Informe um arquivo HTML ou um endereço web.",
   "{name} is not a folder I can read.": "{name} não é uma pasta que eu consiga ler.",
   "{name} is not a web page (it looks like a binary file).": "{name} não é uma página web (parece um arquivo binário).",
   "{place} after {n} character|{place} after {n} characters": {
@@ -928,6 +945,7 @@
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": "Só o endereço que você informar, e a imagem e o ícone que essa página indica, são baixados. Mais nada.",
   "Open the page by its address to check the icon.": "Abra a página pelo endereço para verificar o ícone.",
   "Open the page by its address to see the picture.": "Abra a página pelo endereço para ver a imagem.",
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": "{name} foi aberto, o primeiro dos {count} arquivos que você soltou. O Just Peek mostra uma página por vez.",
   "or the address of a local server": "ou o endereço de um servidor local",
   "page: {url}": "página: {url}",
   "Pages on this computer only": "Só páginas deste computador",
@@ -1180,7 +1198,6 @@
   "Dark": "Sombre",
   "Done": "Terminé",
   "Done.": "Terminé.",
-  "Double-click to put it back to 0": "Double-cliquez pour revenir à 0",
   "Drop a video or a folder here": "Déposez une vidéo ou un dossier ici",
   "Drop it here": "Déposez-le ici",
   "Drop to use these instead": "Déposez-les pour les utiliser à la place",
@@ -1316,6 +1333,16 @@
    "other": "{n} remarques"
   },
   "{n} of {total}": "{n} sur {total}",
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+   "one": "{n} autre fichier n'a pas été ouvert : {names}, etc.",
+   "many": "{n} autres fichiers n'ont pas été ouverts : {names}, etc.",
+   "other": "{n} autres fichiers n'ont pas été ouverts : {names}, etc."
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+   "one": "{n} autre fichier n'a pas été ouvert : {names}.",
+   "many": "{n} autres fichiers n'ont pas été ouverts : {names}.",
+   "other": "{n} autres fichiers n'ont pas été ouverts : {names}."
+  },
   "{n} thing to look at|{n} things to look at": {
    "one": "{n} point à regarder",
    "many": "{n} points à regarder",
@@ -1335,7 +1362,6 @@
   "{name} cannot be read: {why}.": "Impossible de lire {name} : {why}.",
   "{name} could not be saved: {why}.": "Impossible d'enregistrer {name} : {why}.",
   "{name} does not look like a web page.": "{name} ne ressemble pas à une page web.",
-  "{name} is a folder. Give me an HTML file or a web address.": "{name} est un dossier. Donnez-moi un fichier HTML ou une adresse web.",
   "{name} is not a folder I can read.": "{name} n'est pas un dossier que je sais lire.",
   "{name} is not a web page (it looks like a binary file).": "{name} n'est pas une page web (cela ressemble à un fichier binaire).",
   "{place} after {n} character|{place} after {n} characters": {
@@ -1472,6 +1498,7 @@
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": "Seules l'adresse indiquée, et l'image et l'icône que cette page cite, sont récupérées. Rien d'autre.",
   "Open the page by its address to check the icon.": "Ouvrez la page par son adresse pour vérifier l'icône.",
   "Open the page by its address to see the picture.": "Ouvrez la page par son adresse pour voir l'image.",
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": "{name} a été ouvert, le premier des {count} fichiers déposés. Just Peek n'affiche qu'une page à la fois.",
   "or the address of a local server": "ou l'adresse d'un serveur local",
   "page: {url}": "page : {url}",
   "Pages on this computer only": "Pages de cet ordinateur uniquement",
@@ -1714,7 +1741,6 @@
   "Dark": "Dunkel",
   "Done": "Fertig",
   "Done.": "Fertig.",
-  "Double-click to put it back to 0": "Doppelklicken, um auf 0 zurückzusetzen",
   "Drop a video or a folder here": "Video oder Ordner hier ablegen",
   "Drop it here": "Hier ablegen",
   "Drop to use these instead": "Loslassen, um stattdessen diese zu verwenden",
@@ -1844,6 +1870,14 @@
    "other": "{n} Hinweise"
   },
   "{n} of {total}": "{n} von {total}",
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+   "one": "{n} weitere Datei wurde nicht geöffnet: {names} und mehr.",
+   "other": "{n} weitere Dateien wurden nicht geöffnet: {names} und mehr."
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+   "one": "{n} weitere Datei wurde nicht geöffnet: {names}.",
+   "other": "{n} weitere Dateien wurden nicht geöffnet: {names}."
+  },
   "{n} thing to look at|{n} things to look at": {
    "one": "{n} Punkt zum Ansehen",
    "other": "{n} Punkte zum Ansehen"
@@ -1860,7 +1894,6 @@
   "{name} cannot be read: {why}.": "{name} kann nicht gelesen werden: {why}.",
   "{name} could not be saved: {why}.": "{name} konnte nicht gespeichert werden: {why}.",
   "{name} does not look like a web page.": "{name} sieht nicht wie eine Webseite aus.",
-  "{name} is a folder. Give me an HTML file or a web address.": "{name} ist ein Ordner. Geben Sie mir eine HTML-Datei oder eine Webadresse.",
   "{name} is not a folder I can read.": "{name} ist kein Ordner, den ich lesen kann.",
   "{name} is not a web page (it looks like a binary file).": "{name} ist keine Webseite (sieht wie eine Binärdatei aus).",
   "{place} after {n} character|{place} after {n} characters": {
@@ -1995,6 +2028,7 @@
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": "Nur die angegebene Adresse sowie das Bild und Symbol, die diese Seite nennt, werden abgerufen. Sonst nichts.",
   "Open the page by its address to check the icon.": "Öffnen Sie die Seite über ihre Adresse, um das Symbol zu prüfen.",
   "Open the page by its address to see the picture.": "Öffnen Sie die Seite über ihre Adresse, um das Bild zu sehen.",
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": "{name} wurde geöffnet, die erste von {count} abgelegten Dateien. Just Peek zeigt immer nur eine Seite an.",
   "or the address of a local server": "oder die Adresse eines lokalen Servers",
   "page: {url}": "Seite: {url}",
   "Pages on this computer only": "Nur Seiten auf diesem Computer",
@@ -2220,7 +2254,6 @@
   "Dark": "ダーク",
   "Done": "完了",
   "Done.": "完了しました。",
-  "Double-click to put it back to 0": "ダブルクリックで0に戻ります",
   "Drop a video or a folder here": "動画またはフォルダをここにドロップ",
   "Drop it here": "ここにドロップ",
   "Drop to use these instead": "ドロップしてこちらに切り替え",
@@ -2344,6 +2377,12 @@
    "other": "メモ{n}件"
   },
   "{n} of {total}": "{n}/{total}",
+  "{n} other was left alone: {names} and more.|{n} others were left alone: {names} and more.": {
+   "other": "ほかの{n}件は開かずにそのままにしました：{names}など。"
+  },
+  "{n} other was left alone: {names}.|{n} others were left alone: {names}.": {
+   "other": "ほかの{n}件は開かずにそのままにしました：{names}。"
+  },
   "{n} thing to look at|{n} things to look at": {
    "other": "確認する点が{n}件"
   },
@@ -2357,7 +2396,6 @@
   "{name} cannot be read: {why}.": "{name}を読み込めません：{why}。",
   "{name} could not be saved: {why}.": "{name}を保存できませんでした：{why}。",
   "{name} does not look like a web page.": "{name}はWebページではないようです。",
-  "{name} is a folder. Give me an HTML file or a web address.": "{name}はフォルダです。HTMLファイルかWebアドレスを指定してください。",
   "{name} is not a folder I can read.": "{name}は読み取れるフォルダではありません。",
   "{name} is not a web page (it looks like a binary file).": "{name}はWebページではありません（バイナリファイルのようです）。",
   "{place} after {n} character|{place} after {n} characters": {
@@ -2490,6 +2528,7 @@
   "Only the address you give, and the picture and icon that page names, are fetched. Nothing else.": "取得するのは、入力したアドレスと、そのページが指定する画像とアイコンだけです。それ以外は取得しません。",
   "Open the page by its address to check the icon.": "アイコンを確認するには、ページをアドレスで開いてください。",
   "Open the page by its address to see the picture.": "画像を見るには、ページをアドレスで開いてください。",
+  "Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.": "ドロップされた{count}件のうち、最初の{name}を開きました。Just Peekで一度に表示できるのは1ページです。",
   "or the address of a local server": "またはローカルサーバーのアドレス",
   "page: {url}": "ページ：{url}",
   "Pages on this computer only": "このコンピュータ上のページのみ",

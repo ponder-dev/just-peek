@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>Licences and credits</h1>
-<p>Built with the PonderDev kit 1.5.2, the parts every Just tool shares.</p>
+<p>Built with the PonderDev kit 1.9.0, the parts every Just tool shares.</p>
 <pre class="notices"># Third party notices
 
 This file records what Just Peek carries that somebody else wrote, under what
@@ -30,18 +30,19 @@ That is what the job turned out to need. A page's tags are read by plain code
 in `src/plan.js`, a picture's size is read from the first bytes of its file
 (PNG, JPEG, GIF, WebP, AVIF and SVG headers), the cards are drawn as SVG by
 `src/cards.js`, and the two places that touch the network, `src/net.cjs` (pages
-and pictures) and `src/own-electron.cjs` (getting Electron once, see below), use
+and pictures) and `src/kit/own-electron.cjs` (getting Electron once, see below), use
 node's own `http` and `https`.
 
 ## The network
 
 Just Peek fetches the web address you give it, and the one picture and icon
-that page names, with a plain GET. No cookies, no referrer, no account, no
-update check, no analytics, no third party. Nothing here is a service, an API or
+that page names, on whatever site they are (which can be another one), with a
+plain GET. No cookies, no referrer, no account, no update check, no analytics.
+Nothing here is a service, an API or
 a hosted model. A page on your computer is never sent anywhere. The file that
 does this is `src/net.cjs`.
 
-There is one other download, by `src/own-electron.cjs`. The command line
+There is one other download, by `src/kit/own-electron.cjs`. The command line
 installed from npm has no Electron, so the first time it saves PNG pictures it
 gets it from Electron's GitHub releases
 (`github.com/electron/electron/releases`), checks it against a pinned SHA-256

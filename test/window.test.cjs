@@ -38,9 +38,10 @@ process.on('exit', () => { try { fs.rmSync(profile, { recursive: true, force: tr
 // Set before main is required, so main registers its handlers but leaves the
 // window to this test.
 process.env.JUST_TEST_NO_WINDOW = '1';
+const { fitCheck } = require('../scripts/kit/window-test.cjs');
 const main = require('../src/main.cjs');
-if (!require('electron').shell.openExternal.kitGuard) throw new Error('shell.openExternal is not guarded, so a click in this test could open the real browser (KIT_NO_EXTERNAL and the kit guard in src/kit/window.cjs)');
-const { dress, fitCheck } = require('../src/kit/window.cjs');
+if (!require('electron').shell.openExternal.kitGuard) throw new Error('shell.openExternal is not guarded, so a click in this test could open the real browser (KIT_NO_EXTERNAL and the kit guard in scripts/kit/window-test.cjs)');
+const { dress } = require('../src/kit/window.cjs');
 main.registerHandlers();
 
 const ROOT = path.join(__dirname, '..');
@@ -256,7 +257,7 @@ async function checkTheWindow(win) {
   const asked = [];
   const server = http.createServer((req, res) => {
     asked.push(req.url);
-    if (req.url === '/page') {
+    if (req.url.split('?')[0] === '/page') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(pageHtml('From a server', `http://127.0.0.1:${server.address().port}/pic.png`));
     } else if (req.url === '/pic.png') {
@@ -576,6 +577,53 @@ async function checkTheWindow(win) {
     if (bareResult.cards !== 16) problems.push('a bare page still shows every card: ' + bareResult.cards);
     await snap('06-bare');
 
+    // The steps said while a look runs: "Fetching" only when something is asked for.
+    await js(`(() => { window.said = []; const run = document.getElementById('run'); new MutationObserver(() => window.said.push(run.textContent)).observe(run, { subtree: true, childList: true, characterData: true }); })()`);
+    const fetching = () => js(`[...new Set(window.said.join('|').match(/Fetching the (picture|icon)/g) || [])].join(', ')`);
+    for (const [name, image] of [['step-beside.html', 'site/og.png'], ['step-online.html', `${origin}/pic.png`], ['step-none.html', ''], ['step-missing.html', 'gone.png']]) {
+      const file = path.join(base, name);
+      fs.writeFileSync(file, `<!doctype html><title>${name}</title>${image ? `<link rel="icon" href="${image}"><meta property="og:image" content="${image}">` : ''}`);
+      await click('#another');
+      await screenIs('start');
+      asked.length = 0;
+      await js('window.said.length = 0');
+      await drop([file]);
+      await screenIs('result');
+      const said = await fetching();
+      if (said || asked.length) problems.push(`${name}: nothing is fetched, so no step may say it is: ${said} / ${asked}`);
+    }
+
+    // Several files dropped at once: the first is looked at, and the others are named as left alone.
+    const extras = ['second.html', 'a-much-longer-name-for-the-spring-collection-page.html', 'third.html', 'fourth.html'].map((n) => path.join(base, n));
+    for (const f of extras) fs.writeFileSync(f, '<!doctype html><title>x</title>');
+    const droppedNote = () => js(`(() => { const n = document.getElementById('dropped-note'); if (!n || !n.getClientRects().length) return ''; const r = n.getBoundingClientRect(); return (r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && n.scrollWidth <= n.clientWidth ? '' : 'OUT OF VIEW ') + n.textContent; })()`);
+    for (const [paths, want] of [
+      [[bare, extras[0]], 'Opened bare.html, the first of 2 dropped. Just Peek looks at one page at a time. 1 other was left alone: second.html.'],
+      [[bare, ...extras], 'Opened bare.html, the first of 5 dropped. Just Peek looks at one page at a time. 4 others were left alone: second.html, a-much-longer-name-for-the-spring-collection-page.html, third.html and more.'],
+      [[notes, bare], '1 other was left alone: bare.html.'],
+      [[bare], ''],
+    ]) {
+      await click('#another');
+      await screenIs('start');
+      await drop(paths);
+      await until(`document.getElementById('app').dataset.screen === 'result' || document.getElementById('run').dataset.state === 'failed'`, 100);
+      win.setContentSize(main.WINDOW_OPTIONS.minWidth, main.WINDOW_OPTIONS.minHeight);
+      await new Promise((r) => setTimeout(r, 400));
+      const got = await droppedNote();
+      if (got !== want) problems.push(`${paths.length} files dropped, at the smallest window: ${JSON.stringify(got)}`);
+      win.setContentSize(main.WINDOW_OPTIONS.width, main.WINDOW_OPTIONS.height);
+      await new Promise((r) => setTimeout(r, 300));
+    }
+
+    // The picker offers every kind of page the command line names.
+    await click('#another');
+    await screenIs('start');
+    let offered = null;
+    dialog.showOpenDialog = async (...args) => { offered = args[args.length - 1].filters[0].extensions.join(); return { canceled: true, filePaths: [] }; };
+    await click('#choose-page');
+    await waitFor(() => offered !== null);
+    if (offered !== 'html,htm,xhtml') problems.push('the picker should offer .xhtml pages too: ' + offered);
+
     // An address: the page and what it names, and nothing else.
     await click('#another');
     await screenIs('start');
@@ -590,6 +638,7 @@ async function checkTheWindow(win) {
       cards: document.querySelectorAll('.pv-card').length,
       loaded: [...document.querySelectorAll('.pv-card-img')].filter((i) => i.complete && i.naturalWidth > 0).length,
     }))()`);
+    if ((await fetching()) !== 'Fetching the picture, Fetching the icon') problems.push('a picture and an icon that are fetched should be said so: ' + await fetching());
     if (served.name !== 'From a server') problems.push('the page from an address should be shown by its title: ' + served.name);
     if (!served.fetched.includes(`127.0.0.1:${port}`) || !/^Fetched 127\.0\.0\.1:\d+\/page and 2 pictures, \d+ KB, /.test(served.fetched)) problems.push('the window should say it fetched the page, its picture and its icon, and from where: ' + served.fetched);
     if (served.cards !== 16 || served.loaded !== 16) problems.push('every card from an address should draw: ' + JSON.stringify(served));
@@ -626,6 +675,31 @@ async function checkTheWindow(win) {
         const said = await js(`document.querySelector('#run .k-error').textContent`);
         if (!/share cards/.test(said) || !/permission/.test(said) || said.includes(locked) || said.includes(base) || /EACCES|EPERM|mkdir/.test(said)) problems.push('a save that cannot write should say so in plain words, naming the folder only: ' + said);
         await snap('07b-save-failed');
+        // "Try again" after a failed save saves again; with every place off it says why it cannot. Both again after a language switch.
+        const allPlaces = (on) => js(`(() => { for (const b of document.querySelectorAll('#places input')) if (b.checked !== ${on}) b.click(); })()`);
+        let shut = locked;   // the folder that cannot be written: the picked one, then the one a save made in it
+        for (const round of ['', 'after a language switch, ']) {
+          if (round) {
+            await js('keepForSwitch(); window.justpeek.reloadWindow()');
+            await new Promise((r) => setTimeout(r, 1500));
+            answerPicker(locked);
+            shut = path.join(locked, files(locked)[0]);
+            fs.chmodSync(shut, 0o555);
+            await click('.pv-save-one');
+            await until(`document.getElementById('run').dataset.state === 'failed'`, 200);
+          }
+          asked.length = 0;
+          await allPlaces(false);
+          await click('#retry');
+          await new Promise((r) => setTimeout(r, 300));
+          const none = await js(`document.getElementById('run').dataset.state + ': ' + document.querySelector('#run .k-error').textContent`);
+          if (none !== 'failed: Turn a place on to save its pictures.') problems.push(round + '"Try again" with every place off should say why: ' + none);
+          await allPlaces(true);
+          fs.chmodSync(shut, 0o755);
+          await click('#retry');
+          if (!await until(`/^Saved/.test(${doneTitle})`, 100)) problems.push(round + '"Try again" should save once the folder can be written');
+          if (asked.length) problems.push(round + '"Try again" after a failed save must not fetch the page again: ' + asked.length);
+        }
       } finally { fs.chmodSync(locked, 0o755); }
     }
 
@@ -640,6 +714,18 @@ async function checkTheWindow(win) {
     await until(`${q('#start .k-error')}.textContent !== ''`, 50);
     const never = await js(`({ screen: document.getElementById('app').dataset.screen, say: ${q('#start .k-error')}.textContent })`);
     if (never.screen !== 'start' || !/on this computer only/i.test(never.say) || asked.length) problems.push('with "Pages on this computer only" an address must go nowhere: ' + JSON.stringify(never) + ' / ' + asked);
+    // ... and a local server standing for a site is not asked either, as with --no-fetch.
+    const stands = path.join(base, 'stands.html');
+    fs.writeFileSync(stands, pageHtml('Stands for a site', 'https://beans.example/pic.png'));
+    const standFor = (from, local) => js(`(() => { for (const [id, v] of [['site-from', ${JSON.stringify(from)}], ['site-local', ${JSON.stringify(local)}]]) { const f = document.getElementById(id); f.value = v; f.dispatchEvent(new Event('change')); } })()`);
+    await standFor('https://beans.example', origin);
+    await drop([stands]);
+    await screenIs('result');
+    if (asked.length) problems.push('with "Pages on this computer only" a local server standing for a site must not be asked: ' + asked);
+    await standFor('', '');
+    await click('#another');
+    await screenIs('start');
+    asked.length = 0;
     // ... but a page on this computer still works.
     await drop([path.join(site, 'index.html')]);
     await screenIs('result');
@@ -766,6 +852,13 @@ async function checkTheWindow(win) {
     await js(`(() => { const f = document.getElementById('site-from'); f.value = ''; f.dispatchEvent(new Event('change')); })()`);
     await click('#another');
     await screenIs('start');
+
+    // An ordinary ?key= is shown, and a token is not.
+    await js(`document.getElementById('address').value = ${JSON.stringify(origin + '/page?key=pricing&plan_key=spring-pricing-page-2026&token=x&sid=abc')}`);
+    await click('#address-go');
+    await screenIs('result');
+    const keyed = await js(`document.getElementById('page-file').textContent + ' ' + document.getElementById('fetched').textContent + ' ' + document.getElementById('fetched-list').textContent`);
+    if (!keyed.includes('?key=pricing&plan_key=spring-pricing-page-2026&token=***&sid=***') || keyed.includes('token=x') || keyed.includes('sid=abc')) problems.push('the window should show ?key=pricing and hide ?token=x: ' + keyed.slice(0, 300));
 
     // An address with nothing behind it: said in words, and a way back.
     await click('#another');

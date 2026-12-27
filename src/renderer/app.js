@@ -43,6 +43,7 @@ let shown = null;        // the look being shown, as main gave it
 let busy = false;        // a look or a save is running
 let saved = null;        // what the last save wrote, for "show me the folder"
 let lastInput = null;    // what to look at again, if the look failed
+let failedSave = null;   // the cards of a save that failed, for "Try again"
 
 function make(tag, cls, content) {
   const n = document.createElement(tag);
@@ -165,7 +166,11 @@ Promise.resolve(api.siteFolder ? api.siteFolder() : null).then((name) => paintSi
 
 const run = Kit.run(el('run'), {
   onCancel: () => { api.cancel(); },
-  onRetry: () => { if (lastInput) lookAt(lastInput); },
+  onRetry: () => {
+    if (!failedSave) { if (lastInput) lookAt(lastInput); return; }
+    const keys = shown.cards.filter((c) => failedSave.includes(c.key) && placeShown(c.platform)).map((c) => c.key);
+    if (keys.length) saveCards(keys); else run.failed(t('Turn a place on to save its pictures.'));
+  },
   onAgain: () => again(),
   onReveal: () => { if (saved && saved.files[0]) api.revealFile(saved.files[0].file); },
 });
@@ -239,10 +244,25 @@ async function dropped(files) {
   try {
     const paths = await api.admitDropped([...files]);
     if (!paths.length) { start.error(t('That could not be read as a page.')); return; }
-    lookAt({ file: paths[0] });
+    await lookAt({ file: paths[0] });
+    sayLeftOut(paths);
   } catch (err) {
     start.error(plainError(err) || t('That could not be read as a page.'));
   }
+}
+
+// Several files dropped: the first is looked at, and the others are named as left alone, so nothing is quietly dropped.
+function sayLeftOut(paths) {
+  const names = paths.map((p) => p.split(/[\\/]/).pop());
+  const others = names.length - 1;
+  if (!others) return;
+  const vars = { names: names.slice(1, 4).join(', '), n: Kit.num(others) };
+  el('dropped-note').textContent = [
+    app.dataset.screen === 'result' ? t('Opened {name}, the first of {count} dropped. Just Peek looks at one page at a time.', { name: names[0], count: Kit.num(names.length) }) : '',
+    others > 3
+      ? tn(others, '{n} other was left alone: {names} and more.', '{n} others were left alone: {names} and more.', vars)
+      : tn(others, '{n} other was left alone: {names}.', '{n} others were left alone: {names}.', vars),
+  ].filter(Boolean).join(' ');
 }
 
 function again() {
@@ -266,6 +286,8 @@ api.onProgress((p) => {
 const lookChoices = () => ({ fetchMode: settings.get('fetchMode'), fetchAs: settings.get('fetchAs'), twitterImage: !!settings.get('xPicture'), siteFrom: settings.get('siteFrom'), siteLocal: settings.get('siteLocal') });
 
 async function lookAt(request) {
+  failedSave = null;
+  el('dropped-note').textContent = '';
   const full = { ...request, ...lookChoices() };
   busy = true; working = 'look';
   lastInput = request;
@@ -462,6 +484,7 @@ function drawPlan() {
 
 function showResult(view) {
   shown = view;
+  failedSave = null;
   lookAgainBtn.disabled = false;
   saved = null;
   run.reset();
@@ -709,6 +732,7 @@ async function saveCards(keys) {
   el('save-all').disabled = wanted().length === 0;
   if (!out.ok) {
     if (out.code === 'cancelled') { run.reset(); el('save-note').textContent = t('Stopped.'); return; }
+    failedSave = keys;
     run.failed(out.message || t('Those could not be saved.'));
     return;
   }

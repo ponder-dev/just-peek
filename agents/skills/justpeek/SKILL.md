@@ -54,7 +54,8 @@ If not, the command line installs with `npm install -g @ponderdev/justpeek`
 
 For a web address it fetches that address (by default once as each place's own
 crawler, because some sites show crawlers tags that visitors never get), and then only the one picture and
-the one icon the page itself names. No cookies, no referrer, no other site, no
+the one icon the page itself names, from whatever site they are on (which can
+be another one). Nothing else is contacted. No cookies, no referrer, no
 update check. It will not follow a public page to a private or local address.
 One other download: installed from npm, the first PNG export gets Electron, once, from
 Electron's release page on GitHub, checked against a pinned SHA-256 (`--no-fetch` stops it).

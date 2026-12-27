@@ -19,7 +19,7 @@ const pinsOf = () => require('./electron-pins.json');
 
 /**
  * Where Electron comes from, in order: JUSTPEEK_ELECTRON; the electron in this checkout's node_modules; the copy
- * this tool downloaded once into the user's cache folder (own-electron.cjs). npm leaves devDependencies out, so an
+ * this tool downloaded once into the user's cache folder (kit/own-electron.cjs). npm leaves devDependencies out, so an
  * install from npm has only the last. `probe` replaces where to look, for a test.
  */
 function findElectron(probe = {}) {
@@ -32,7 +32,7 @@ function findElectron(probe = {}) {
       if (typeof bin === 'string' && fs.existsSync(bin)) return bin;
     } catch (e) { /* not installed here: an npm install leaves devDependencies out */ }
   }
-  try { return require('./own-electron.cjs').findCached({ tool: TOOL, pins: probe.pins || pinsOf(), env, ...(probe.home ? { home: probe.home } : {}) }); } catch (e) { return null; }
+  try { return require('./kit/own-electron.cjs').findCached({ tool: TOOL, pins: probe.pins || pinsOf(), env, ...(probe.home ? { home: probe.home } : {}) }); } catch (e) { return null; }
 }
 
 /**
@@ -44,7 +44,7 @@ async function obtain({ onFetch = null, probe = {}, baseUrl } = {}) {
   if (found) return found;
   const env = probe.env || process.env;
   if (env.JUSTPEEK_ELECTRON) throw Object.assign(new Error(`JUSTPEEK_ELECTRON is set to ${env.JUSTPEEK_ELECTRON}, and there is nothing there. Point it at an Electron program, or unset it.`), { code: 'no-electron' });
-  return require('./own-electron.cjs').ensure({ tool: TOOL, product: 'Just Peek', pins: probe.pins || pinsOf(), onFetch, env, ...(probe.home ? { home: probe.home } : {}), ...(baseUrl ? { baseUrl } : {}) });
+  return require('./kit/own-electron.cjs').ensure({ tool: TOOL, product: 'Just Peek', pins: probe.pins || pinsOf(), onFetch, env, ...(probe.home ? { home: probe.home } : {}), ...(baseUrl ? { baseUrl } : {}) });
 }
 
 /** What the browser said when it stopped: its own error lines, without the system-bus and sandbox chatter it prints on every start. */

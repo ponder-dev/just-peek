@@ -1,0 +1,5 @@
+{
+  "main": ["chosen", "options", "secrets", "own-electron"],
+  "page": ["segmented", "more", "list", "notes", "utility"],
+  "scripts": ["ensure-icon.cjs", "linux-after-pack.cjs", "make-licenses.mjs", "pin-electron.cjs"]
+}

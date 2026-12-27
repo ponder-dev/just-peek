@@ -309,3 +309,118 @@ r.obtain = async ({ onFetch }) => { if (onFetch) onFetch({ browser: 'chromium', 
   const off = run([FILE, ...at(4), '--no-fetch'], { env });
   assert.ok(!/Getting it once/.test(off.stderr + off.stdout), 'no download when the network is off');
 });
+
+test('a switch written with =false is off, and a word that is neither is refused', () => {
+  const off = run([FILE, '--json=false', '--quiet=false', '--platform', 'x']);
+  assert.equal(off.status, 0, off.stderr);
+  assert.match(off.stdout, /title:\s+Hello there/);
+  assert.match(off.stderr, /Looking at/);
+  assert.ok(!/Dry run/.test(run([FILE, '--dry-run=false']).stdout));
+  assert.equal(run([FILE, '--help=false', '--platform', 'x']).status, 0);
+  const bad = run([FILE, '--no-fetch=perhaps']);
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /--no-fetch is a switch/);
+  const on = run([FILE, '--json=true', '--platform', 'x']);
+  assert.equal(JSON.parse(on.stdout.split('\n')[0]).type, 'result');
+});
+
+test('the report names an online picture a local page did not have fetched, rather than none', () => {
+  for (const [name, image] of [['online.html', 'https://example.invalid/p.png'], ['no-scheme.html', '//example.invalid/p.png']]) {
+    fs.writeFileSync(path.join(root, name), fx.page({ image }));
+    const r = run([path.join(root, name)]);
+    assert.match(r.stdout, /image:\s+\S*\/\/example\.invalid\/p\.png \(online, not fetched\)/);
+  }
+});
+
+test('a password typed in an address is in no message, result line or list', () => {
+  const typed = ['http://user:Zq9 sec#ret@127.0.0.1:1/a', 'user:Zq9secret@example.invalid', 'http://user:Zq9secret@127.0.0.1:1/a'];
+  fs.writeFileSync(path.join(root, 'secrets.txt'), `${typed[1]}\n${typed[2]}\n`);
+  for (const input of [...typed, path.join(root, 'secrets.txt')]) {
+    for (const extra of [[], ['--json', '--progress']]) {
+      const r = run([input, ...extra]);
+      assert.ok(!/Zq9|sec#ret/.test(r.stdout + r.stderr), `${input} ${extra}: ${r.stdout}${r.stderr}`);
+    }
+  }
+});
+
+test('a second save into one folder names the new files, since the old ones keep the plain names', () => {
+  const args = [FILE, '-o', path.join(dir, 'twice'), '--format', 'svg', '--platform', 'google'];
+  assert.ok(!/already/.test(run(args).stdout));
+  assert.match(run(args).stdout, /already there and were kept, so the new ones are: google-light 2\.svg, google-dark 2\.svg\n/);
+});
+
+test('a site folder is looked at through its index.html, as in the window', () => {
+  const site = path.join(dir, 'built.v2');
+  fs.mkdirSync(site);
+  fs.writeFileSync(path.join(site, 'index.html'), fx.page({ title: 'From the folder', image: null }));
+  const r = run([site, '--json', '--dry-run', '--platform', 'x', '--light']);
+  assert.equal(r.status, 0, r.stdout);
+  assert.equal(r.lines[0].title, 'From the folder');
+  assert.match(r.lines[0].export === null ? r.lines[0].outputs[0].path : '', /built\.v2 \(share cards\)/);
+  fs.writeFileSync(path.join(dir, 'folders.txt'), 'built.v2\n');
+  assert.equal(run([path.join(dir, 'folders.txt'), '--json']).status, 0);
+  const none = path.join(dir, 'no-index');
+  fs.mkdirSync(none);
+  const no = run([none]);
+  assert.equal(no.status, 2);
+  assert.match(no.stderr, /There is no index\.html in that folder\. Choose the page itself\./);
+});
+
+test('the report gives the picture description the window shows', () => {
+  const file = path.join(root, 'alt.html');
+  fs.writeFileSync(file, fx.page({ image: 'card.png', extra: '<meta property="og:image:alt" content="A boat in a harbour">' }));
+  assert.match(run([file]).stdout, /^  The picture's description: "A boat in a harbour"$/m);
+  assert.doesNotMatch(run([FILE]).stdout, /picture's description/);
+  fs.rmSync(file);
+});
+
+test('an icon warning points at Just Icons, as in the window', () => {
+  const file = path.join(root, 'no-icon.html');
+  fs.writeFileSync(file, '<html><head><title>x</title></head></html>');
+  const lines = run([file]).stdout.split('\n');
+  assert.match(lines.find((l) => /No icon \(favicon\)/.test(l)), / Make them with Just Icons\.$/);
+  assert.doesNotMatch(lines.find((l) => /No og:title/.test(l)), /Just Icons/);
+  fs.rmSync(file);
+});
+
+test('the report says what the window says under the cards', () => {
+  const file = path.join(root, 'crop.html');
+  fs.writeFileSync(path.join(root, 'slight.png'), fx.png(1200, 660));
+  fs.writeFileSync(file, fx.page({ image: 'slight.png' }));
+  const out = run([file]).stdout;
+  assert.match(out, /^  cards: +iMessage: Shows the title and the site only; the description is not used\.$/m);
+  assert.match(out, /^  cards: .*Facebook.*: The picture is cropped to fit; about \d percent is lost\.$/m);
+  const card = run([file, '--json']).lines[0].cards.find((c) => c.key === 'facebook-light');
+  assert.ok(card.lostPercent > 0 && Array.isArray(card.notes));
+  fs.rmSync(file);
+  fs.rmSync(path.join(root, 'slight.png'));
+});
+
+test('a look that is stopped says nothing was kept, as in the window', { skip: process.platform === 'win32' && 'no POSIX signals' }, async () => {
+  const s = await fx.server({ '/slow': () => {} });
+  try {
+    const { spawn } = require('node:child_process');
+    const child = spawn(process.execPath, [CLI, `${s.origin}/slow`], { cwd: dir });
+    let err = '';
+    child.stderr.on('data', (d) => { err += d; });
+    const closed = new Promise((r) => child.on('close', r));
+    while (!s.hits.length) await new Promise((r) => setTimeout(r, 20));
+    child.kill('SIGINT');
+    assert.equal(await closed, 130);
+    assert.match(err, /^Stopped\. Nothing was kept\.$/m);
+  } finally { await s.close(); }
+});
+
+test('an ordinary ?key= is shown, and a token is not', async () => {
+  const s = await fx.server({ '/p': { body: fx.page({ image: null }) } });
+  try {
+    const { spawn } = require('node:child_process');
+    const child = spawn(process.execPath, [CLI, `${s.origin}/p?key=pricing&plan_key=spring-pricing-page-2026&token=x&sid=abc`, '--platform', 'x'], { cwd: dir });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { out += d; });
+    assert.equal(await new Promise((r) => child.on('close', r)), 0, out);
+    assert.match(out, /\/p\?key=pricing&plan_key=spring-pricing-page-2026&token=\*\*\*&sid=\*\*\*/);
+    assert.doesNotMatch(out, /token=x|sid=abc/);
+  } finally { await s.close(); }
+});
